@@ -28,8 +28,10 @@ Kotlin, Jetpack Compose (Material 3), CameraX, Room, Media3 (ExoPlayer), Coil.
 
 ## Build
 
-The APK is built by GitHub Actions (`.github/workflows/build-apk.yml`) on every push to `main`.
-Each build is published under **Releases**. The latest version is always available at:
+GitHub Actions (`.github/workflows/build-apk.yml`) builds and tests the APK.
+
+- A pull request into `main` publishes a **pre-release** for testing on a phone before the merge.
+- A push to `main` publishes a release. The latest one is always available at:
 
 `https://github.com/andrii-tarantsov/video-diary/releases/latest/download/video-diary.apk`
 

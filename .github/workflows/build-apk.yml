@@ -3,6 +3,8 @@ name: Build APK
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -68,17 +70,6 @@ jobs:
           name: video-diary-apk
           path: app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Publish APK to GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          cp app/build/outputs/apk/debug/app-debug.apk video-diary.apk
-          gh release create "build-${GITHUB_RUN_NUMBER}" video-diary.apk \
-            --title "Video Diary, build ${GITHUB_RUN_NUMBER}" \
-            --notes "Commit ${GITHUB_SHA}" \
-            --latest
-
   smoke-test:
     runs-on: ubuntu-latest
     steps:
@@ -129,3 +120,31 @@ jobs:
             screenshots/
             smoke-result.txt
             logcat.txt
+
+  release:
+    needs: [build, smoke-test]
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the APK
+        uses: actions/download-artifact@v4
+        with:
+          name: video-diary-apk
+
+      - name: Publish APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          cp app-debug.apk video-diary.apk
+          if [ -n "$PR_NUMBER" ]; then
+            gh release create "pr-$PR_NUMBER-build-$GITHUB_RUN_NUMBER" video-diary.apk \
+              --title "Video Diary, PR $PR_NUMBER, build $GITHUB_RUN_NUMBER" \
+              --notes "Test build of commit $COMMIT" --prerelease --latest=false
+          else
+            gh release create "build-$GITHUB_RUN_NUMBER" video-diary.apk \
+              --title "Video Diary, build $GITHUB_RUN_NUMBER" \
+              --notes "Commit $COMMIT" --latest
+          fi
