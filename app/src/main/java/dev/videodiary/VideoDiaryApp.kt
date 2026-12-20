@@ -8,6 +8,7 @@ import coil.decode.VideoFrameDecoder
 import dev.videodiary.data.AppDatabase
 import dev.videodiary.data.LocalNoteRepository
 import dev.videodiary.data.NoteRepository
+import dev.videodiary.data.SettingsStore
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +37,8 @@ class AppContainer(context: Context) {
     val videosDir: File = File(context.filesDir, "videos").apply { mkdirs() }
 
     val notes: NoteRepository = LocalNoteRepository(database.videoNoteDao())
+
+    val settings = SettingsStore(context)
 
     /** Outlives any screen, so a finished recording is saved even if the activity is closing. */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)

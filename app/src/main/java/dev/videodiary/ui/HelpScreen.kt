@@ -1,0 +1,86 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package dev.videodiary.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import dev.videodiary.util.appVersion
+
+private val helpSections = listOf(
+    "Record" to "Tap Record on the main screen. The front camera opens and the recording starts " +
+        "at once, and REC with a blinking dot shows that it is running. Tap the round button to stop. " +
+        "The video follows the way you hold the phone.",
+    "Saving" to "A recording is saved as soon as it stops, and the saved video opens. " +
+        "Press Play to watch it, or delete it. If you leave the app " +
+        "in the middle of a recording, the part recorded so far is kept.",
+    "Tags" to "Every video gets a tag with its date and time. Open a video and tap the tag icon " +
+        "to add your own tags, remove tags, or pick tags you used before.",
+    "Find" to "On the main screen, tap a tag to show only the videos with that tag. " +
+        "Tap several tags to narrow the list: you see the videos that have all of them. " +
+        "All tags opens every tag as a cloud, where more used tags are bigger, with a search field. " +
+        "Tap a selected tag again to remove it from the filter.",
+    "Dates" to "The calendar icon selects one day or a range of days. " +
+        "Dates and tags work together. The cross on the date chip clears the dates.",
+    "Settings" to "The gear icon opens the settings, where you choose the colour theme.",
+    "Play and delete" to "Tap a video to play it full screen. " +
+        "The bin icon deletes the video permanently after you confirm.",
+    "Storage" to "Videos stay on this phone, inside the app. " +
+        "Uninstalling the app deletes all recordings.",
+)
+
+@Composable
+fun HelpScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val version = remember(context) { context.appVersion() }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("How to use", fontWeight = FontWeight.SemiBold) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(
+                text = version.label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            helpSections.forEach { (title, text) ->
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    Text(text, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+        }
+    }
+}

@@ -36,10 +36,27 @@ class SmokeTest {
             waitFor(By.desc("Record"))
             screenshot("1-empty-list")
 
+            waitFor(By.desc("Help")).click()
+            waitFor(By.text("How to use"))
+            waitFor(By.textStartsWith("Version "))
+            screenshot("1b-help")
+            waitFor(By.desc("Back")).click()
+            waitFor(By.desc("Record"))
+
+            waitFor(By.desc("Settings")).click()
+            waitFor(By.text("Theme"))
+            waitFor(By.text("Ocean")).click()
+            SystemClock.sleep(500)
+            screenshot("1c-settings")
+            waitFor(By.desc("Back")).click()
+            waitFor(By.desc("Record"))
+
             startRecording()
             screenshot("3-recording")
             waitFor(By.desc("Stop recording")).click()
             waitFor(By.text("Saved"))
+            waitFor(By.text("Your recording is saved"))
+            waitFor(By.text("Delete this recording"))
             screenshot("4-saved")
 
             waitFor(By.desc("Tags")).click()
@@ -56,9 +73,31 @@ class SmokeTest {
             }
 
             waitFor(By.desc("Back")).click()
-            waitFor(By.textContains(" · smoke"))
+            waitFor(By.text("smoke"))
             screenshot("6-list")
-            waitFor(By.textContains(" · smoke")).click()
+
+            // The cloud of all tags opens and closes.
+            waitFor(By.text("All tags")).click()
+            waitFor(By.text("Search tags"))
+            screenshot("6b-all-tags")
+            device.pressBack()
+            waitFor(By.text("All tags"))
+
+            // Calendar: pick today, the notes stay, clear the dates.
+            waitFor(By.desc("Calendar")).click()
+            waitFor(By.text("Apply"))
+            waitFor(By.textStartsWith("Today,")).click()
+            screenshot("6c-calendar")
+            waitFor(By.text("Apply")).click()
+            waitFor(By.desc("Clear dates"))
+            waitFor(By.descStartsWith("Note "))
+            screenshot("6d-date-filter")
+            waitFor(By.desc("Clear dates")).click()
+
+            // Filter by the tag and open the note.
+            waitFor(By.text("smoke")).click()
+            screenshot("6e-tag-filter")
+            waitFor(By.descStartsWith("Note ")).click()
             waitFor(By.desc("Delete"))
             SystemClock.sleep(1_500)
             screenshot("7-player")
@@ -79,11 +118,9 @@ class SmokeTest {
     }
 
     private fun startRecording() {
+        // One tap: the recording starts by itself.
         waitFor(By.desc("Record")).click()
-        waitFor(By.desc("Start recording").enabled(true))
-        SystemClock.sleep(3_000)
-        screenshot("2-camera")
-        waitFor(By.desc("Start recording")).click()
+        waitFor(By.desc("Stop recording"))
         SystemClock.sleep(4_000)
     }
 
