@@ -4,10 +4,12 @@ A simple Android proof of concept: record a short video and save it to a diary w
 
 ## Features
 
-- Record video inside the app (camera + microphone).
-- Each saved note gets a default tag with the creation date and time, e.g. `20.12.2026 14:30`.
-- Add and remove your own tags; filter the list by tag.
-- View and delete notes.
+- Record video inside the app (front camera by default, switchable).
+- A recording is saved as soon as it stops, including when it is interrupted.
+- Screen and video orientation follow the way the phone is held.
+- Each note gets a default tag with the creation date and time, e.g. `20.12.2026 14:30`.
+- Add and remove your own tags, pick previously used ones, filter the list by tag.
+- Full-screen playback and deletion.
 - Storage on the phone (Room for metadata, video files in the app's internal storage).
 
 ## Architecture for a future server
@@ -16,9 +18,9 @@ All data access goes through the `NoteRepository` interface
 (`app/src/main/java/dev/videodiary/data/NoteRepository.kt`). Right now it is implemented by
 `LocalNoteRepository`. To add a server:
 
-1. Implement `RemoteNoteRepository` with the same interface.
-2. Use the `remoteId` column in the `video_notes` table to link notes to server records.
-3. Swap the repository in `AppContainer` (or combine local and remote repositories).
+1. Add a sync layer around `NoteRepository` and swap it in `AppContainer`.
+2. Identify notes by `uuid`, link them to server records with `remoteId`.
+3. Resolve changes with `updatedAt`; propagate deletions using `deletedAt`.
 
 ## Stack
 
@@ -43,5 +45,8 @@ gradle :app:assembleDebug
 2. Allow installs from the browser if Android asks.
 3. Install the app and grant camera and microphone access.
 
-The APK is signed with the debug key. If a build from a different runner is installed over an
-older one, the update may fail; in that case uninstall the old version first.
+## Signing
+
+Run `bash scripts/setup-signing.sh` once. It creates a permanent key, stores it in GitHub Secrets
+and starts a new build. Until then builds are signed with the CI runner's debug key, and an update
+may fail to install over an older build. Uninstalling the app deletes all recordings.

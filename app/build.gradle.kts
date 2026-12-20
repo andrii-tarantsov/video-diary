@@ -13,9 +13,23 @@ android {
         applicationId = "dev.videodiary"
         minSdk = 26
         targetSdk = 35
-        // Build number from GitHub Actions, so each new build installs over the previous one.
+        // Build number from GitHub Actions. Installing over an older build also requires
+        // both builds to be signed with the same key (see signingConfigs below).
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionName = "0.1.0"
+    }
+
+    // A permanent key, if provided by the environment; otherwise the default debug key is used.
+    val keystorePath = System.getenv("SIGNING_KEYSTORE_PATH")
+    if (!keystorePath.isNullOrEmpty()) {
+        val password = System.getenv("SIGNING_STORE_PASSWORD")
+        val permanent = signingConfigs.create("permanent") {
+            storeFile = file(keystorePath)
+            storePassword = password
+            keyAlias = "videodiary"
+            keyPassword = password
+        }
+        buildTypes.getByName("debug").signingConfig = permanent
     }
 
     buildFeatures {

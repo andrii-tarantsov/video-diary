@@ -15,6 +15,11 @@ object Tags {
             .atZone(ZoneId.systemDefault())
             .format(defaultFormatter)
 
+    private val defaultTagPattern = Regex("""\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}""")
+
+    /** True for automatic date tags; they are not offered as suggestions. */
+    fun isDefaultTag(tag: String): Boolean = defaultTagPattern.matches(tag)
+
     fun normalize(raw: String): String = raw.replace(SEPARATOR, "").trim()
 
     fun encode(tags: List<String>): String =

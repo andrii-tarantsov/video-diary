@@ -3,21 +3,21 @@
 package dev.videodiary.ui
 
 import android.net.Uri
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -26,20 +26,18 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -48,12 +46,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
@@ -61,149 +60,112 @@ import androidx.media3.ui.PlayerView
 import dev.videodiary.data.VideoNote
 import dev.videodiary.util.Tags
 import dev.videodiary.util.formatDateTime
-import dev.videodiary.util.formatDuration
 import java.io.File
 
-/** Video file player with built-in controls. */
+/** Video file player with built-in controls. Pauses when the app goes to the background. */
 @Composable
 fun VideoPlayer(filePath: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val player = remember(filePath) {
         ExoPlayer.Builder(context).build().apply {
             setMediaItem(MediaItem.fromUri(Uri.fromFile(File(filePath))))
-            repeatMode = Player.REPEAT_MODE_OFF
             prepare()
         }
     }
-    DisposableEffect(player) {
-        onDispose { player.release() }
-    }
-    AndroidView(
-        modifier = modifier.background(Color.Black),
-        factory = { ctx ->
-            PlayerView(ctx).apply {
-                this.player = player
-                useController = true
-            }
-        },
-    )
-}
-
-/** Screen shown right after recording: preview, tags and saving. */
-@Composable
-fun ReviewScreen(
-    filePath: String,
-    durationMs: Long,
-    defaultTag: String,
-    onSave: (List<String>) -> Unit,
-    onDiscard: () -> Unit,
-) {
-    // The default tag with the recording date and time is already added.
-    var tags by remember { mutableStateOf(listOf(defaultTag)) }
-
-    BackHandler(onBack = onDiscard)
-
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("New recording") },
-                navigationIcon = {
-                    IconButton(onClick = onDiscard) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-            )
-        },
-        bottomBar = {
-            Surface(tonalElevation = 3.dp) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    OutlinedButton(onClick = onDiscard, modifier = Modifier.weight(1f)) {
-                        Text("Delete")
-                    }
-                    Button(onClick = { onSave(tags) }, modifier = Modifier.weight(1f)) {
-                        Text("Save")
-                    }
-                }
-            }
-        },
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-        ) {
-            VideoPlayer(
-                filePath = filePath,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(360.dp)
-                    .clip(RoundedCornerShape(20.dp)),
-            )
-            Text(
-                text = "Duration: ${formatDuration(durationMs)}",
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            TagEditor(tags = tags, onTagsChange = { tags = it })
+    val playerView = remember(player) {
+        PlayerView(context).apply {
+            this.player = player
+            useController = true
         }
     }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { player.pause() }
+
+    DisposableEffect(player) {
+        // Keep the screen on only while the video is playing.
+        val listener = object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                playerView.keepScreenOn = isPlaying
+            }
+        }
+        player.addListener(listener)
+        onDispose {
+            player.removeListener(listener)
+            player.release()
+        }
+    }
+
+    AndroidView(factory = { playerView }, modifier = modifier)
 }
 
-/** View a saved note: video, tags, deletion. */
+/** Full-screen view of a saved note. Tags are edited in a bottom sheet. */
 @Composable
-fun NoteDetailScreen(
+fun NoteScreen(
     note: VideoNote,
+    justRecorded: Boolean,
+    suggestions: List<String>,
     onBack: () -> Unit,
     onTagsChange: (List<String>) -> Unit,
     onDelete: () -> Unit,
 ) {
+    var showTags by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var tagInput by remember { mutableStateOf("") }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(formatDateTime(note.createdAt)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { confirmDelete = true }) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Delete")
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        Column(
+    // Adds the typed tag, so that text left in the field is not lost.
+    fun commitInput() {
+        val tag = Tags.normalize(tagInput)
+        if (tag.isNotEmpty()) onTagsChange((note.tags + tag).distinct())
+        tagInput = ""
+    }
+
+    ImmersiveMode()
+
+    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+        VideoPlayer(filePath = note.filePath, modifier = Modifier.fillMaxSize())
+
+        Row(
             modifier = Modifier
-                .padding(padding)
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .background(Color.Black.copy(alpha = 0.4f))
+                .safeDrawingPadding()
+                .padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            VideoPlayer(
-                filePath = note.filePath,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(360.dp)
-                    .clip(RoundedCornerShape(20.dp)),
-            )
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White)
+            }
             Text(
-                text = "Duration: ${formatDuration(note.durationMs)}",
-                style = MaterialTheme.typography.bodyMedium,
+                text = if (justRecorded) "Saved" else formatDateTime(note.createdAt),
+                color = Color.White,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
             )
-            TagEditor(tags = note.tags, onTagsChange = onTagsChange)
+            IconButton(onClick = { showTags = true }) {
+                Icon(Icons.Filled.Sell, "Tags", tint = Color.White)
+            }
+            IconButton(onClick = { confirmDelete = true }) {
+                Icon(Icons.Filled.Delete, "Delete", tint = Color.White)
+            }
+        }
+    }
+
+    if (showTags) {
+        ModalBottomSheet(
+            onDismissRequest = {
+                commitInput()
+                showTags = false
+            },
+        ) {
+            TagEditor(
+                tags = note.tags,
+                suggestions = suggestions,
+                input = tagInput,
+                onInputChange = { tagInput = it },
+                onAddTyped = { commitInput() },
+                onTagsChange = onTagsChange,
+            )
         }
     }
 
@@ -227,36 +189,39 @@ fun NoteDetailScreen(
     }
 }
 
-/** Tag editor: chips (tap to remove) and a field for a new tag. */
+/** Tags of a note (the cross removes one), a field for a new tag and previously used tags. */
 @Composable
-fun TagEditor(tags: List<String>, onTagsChange: (List<String>) -> Unit) {
-    var input by remember { mutableStateOf("") }
-
-    fun addTag() {
-        val tag = Tags.normalize(input)
-        if (tag.isNotEmpty()) {
-            onTagsChange((tags + tag).distinct())
-            input = ""
-        }
-    }
-
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+private fun TagEditor(
+    tags: List<String>,
+    suggestions: List<String>,
+    input: String,
+    onInputChange: (String) -> Unit,
+    onAddTyped: () -> Unit,
+    onTagsChange: (List<String>) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .imePadding()
+            .padding(start = 16.dp, end = 16.dp, bottom = 32.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         Text("Tags", style = MaterialTheme.typography.titleMedium)
 
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             tags.forEach { tag ->
                 InputChip(
                     selected = true,
-                    onClick = { onTagsChange(tags - tag) },
+                    onClick = {},
                     label = { Text(tag) },
                     trailingIcon = {
                         Icon(
                             imageVector = Icons.Filled.Close,
                             contentDescription = "Remove tag",
-                            modifier = Modifier.size(18.dp),
+                            modifier = Modifier
+                                .size(20.dp)
+                                .clickable { onTagsChange(tags - tag) },
                         )
                     },
                 )
@@ -265,19 +230,31 @@ fun TagEditor(tags: List<String>, onTagsChange: (List<String>) -> Unit) {
 
         OutlinedTextField(
             value = input,
-            onValueChange = { input = it },
+            onValueChange = onInputChange,
             modifier = Modifier.fillMaxWidth(),
             label = { Text("New tag") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { addTag() }),
+            keyboardActions = KeyboardActions(onDone = { onAddTyped() }),
             trailingIcon = {
                 if (input.isNotBlank()) {
-                    IconButton(onClick = { addTag() }) {
+                    IconButton(onClick = onAddTyped) {
                         Icon(Icons.Filled.Add, contentDescription = "Add tag")
                     }
                 }
             },
         )
+
+        if (suggestions.isNotEmpty()) {
+            Text("Used before", style = MaterialTheme.typography.labelLarge)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                suggestions.forEach { tag ->
+                    SuggestionChip(
+                        onClick = { onTagsChange(tags + tag) },
+                        label = { Text(tag) },
+                    )
+                }
+            }
+        }
     }
 }

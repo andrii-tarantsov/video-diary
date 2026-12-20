@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             VideoDiaryTheme {
                 val viewModel: DiaryViewModel = viewModel(
-                    factory = DiaryViewModel.Factory(container.notes),
+                    factory = DiaryViewModel.Factory(container.notes, container.appScope),
                 )
                 DiaryApp(viewModel = viewModel, videosDir = container.videosDir)
             }

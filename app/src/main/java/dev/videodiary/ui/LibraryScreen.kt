@@ -1,13 +1,11 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package dev.videodiary.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -16,13 +14,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Videocam
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -34,17 +35,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import dev.videodiary.data.VideoNote
@@ -55,10 +53,12 @@ import java.io.File
 @Composable
 fun LibraryScreen(
     notes: List<VideoNote>,
+    filterTag: String?,
+    onFilterChange: (String?) -> Unit,
+    gridState: LazyStaggeredGridState,
     onRecord: () -> Unit,
     onOpen: (VideoNote) -> Unit,
 ) {
-    var filterTag by remember { mutableStateOf<String?>(null) }
     val allTags = remember(notes) { notes.flatMap { it.tags }.distinct() }
     val visible = remember(notes, filterTag) {
         filterTag?.let { tag -> notes.filter { tag in it.tags } } ?: notes
@@ -76,25 +76,28 @@ fun LibraryScreen(
             )
         },
     ) { padding ->
-        LazyColumn(
+        LazyVerticalStaggeredGrid(
+            columns = StaggeredGridCells.Adaptive(160.dp),
+            state = gridState,
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalItemSpacing = 12.dp,
         ) {
             if (allTags.isNotEmpty()) {
-                item {
+                item(span = StaggeredGridItemSpan.FullLine) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         item {
                             FilterChip(
                                 selected = filterTag == null,
-                                onClick = { filterTag = null },
+                                onClick = { onFilterChange(null) },
                                 label = { Text("All") },
                             )
                         }
                         items(allTags) { tag ->
                             FilterChip(
                                 selected = filterTag == tag,
-                                onClick = { filterTag = if (filterTag == tag) null else tag },
+                                onClick = { onFilterChange(if (filterTag == tag) null else tag) },
                                 label = { Text(tag) },
                             )
                         }
@@ -103,7 +106,7 @@ fun LibraryScreen(
             }
 
             if (visible.isEmpty()) {
-                item { EmptyState(hasFilter = filterTag != null) }
+                item(span = StaggeredGridItemSpan.FullLine) { EmptyState() }
             }
 
             items(visible, key = { it.id }) { note ->
@@ -114,7 +117,7 @@ fun LibraryScreen(
 }
 
 @Composable
-private fun EmptyState(hasFilter: Boolean) {
+private fun EmptyState() {
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = 64.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -127,11 +130,7 @@ private fun EmptyState(hasFilter: Boolean) {
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            text = if (hasFilter) {
-                "No notes with this tag"
-            } else {
-                "Nothing here yet. Tap Record to save your first video."
-            },
+            text = "Nothing here yet. Tap Record to save your first video.",
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
         )
@@ -140,16 +139,22 @@ private fun EmptyState(hasFilter: Boolean) {
 
 @Composable
 private fun NoteCard(note: VideoNote, onClick: () -> Unit) {
+    // The preview has the same shape as the video: vertical or horizontal.
+    val ratio = if (note.width > 0 && note.height > 0) {
+        note.width.toFloat() / note.height
+    } else {
+        3f / 4f
+    }
+
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(20.dp),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                .aspectRatio(ratio)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         ) {
             AsyncImage(
@@ -161,7 +166,7 @@ private fun NoteCard(note: VideoNote, onClick: () -> Unit) {
             Surface(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(10.dp),
+                    .padding(8.dp),
                 shape = RoundedCornerShape(8.dp),
                 color = Color.Black.copy(alpha = 0.6f),
             ) {
@@ -175,22 +180,21 @@ private fun NoteCard(note: VideoNote, onClick: () -> Unit) {
         }
 
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
                 text = formatDateTime(note.createdAt),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleSmall,
             )
             if (note.tags.isNotEmpty()) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    note.tags.forEach { tag ->
-                        AssistChip(onClick = onClick, label = { Text(tag) })
-                    }
-                }
+                Text(
+                    text = note.tags.joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }

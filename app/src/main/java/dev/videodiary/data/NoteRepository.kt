@@ -2,6 +2,7 @@ package dev.videodiary.data
 
 import dev.videodiary.util.Tags
 import java.io.File
+import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -12,19 +13,30 @@ data class VideoNote(
     val createdAt: Long,
     val durationMs: Long,
     val tags: List<String>,
+    val width: Int,
+    val height: Int,
+)
+
+/** A recording that has not been stored yet. */
+data class NewVideoNote(
+    val filePath: String,
+    val createdAt: Long,
+    val durationMs: Long,
+    val tags: List<String>,
+    val width: Int,
+    val height: Int,
 )
 
 /**
  * Contract for note storage.
  *
  * Currently only [LocalNoteRepository] exists (phone, Room + files in internal storage).
- * To add a server, implement e.g. RemoteNoteRepository, which implements
- * the same interface, and wrap the local repository in a sync layer.
+ * The table already has uuid, updatedAt, deletedAt and remoteId columns for a future sync layer.
  */
 interface NoteRepository {
     fun observeNotes(): Flow<List<VideoNote>>
-    suspend fun add(filePath: String, createdAt: Long, durationMs: Long, tags: List<String>): Long
-    suspend fun updateTags(note: VideoNote, tags: List<String>)
+    suspend fun add(note: NewVideoNote): Long
+    suspend fun updateTags(id: Long, tags: List<String>)
     suspend fun delete(note: VideoNote)
 }
 
@@ -33,26 +45,26 @@ class LocalNoteRepository(private val dao: VideoNoteDao) : NoteRepository {
     override fun observeNotes(): Flow<List<VideoNote>> =
         dao.observeAll().map { entities -> entities.map { it.toDomain() } }
 
-    override suspend fun add(
-        filePath: String,
-        createdAt: Long,
-        durationMs: Long,
-        tags: List<String>,
-    ): Long = dao.insert(
+    override suspend fun add(note: NewVideoNote): Long = dao.insert(
         VideoNoteEntity(
-            filePath = filePath,
-            createdAt = createdAt,
-            durationMs = durationMs,
-            tags = Tags.encode(tags),
+            filePath = note.filePath,
+            createdAt = note.createdAt,
+            durationMs = note.durationMs,
+            tags = Tags.encode(note.tags),
+            uuid = UUID.randomUUID().toString(),
+            updatedAt = System.currentTimeMillis(),
+            width = note.width,
+            height = note.height,
         ),
     )
 
-    override suspend fun updateTags(note: VideoNote, tags: List<String>) {
-        dao.update(note.toEntity().copy(tags = Tags.encode(tags)))
+    override suspend fun updateTags(id: Long, tags: List<String>) {
+        dao.updateTags(id, Tags.encode(tags), System.currentTimeMillis())
     }
 
     override suspend fun delete(note: VideoNote) {
-        dao.delete(note.toEntity())
+        // The row stays as a deletion marker; the video file is removed.
+        dao.markDeleted(note.id, System.currentTimeMillis())
         File(note.filePath).delete()
     }
 
@@ -62,13 +74,7 @@ class LocalNoteRepository(private val dao: VideoNoteDao) : NoteRepository {
         createdAt = createdAt,
         durationMs = durationMs,
         tags = Tags.decode(tags),
-    )
-
-    private fun VideoNote.toEntity() = VideoNoteEntity(
-        id = id,
-        filePath = filePath,
-        createdAt = createdAt,
-        durationMs = durationMs,
-        tags = Tags.encode(tags),
+        width = width,
+        height = height,
     )
 }

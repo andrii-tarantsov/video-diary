@@ -1,10 +1,11 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package dev.videodiary.ui
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.SystemClock
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -34,15 +35,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.FlipCameraAndroid
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -63,22 +64,24 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.videodiary.util.formatDuration
 import dev.videodiary.util.hasPermission
 import java.io.File
-import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 import kotlinx.coroutines.delay
 
 /** Recording state shared with CameraX callbacks and onDispose. */
 private class RecordingSession {
     var recording: Recording? = null
-    var disposed = false
 }
+
+private val PERMISSIONS = arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
 
 @Composable
 fun RecordScreen(
@@ -90,30 +93,59 @@ fun RecordScreen(
     var cameraGranted by remember {
         mutableStateOf(hasPermission(context, Manifest.permission.CAMERA))
     }
-    val permissions = arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
+    var audioGranted by remember {
+        mutableStateOf(hasPermission(context, Manifest.permission.RECORD_AUDIO))
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
-    ) { result ->
-        cameraGranted = result[Manifest.permission.CAMERA] == true
+    ) {
+        cameraGranted = hasPermission(context, Manifest.permission.CAMERA)
+        audioGranted = hasPermission(context, Manifest.permission.RECORD_AUDIO)
     }
 
     LaunchedEffect(Unit) {
-        if (!cameraGranted) permissionLauncher.launch(permissions)
+        if (!cameraGranted || !audioGranted) permissionLauncher.launch(PERMISSIONS)
+    }
+
+    // Permissions may have been changed in the system settings.
+    LifecycleResumeEffect(Unit) {
+        cameraGranted = hasPermission(context, Manifest.permission.CAMERA)
+        audioGranted = hasPermission(context, Manifest.permission.RECORD_AUDIO)
+        onPauseOrDispose { }
     }
 
     if (cameraGranted) {
-        CameraRecorder(videosDir = videosDir, onClose = onClose, onRecorded = onRecorded)
+        CameraRecorder(
+            videosDir = videosDir,
+            audioGranted = audioGranted,
+            onClose = onClose,
+            onRecorded = onRecorded,
+        )
     } else {
         PermissionRequest(
-            onRetry = { permissionLauncher.launch(permissions) },
+            onRetry = { permissionLauncher.launch(PERMISSIONS) },
+            onOpenSettings = { openAppSettings(context) },
             onClose = onClose,
         )
     }
 }
 
+private fun openAppSettings(context: Context) {
+    context.startActivity(
+        Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.fromParts("package", context.packageName, null),
+        ),
+    )
+}
+
 @Composable
-private fun PermissionRequest(onRetry: () -> Unit, onClose: () -> Unit) {
+private fun PermissionRequest(
+    onRetry: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onClose: () -> Unit,
+) {
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.Center,
@@ -126,6 +158,7 @@ private fun PermissionRequest(onRetry: () -> Unit, onClose: () -> Unit) {
         )
         Spacer(Modifier.height(16.dp))
         Button(onClick = onRetry) { Text("Allow") }
+        TextButton(onClick = onOpenSettings) { Text("Open settings") }
         TextButton(onClick = onClose) { Text("Back") }
     }
 }
@@ -133,42 +166,71 @@ private fun PermissionRequest(onRetry: () -> Unit, onClose: () -> Unit) {
 @Composable
 private fun CameraRecorder(
     videosDir: File,
+    audioGranted: Boolean,
     onClose: () -> Unit,
     onRecorded: (File, Long) -> Unit,
 ) {
     val context = LocalContext.current
+    val view = LocalView.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val previewView = remember { PreviewView(context) }
     val session = remember { RecordingSession() }
 
     var cameraProvider by remember { mutableStateOf<ProcessCameraProvider?>(null) }
     var videoCapture by remember { mutableStateOf<VideoCapture<Recorder>?>(null) }
+    var cameraError by remember { mutableStateOf(false) }
     var isRecording by remember { mutableStateOf(false) }
     var elapsedMs by remember { mutableLongStateOf(0L) }
 
-    // Bind the camera: preview + video recording.
-    LaunchedEffect(Unit) {
-        val provider = context.awaitCameraProvider()
-        val preview = Preview.Builder().build().also {
-            it.surfaceProvider = previewView.surfaceProvider
-        }
-        val recorder = Recorder.Builder()
-            .setQualitySelector(
-                QualitySelector.from(Quality.HD, FallbackStrategy.lowerQualityOrHigherThan(Quality.HD)),
-            )
-            .build()
-        val capture = VideoCapture.withOutput(recorder)
+    // Front camera by default (a diary is recorded while looking at the screen).
+    var useFrontCamera by remember { mutableStateOf(true) }
 
-        provider.unbindAll()
-        provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, capture)
-        cameraProvider = provider
-        videoCapture = capture
+    ImmersiveMode()
+
+    // Bind the camera: preview + video recording. Re-binds when the camera is switched.
+    LaunchedEffect(useFrontCamera) {
+        videoCapture = null
+        cameraError = false
+        try {
+            val provider = context.awaitCameraProvider()
+            val hasFront = provider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA)
+            val selector = if (useFrontCamera && hasFront) {
+                CameraSelector.DEFAULT_FRONT_CAMERA
+            } else {
+                CameraSelector.DEFAULT_BACK_CAMERA
+            }
+            val preview = Preview.Builder().build().also {
+                it.surfaceProvider = previewView.surfaceProvider
+            }
+            val recorder = Recorder.Builder()
+                .setQualitySelector(
+                    QualitySelector.from(
+                        Quality.HD,
+                        FallbackStrategy.lowerQualityOrHigherThan(Quality.HD),
+                    ),
+                )
+                .build()
+            val capture = VideoCapture.withOutput(recorder)
+
+            provider.unbindAll()
+            provider.bindToLifecycle(lifecycleOwner, selector, preview, capture)
+            cameraProvider = provider
+            videoCapture = capture
+        } catch (e: Exception) {
+            // No usable camera, or it could not be opened.
+            cameraError = true
+        }
+    }
+
+    // The screen must not turn off while the user is talking to the camera.
+    DisposableEffect(view) {
+        view.keepScreenOn = true
+        onDispose { view.keepScreenOn = false }
     }
 
     // Leaving the screen: stop recording and release the camera.
     DisposableEffect(Unit) {
         onDispose {
-            session.disposed = true
             session.recording?.stop()
             cameraProvider?.unbindAll()
         }
@@ -187,29 +249,31 @@ private fun CameraRecorder(
 
     fun startRecording() {
         val capture = videoCapture ?: return
+        if (session.recording != null) return
+
         videosDir.mkdirs()
-        val file = File(videosDir, "note_${System.currentTimeMillis()}.mp4")
+        val createdAt = System.currentTimeMillis()
+        val file = File(videosDir, "note_$createdAt.mp4")
         val options = FileOutputOptions.Builder(file).build()
+
+        // The video is oriented the way the phone is held when recording starts.
+        capture.targetRotation = previewView.display?.rotation ?: android.view.Surface.ROTATION_0
 
         var pending = capture.output.prepareRecording(context, options)
         if (hasPermission(context, Manifest.permission.RECORD_AUDIO)) {
             pending = pending.withAudioEnabled()
         }
 
-        val startedAt = SystemClock.elapsedRealtime()
         session.recording = pending.start(ContextCompat.getMainExecutor(context)) { event ->
             if (event is VideoRecordEvent.Finalize) {
                 session.recording = null
                 isRecording = false
-                when {
-                    // The screen is already closed, so the recording is not needed.
-                    session.disposed -> file.delete()
-                    event.hasError() -> {
-                        file.delete()
-                        Toast.makeText(context, "Could not save the video", Toast.LENGTH_SHORT).show()
-                    }
-                    else -> onRecorded(file, SystemClock.elapsedRealtime() - startedAt)
+                // A call, the Home button or full storage end the recording with an error,
+                // but the file is usually playable. It is checked before being saved.
+                if (event.error == VideoRecordEvent.Finalize.ERROR_INSUFFICIENT_STORAGE) {
+                    Toast.makeText(context, "Not enough storage", Toast.LENGTH_LONG).show()
                 }
+                onRecorded(file, createdAt)
             }
         }
         isRecording = true
@@ -236,59 +300,103 @@ private fun CameraRecorder(
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
 
-        // Top bar: back button and timer.
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = { if (isRecording) stopRecording() else onClose() }) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
-                    tint = Color.White,
-                )
-            }
-            Spacer(Modifier.weight(1f))
-            if (isRecording) {
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = Color.Black.copy(alpha = 0.5f),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+        Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+            // Top bar: back, camera switch and timer.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = { if (isRecording) stopRecording() else onClose() }) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back",
+                        tint = Color.White,
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                if (isRecording) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = Color.Black.copy(alpha = 0.5f),
                     ) {
-                        Box(Modifier.size(10.dp).background(Color.Red, CircleShape))
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = formatDuration(elapsedMs),
-                            color = Color.White,
-                            style = MaterialTheme.typography.labelLarge,
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(Modifier.size(10.dp).background(Color.Red, CircleShape))
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = formatDuration(elapsedMs),
+                                color = Color.White,
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
+                    }
+                } else {
+                    IconButton(onClick = { useFrontCamera = !useFrontCamera }) {
+                        Icon(
+                            imageVector = Icons.Filled.FlipCameraAndroid,
+                            contentDescription = "Switch camera",
+                            tint = Color.White,
                         )
                     }
                 }
             }
-        }
 
-        // Record button: a ring with a red square/circle inside.
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 48.dp)
-                .size(88.dp)
-                .border(4.dp, Color.White, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
+            if (cameraError) {
+                Text(
+                    text = "The camera could not be opened",
+                    color = Color.White,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.align(Alignment.Center).padding(24.dp),
+                )
+            }
+
+            if (!audioGranted) {
+                Surface(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(start = 16.dp, end = 16.dp, bottom = 152.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color.Black.copy(alpha = 0.7f),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            text = "Microphone is off. Video will have no sound.",
+                            color = Color.White,
+                            textAlign = TextAlign.Center,
+                        )
+                        TextButton(onClick = { openAppSettings(context) }) {
+                            Text("Open settings")
+                        }
+                    }
+                }
+            }
+
+            // Record button: a ring with a red square/circle inside.
             Box(
                 modifier = Modifier
-                    .size(innerSize)
-                    .clip(RoundedCornerShape(innerRadius))
-                    .background(Color.Red)
-                    .clickable { if (isRecording) stopRecording() else startRecording() },
-            )
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 48.dp)
+                    .size(88.dp)
+                    .border(4.dp, Color.White, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(innerSize)
+                        .clip(RoundedCornerShape(innerRadius))
+                        .background(if (videoCapture != null) Color.Red else Color.Gray)
+                        .clickable(enabled = videoCapture != null) {
+                            if (isRecording) stopRecording() else startRecording()
+                        },
+                )
+            }
         }
     }
 }
@@ -297,7 +405,7 @@ private suspend fun Context.awaitCameraProvider(): ProcessCameraProvider =
     suspendCoroutine { continuation ->
         val future = ProcessCameraProvider.getInstance(this)
         future.addListener(
-            { continuation.resume(future.get()) },
+            { continuation.resumeWith(runCatching { future.get() }) },
             ContextCompat.getMainExecutor(this),
         )
     }
