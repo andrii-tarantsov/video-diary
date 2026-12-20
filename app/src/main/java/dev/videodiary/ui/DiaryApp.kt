@@ -5,18 +5,22 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.videodiary.data.ColorTheme
 import dev.videodiary.util.Tags
+import dev.videodiary.util.filterNotes
+import dev.videodiary.util.tagCounts
 import java.io.File
 
 /** App screens. Navigation is simple: one current screen held in state. */
@@ -24,18 +28,42 @@ sealed interface Screen {
     data object Library : Screen
     data object Record : Screen
     data object Help : Screen
+    data object Settings : Screen
     data class Note(val noteId: Long, val justRecorded: Boolean) : Screen
 }
 
 @Composable
-fun DiaryApp(viewModel: DiaryViewModel, videosDir: File) {
+fun DiaryApp(
+    viewModel: DiaryViewModel,
+    videosDir: File,
+    theme: ColorTheme,
+    onThemeChange: (ColorTheme) -> Unit,
+) {
     val context = LocalContext.current
     val notes by viewModel.notes.collectAsStateWithLifecycle()
     var screen by remember { mutableStateOf<Screen>(Screen.Library) }
 
-    // Held here so that the filter and scroll position survive opening a note.
-    var filterTag by rememberSaveable { mutableStateOf<String?>(null) }
-    val gridState = rememberLazyStaggeredGridState()
+    // Filters are held here so that they and the scroll position survive opening a note.
+    var selectedTags by rememberSaveable(
+        stateSaver = listSaver<List<String>, String>(save = { it }, restore = { it }),
+    ) { mutableStateOf(emptyList()) }
+    var startDay by rememberSaveable { mutableStateOf<Long?>(null) }
+    var endDay by rememberSaveable { mutableStateOf<Long?>(null) }
+    var showAllTags by remember { mutableStateOf(false) }
+    var showCalendar by remember { mutableStateOf(false) }
+    val gridState = rememberLazyGridState()
+
+    val counts = remember(notes) { tagCounts(notes) }
+    // A tag that no note has any more (after a deletion) is dropped from the selection.
+    val activeTags = remember(selectedTags, counts) {
+        selectedTags.filter { tag -> counts.any { it.tag == tag } }
+    }
+    val visible = remember(notes, activeTags, startDay, endDay) {
+        filterNotes(notes, activeTags, startDay, endDay)
+    }
+    fun toggleTag(tag: String) {
+        selectedTags = if (tag in activeTags) activeTags - tag else activeTags + tag
+    }
 
     // System Back returns to the list. Screens that need their own logic intercept it themselves.
     BackHandler(enabled = screen != Screen.Library) {
@@ -43,14 +71,53 @@ fun DiaryApp(viewModel: DiaryViewModel, videosDir: File) {
     }
 
     when (val current = screen) {
-        Screen.Library -> LibraryScreen(
-            notes = notes,
-            filterTag = filterTag?.takeIf { tag -> notes.any { tag in it.tags } },
-            onFilterChange = { filterTag = it },
-            gridState = gridState,
-            onRecord = { screen = Screen.Record },
-            onHelp = { screen = Screen.Help },
-            onOpen = { note -> screen = Screen.Note(note.id, justRecorded = false) },
+        Screen.Library -> {
+            LibraryScreen(
+                visible = visible,
+                hasNotes = notes.isNotEmpty(),
+                tagCounts = counts,
+                selectedTags = activeTags,
+                onToggleTag = ::toggleTag,
+                onShowAllTags = { showAllTags = true },
+                dayRange = startDay?.let { it to (endDay ?: it) },
+                onOpenCalendar = { showCalendar = true },
+                onClearDates = {
+                    startDay = null
+                    endDay = null
+                },
+                gridState = gridState,
+                onRecord = { screen = Screen.Record },
+                onHelp = { screen = Screen.Help },
+                onSettings = { screen = Screen.Settings },
+                onOpen = { note -> screen = Screen.Note(note.id, justRecorded = false) },
+            )
+            if (showAllTags) {
+                AllTagsSheet(
+                    counts = counts,
+                    selected = activeTags,
+                    onToggle = ::toggleTag,
+                    onClear = { selectedTags = emptyList() },
+                    onDismiss = { showAllTags = false },
+                )
+            }
+            if (showCalendar) {
+                DateRangeDialog(
+                    startDay = startDay,
+                    endDay = endDay,
+                    onApply = { start, end ->
+                        startDay = start
+                        endDay = end
+                        showCalendar = false
+                    },
+                    onDismiss = { showCalendar = false },
+                )
+            }
+        }
+
+        Screen.Settings -> SettingsScreen(
+            selectedTheme = theme,
+            onSelectTheme = onThemeChange,
+            onBack = { screen = Screen.Library },
         )
 
         Screen.Help -> HelpScreen(onBack = { screen = Screen.Library })

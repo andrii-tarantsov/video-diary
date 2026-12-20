@@ -9,6 +9,11 @@ A simple Android proof of concept: record a short video and save it to a diary w
 - Screen and video orientation follow the way the phone is held.
 - Each note gets a default tag with the creation date and time, e.g. `20.12.2026 14:30`.
 - Add and remove your own tags, pick previously used ones, filter the list by tag.
+- Tags have their own colours. The most used tags are above the list; All tags opens a searchable cloud where bigger means more used. Several selected tags show the videos that have all of them.
+- A calendar selects one day or a range of days; dates and tags work together.
+- Thumbnails have a fixed size; tag colours are shown as stripes.
+- Settings with a choice of three colour themes (Violet, Ocean, Sunset) or the wallpaper colours on Android 12+.
+- A blinking REC indicator while recording.
 - Full-screen playback and deletion.
 - Storage on the phone (Room for metadata, video files in the app's internal storage).
 
