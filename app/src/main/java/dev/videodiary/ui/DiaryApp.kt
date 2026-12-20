@@ -23,6 +23,7 @@ import java.io.File
 sealed interface Screen {
     data object Library : Screen
     data object Record : Screen
+    data object Help : Screen
     data class Note(val noteId: Long, val justRecorded: Boolean) : Screen
 }
 
@@ -48,8 +49,11 @@ fun DiaryApp(viewModel: DiaryViewModel, videosDir: File) {
             onFilterChange = { filterTag = it },
             gridState = gridState,
             onRecord = { screen = Screen.Record },
+            onHelp = { screen = Screen.Help },
             onOpen = { note -> screen = Screen.Note(note.id, justRecorded = false) },
         )
+
+        Screen.Help -> HelpScreen(onBack = { screen = Screen.Library })
 
         Screen.Record -> RecordScreen(
             videosDir = videosDir,

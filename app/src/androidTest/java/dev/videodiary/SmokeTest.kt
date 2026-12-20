@@ -36,6 +36,13 @@ class SmokeTest {
             waitFor(By.desc("Record"))
             screenshot("1-empty-list")
 
+            waitFor(By.desc("Help")).click()
+            waitFor(By.text("How to use"))
+            waitFor(By.textStartsWith("Version "))
+            screenshot("1b-help")
+            waitFor(By.desc("Back")).click()
+            waitFor(By.desc("Record"))
+
             startRecording()
             screenshot("3-recording")
             waitFor(By.desc("Stop recording")).click()
