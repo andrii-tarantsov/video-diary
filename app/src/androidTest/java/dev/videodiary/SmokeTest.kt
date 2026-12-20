@@ -68,7 +68,11 @@ class SmokeTest {
             startRecording()
             device.pressHome()
             SystemClock.sleep(3_000)
-            device.executeShellCommand("am start -n dev.videodiary/.MainActivity")
+            // Same intent as a launcher tap, so the existing activity is resumed instead of a new one.
+            device.executeShellCommand(
+                "am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER " +
+                    "-f 0x10200000 -n dev.videodiary/.MainActivity",
+            )
             waitFor(By.text("Saved"))
             screenshot("8-saved-after-interruption")
         }
