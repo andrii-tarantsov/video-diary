@@ -1,0 +1,98 @@
+package dev.videodiary
+
+import android.Manifest
+import android.os.SystemClock
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.rule.GrantPermissionRule
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
+import java.io.File
+import org.junit.Assert.assertNotNull
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Drives the app like a user: record, tag, find in the list, play, interrupt a recording. */
+@RunWith(AndroidJUnit4::class)
+class SmokeTest {
+
+    @get:Rule
+    val permissions: GrantPermissionRule = GrantPermissionRule.grant(
+        Manifest.permission.CAMERA,
+        Manifest.permission.RECORD_AUDIO,
+    )
+
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val device = UiDevice.getInstance(instrumentation)
+
+    @Test
+    fun recordTagPlayAndInterrupt() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            waitFor(By.text("Record"))
+            screenshot("1-empty-list")
+
+            startRecording()
+            screenshot("3-recording")
+            waitFor(By.desc("Stop recording")).click()
+            waitFor(By.text("Saved"))
+            screenshot("4-saved")
+
+            waitFor(By.desc("Tags")).click()
+            waitFor(By.clazz("android.widget.EditText")).text = "smoke"
+            waitFor(By.desc("Add tag")).click()
+            waitFor(By.text("smoke"))
+            screenshot("5-tags")
+            // The first Back may only close the keyboard.
+            repeat(3) {
+                if (!device.hasObject(By.text("Saved"))) {
+                    device.pressBack()
+                    SystemClock.sleep(1_000)
+                }
+            }
+
+            waitFor(By.desc("Back")).click()
+            waitFor(By.textContains(" · smoke"))
+            screenshot("6-list")
+            waitFor(By.textContains(" · smoke")).click()
+            waitFor(By.desc("Delete"))
+            SystemClock.sleep(1_500)
+            screenshot("7-player")
+            waitFor(By.desc("Back")).click()
+
+            // Leaving the app in the middle of a recording must not lose it.
+            startRecording()
+            device.pressHome()
+            SystemClock.sleep(3_000)
+            device.executeShellCommand("am start -n dev.videodiary/.MainActivity")
+            waitFor(By.text("Saved"))
+            screenshot("8-saved-after-interruption")
+        }
+    }
+
+    private fun startRecording() {
+        waitFor(By.text("Record")).click()
+        waitFor(By.desc("Start recording").enabled(true))
+        SystemClock.sleep(3_000)
+        screenshot("2-camera")
+        waitFor(By.desc("Start recording")).click()
+        SystemClock.sleep(4_000)
+    }
+
+    private fun waitFor(selector: BySelector): UiObject2 {
+        val found = device.wait(Until.findObject(selector), 30_000)
+        if (found == null) screenshot("failure")
+        assertNotNull("Not found on screen: $selector", found)
+        return found!!
+    }
+
+    private fun screenshot(name: String) {
+        val dir = File(instrumentation.targetContext.getExternalFilesDir(null), "screens")
+        dir.mkdirs()
+        device.takeScreenshot(File(dir, "$name.png"))
+    }
+}

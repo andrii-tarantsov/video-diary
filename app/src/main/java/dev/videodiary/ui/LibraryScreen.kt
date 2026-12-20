@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import dev.videodiary.data.VideoNote
+import dev.videodiary.util.Tags
 import dev.videodiary.util.formatDateTime
 import dev.videodiary.util.formatDuration
 import java.io.File
@@ -59,7 +60,10 @@ fun LibraryScreen(
     onRecord: () -> Unit,
     onOpen: (VideoNote) -> Unit,
 ) {
-    val allTags = remember(notes) { notes.flatMap { it.tags }.distinct() }
+    // Automatic date tags are unique per note, so they are useless as filters.
+    val allTags = remember(notes) {
+        notes.flatMap { it.tags }.distinct().filterNot(Tags::isDefaultTag)
+    }
     val visible = remember(notes, filterTag) {
         filterTag?.let { tag -> notes.filter { tag in it.tags } } ?: notes
     }

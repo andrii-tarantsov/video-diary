@@ -65,6 +65,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -392,6 +394,10 @@ private fun CameraRecorder(
                         .size(innerSize)
                         .clip(RoundedCornerShape(innerRadius))
                         .background(if (videoCapture != null) Color.Red else Color.Gray)
+                        .semantics {
+                            contentDescription =
+                                if (isRecording) "Stop recording" else "Start recording"
+                        }
                         .clickable(enabled = videoCapture != null) {
                             if (isRecording) stopRecording() else startRecording()
                         },
