@@ -26,8 +26,11 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Install Android SDK platform 35
-        run: yes | sdkmanager --install "platforms;android-35" "build-tools;35.0.0" > /dev/null
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0" > /dev/null
 
       - name: Build debug APK
         run: gradle :app:assembleDebug --no-daemon --stacktrace
