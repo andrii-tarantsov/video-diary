@@ -33,7 +33,7 @@ class SmokeTest {
     @Test
     fun recordTagPlayAndInterrupt() {
         ActivityScenario.launch(MainActivity::class.java).use {
-            waitFor(By.text("Record"))
+            waitFor(By.desc("Record"))
             screenshot("1-empty-list")
 
             startRecording()
@@ -75,7 +75,7 @@ class SmokeTest {
     }
 
     private fun startRecording() {
-        waitFor(By.text("Record")).click()
+        waitFor(By.desc("Record")).click()
         waitFor(By.desc("Start recording").enabled(true))
         SystemClock.sleep(3_000)
         screenshot("2-camera")

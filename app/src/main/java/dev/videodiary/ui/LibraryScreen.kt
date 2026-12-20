@@ -75,7 +75,7 @@ fun LibraryScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onRecord,
-                icon = { Icon(Icons.Filled.Videocam, contentDescription = null) },
+                icon = { Icon(Icons.Filled.Videocam, contentDescription = "Record") },
                 text = { Text("Record") },
             )
         },
