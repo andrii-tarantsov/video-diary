@@ -5,6 +5,9 @@ set -euo pipefail
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 
+# Android shows a one-time "Viewing full screen" hint that covers the app; mark it as seen.
+adb shell settings put secure immersive_mode_confirmations confirmed
+
 adb logcat -c
 adb shell am instrument -w dev.videodiary.test/androidx.test.runner.AndroidJUnitRunner | tee smoke-result.txt
 
