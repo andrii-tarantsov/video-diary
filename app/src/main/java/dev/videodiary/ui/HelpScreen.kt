@@ -25,10 +25,11 @@ import androidx.compose.ui.unit.dp
 import dev.videodiary.util.appVersion
 
 private val helpSections = listOf(
-    "Record" to "Tap Record on the main screen. Start and stop with the round button. " +
-        "The arrow button switches between the front and back camera. " +
+    "Record" to "Tap Record on the main screen. The front camera opens and the recording starts " +
+        "at once. Tap the round button to stop. " +
         "The video follows the way you hold the phone.",
-    "Saving" to "A recording is saved as soon as it stops. If you leave the app " +
+    "Saving" to "A recording is saved as soon as it stops, and the saved video opens. " +
+        "Press Play to watch it, or delete it. If you leave the app " +
         "in the middle of a recording, the part recorded so far is kept.",
     "Tags" to "Every video gets a tag with its date and time. Open a video and tap the tag icon " +
         "to add your own tags, remove tags, or pick tags you used before.",

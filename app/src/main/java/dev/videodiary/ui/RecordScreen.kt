@@ -42,7 +42,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.FlipCameraAndroid
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -184,19 +183,16 @@ private fun CameraRecorder(
     var isRecording by remember { mutableStateOf(false) }
     var elapsedMs by remember { mutableLongStateOf(0L) }
 
-    // Front camera by default (a diary is recorded while looking at the screen).
-    var useFrontCamera by remember { mutableStateOf(true) }
-
     ImmersiveMode()
 
-    // Bind the camera: preview + video recording. Re-binds when the camera is switched.
-    LaunchedEffect(useFrontCamera) {
-        videoCapture = null
+    // Bind the camera: preview + video recording.
+    LaunchedEffect(Unit) {
         cameraError = false
         try {
             val provider = context.awaitCameraProvider()
             val hasFront = provider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA)
-            val selector = if (useFrontCamera && hasFront) {
+            // Front camera (a diary is recorded while looking at the screen); back if there is none.
+            val selector = if (hasFront) {
                 CameraSelector.DEFAULT_FRONT_CAMERA
             } else {
                 CameraSelector.DEFAULT_BACK_CAMERA
@@ -285,6 +281,11 @@ private fun CameraRecorder(
         session.recording?.stop()
     }
 
+    // One tap: the recording starts as soon as the camera is ready.
+    LaunchedEffect(videoCapture) {
+        if (videoCapture != null && !isRecording) startRecording()
+    }
+
     // System Back: while recording, stop the recording first.
     BackHandler {
         if (isRecording) stopRecording() else onClose()
@@ -335,14 +336,6 @@ private fun CameraRecorder(
                                 style = MaterialTheme.typography.labelLarge,
                             )
                         }
-                    }
-                } else {
-                    IconButton(onClick = { useFrontCamera = !useFrontCamera }) {
-                        Icon(
-                            imageVector = Icons.Filled.FlipCameraAndroid,
-                            contentDescription = "Switch camera",
-                            tint = Color.White,
-                        )
                     }
                 }
             }

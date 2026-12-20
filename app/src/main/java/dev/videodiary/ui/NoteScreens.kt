@@ -124,9 +124,9 @@ fun NoteScreen(
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
         VideoPlayer(filePath = note.filePath, modifier = Modifier.fillMaxSize())
 
+        Column(modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth()) {
         Row(
             modifier = Modifier
-                .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .background(Color.Black.copy(alpha = 0.4f))
                 .safeDrawingPadding()
@@ -148,6 +148,10 @@ fun NoteScreen(
             IconButton(onClick = { confirmDelete = true }) {
                 Icon(Icons.Filled.Delete, "Delete", tint = Color.White)
             }
+        }
+        if (justRecorded) {
+            SavedBanner(onDelete = { confirmDelete = true })
+        }
         }
     }
 
@@ -186,6 +190,31 @@ fun NoteScreen(
                 TextButton(onClick = { confirmDelete = false }) { Text("Cancel") }
             },
         )
+    }
+}
+
+/** Tells the user that a new recording is already saved and what can be done with it. */
+@Composable
+private fun SavedBanner(onDelete: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color.Black.copy(alpha = 0.6f))
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Text(
+            text = "Your recording is saved",
+            color = Color.White,
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            text = "Press Play to watch it now. If you do not like it, delete it.",
+            color = Color.White,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        TextButton(onClick = onDelete) {
+            Text("Delete this recording", color = MaterialTheme.colorScheme.error)
+        }
     }
 }
 

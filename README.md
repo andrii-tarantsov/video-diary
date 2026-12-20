@@ -4,7 +4,7 @@ A simple Android proof of concept: record a short video and save it to a diary w
 
 ## Features
 
-- Record video inside the app (front camera by default, switchable).
+- Record video inside the app: one tap on Record opens the front camera and starts recording.
 - A recording is saved as soon as it stops, including when it is interrupted.
 - Screen and video orientation follow the way the phone is held.
 - Each note gets a default tag with the creation date and time, e.g. `20.12.2026 14:30`.

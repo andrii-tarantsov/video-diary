@@ -47,6 +47,8 @@ class SmokeTest {
             screenshot("3-recording")
             waitFor(By.desc("Stop recording")).click()
             waitFor(By.text("Saved"))
+            waitFor(By.text("Your recording is saved"))
+            waitFor(By.text("Delete this recording"))
             screenshot("4-saved")
 
             waitFor(By.desc("Tags")).click()
@@ -86,11 +88,9 @@ class SmokeTest {
     }
 
     private fun startRecording() {
+        // One tap: the recording starts by itself.
         waitFor(By.desc("Record")).click()
-        waitFor(By.desc("Start recording").enabled(true))
-        SystemClock.sleep(3_000)
-        screenshot("2-camera")
-        waitFor(By.desc("Start recording")).click()
+        waitFor(By.desc("Stop recording"))
         SystemClock.sleep(4_000)
     }
 
