@@ -9,7 +9,7 @@ object Tags {
     private const val SEPARATOR = "\u001F"
     private val defaultFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
 
-    /** Тег по умолчанию: текущая дата и время создания записи, например "20.12.2026 14:30". */
+    /** Default tag: the note creation date and time, e.g. "20.12.2026 14:30". */
     fun defaultTag(createdAtMillis: Long): String =
         Instant.ofEpochMilli(createdAtMillis)
             .atZone(ZoneId.systemDefault())

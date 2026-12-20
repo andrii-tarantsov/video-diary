@@ -74,7 +74,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 import kotlinx.coroutines.delay
 
-/** Состояние записи, которое нужно колбэкам CameraX и onDispose. */
+/** Recording state shared with CameraX callbacks and onDispose. */
 private class RecordingSession {
     var recording: Recording? = null
     var disposed = false
@@ -120,13 +120,13 @@ private fun PermissionRequest(onRetry: () -> Unit, onClose: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = "Для записи видео нужен доступ к камере",
+            text = "Camera access is required to record video",
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(16.dp))
-        Button(onClick = onRetry) { Text("Разрешить") }
-        TextButton(onClick = onClose) { Text("Назад") }
+        Button(onClick = onRetry) { Text("Allow") }
+        TextButton(onClick = onClose) { Text("Back") }
     }
 }
 
@@ -146,7 +146,7 @@ private fun CameraRecorder(
     var isRecording by remember { mutableStateOf(false) }
     var elapsedMs by remember { mutableLongStateOf(0L) }
 
-    // Подключаем камеру: превью + запись видео.
+    // Bind the camera: preview + video recording.
     LaunchedEffect(Unit) {
         val provider = context.awaitCameraProvider()
         val preview = Preview.Builder().build().also {
@@ -165,7 +165,7 @@ private fun CameraRecorder(
         videoCapture = capture
     }
 
-    // Уход с экрана: останавливаем запись и отпускаем камеру.
+    // Leaving the screen: stop recording and release the camera.
     DisposableEffect(Unit) {
         onDispose {
             session.disposed = true
@@ -174,7 +174,7 @@ private fun CameraRecorder(
         }
     }
 
-    // Таймер записи.
+    // Recording timer.
     LaunchedEffect(isRecording) {
         if (isRecording) {
             val start = SystemClock.elapsedRealtime()
@@ -202,11 +202,11 @@ private fun CameraRecorder(
                 session.recording = null
                 isRecording = false
                 when {
-                    // Экран уже закрыт, запись не нужна.
+                    // The screen is already closed, so the recording is not needed.
                     session.disposed -> file.delete()
                     event.hasError() -> {
                         file.delete()
-                        Toast.makeText(context, "Не удалось сохранить видео", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Could not save the video", Toast.LENGTH_SHORT).show()
                     }
                     else -> onRecorded(file, SystemClock.elapsedRealtime() - startedAt)
                 }
@@ -219,7 +219,7 @@ private fun CameraRecorder(
         session.recording?.stop()
     }
 
-    // Системная «Назад»: во время записи сначала останавливаем её.
+    // System Back: while recording, stop the recording first.
     BackHandler {
         if (isRecording) stopRecording() else onClose()
     }
@@ -236,7 +236,7 @@ private fun CameraRecorder(
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
 
-        // Верхняя панель: назад и таймер.
+        // Top bar: back button and timer.
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -247,7 +247,7 @@ private fun CameraRecorder(
             IconButton(onClick = { if (isRecording) stopRecording() else onClose() }) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Назад",
+                    contentDescription = "Back",
                     tint = Color.White,
                 )
             }
@@ -273,7 +273,7 @@ private fun CameraRecorder(
             }
         }
 
-        // Кнопка записи: круг, внутри красный квадрат/кружок.
+        // Record button: a ring with a red square/circle inside.
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)

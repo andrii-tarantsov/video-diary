@@ -19,9 +19,9 @@ data class VideoNoteEntity(
     val filePath: String,
     val createdAt: Long,
     val durationMs: Long,
-    /** Теги, склеенные через разделитель (см. util/Tags). */
+    /** Tags joined by a separator (see util/Tags). */
     val tags: String,
-    /** Id записи на сервере. Пока всегда null — задел под синхронизацию. */
+    /** Note id on the server. Always null for now; reserved for sync. */
     val remoteId: String? = null,
 )
 

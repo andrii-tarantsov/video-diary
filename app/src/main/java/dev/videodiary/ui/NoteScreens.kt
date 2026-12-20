@@ -64,7 +64,7 @@ import dev.videodiary.util.formatDateTime
 import dev.videodiary.util.formatDuration
 import java.io.File
 
-/** Проигрыватель видеофайла с встроенными контролами. */
+/** Video file player with built-in controls. */
 @Composable
 fun VideoPlayer(filePath: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
@@ -89,7 +89,7 @@ fun VideoPlayer(filePath: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** Экран сразу после записи: предпросмотр, теги и сохранение. */
+/** Screen shown right after recording: preview, tags and saving. */
 @Composable
 fun ReviewScreen(
     filePath: String,
@@ -98,7 +98,7 @@ fun ReviewScreen(
     onSave: (List<String>) -> Unit,
     onDiscard: () -> Unit,
 ) {
-    // По умолчанию уже стоит тег с датой и временем записи.
+    // The default tag with the recording date and time is already added.
     var tags by remember { mutableStateOf(listOf(defaultTag)) }
 
     BackHandler(onBack = onDiscard)
@@ -106,10 +106,10 @@ fun ReviewScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Новая запись") },
+                title = { Text("New recording") },
                 navigationIcon = {
                     IconButton(onClick = onDiscard) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
             )
@@ -124,10 +124,10 @@ fun ReviewScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     OutlinedButton(onClick = onDiscard, modifier = Modifier.weight(1f)) {
-                        Text("Удалить")
+                        Text("Delete")
                     }
                     Button(onClick = { onSave(tags) }, modifier = Modifier.weight(1f)) {
-                        Text("Сохранить")
+                        Text("Save")
                     }
                 }
             }
@@ -149,7 +149,7 @@ fun ReviewScreen(
                     .clip(RoundedCornerShape(20.dp)),
             )
             Text(
-                text = "Длительность: ${formatDuration(durationMs)}",
+                text = "Duration: ${formatDuration(durationMs)}",
                 style = MaterialTheme.typography.bodyMedium,
             )
             TagEditor(tags = tags, onTagsChange = { tags = it })
@@ -157,7 +157,7 @@ fun ReviewScreen(
     }
 }
 
-/** Просмотр уже сохранённой записи: видео, теги, удаление. */
+/** View a saved note: video, tags, deletion. */
 @Composable
 fun NoteDetailScreen(
     note: VideoNote,
@@ -173,12 +173,12 @@ fun NoteDetailScreen(
                 title = { Text(formatDateTime(note.createdAt)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
                 actions = {
                     IconButton(onClick = { confirmDelete = true }) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Удалить")
+                        Icon(Icons.Filled.Delete, contentDescription = "Delete")
                     }
                 },
             )
@@ -200,7 +200,7 @@ fun NoteDetailScreen(
                     .clip(RoundedCornerShape(20.dp)),
             )
             Text(
-                text = "Длительность: ${formatDuration(note.durationMs)}",
+                text = "Duration: ${formatDuration(note.durationMs)}",
                 style = MaterialTheme.typography.bodyMedium,
             )
             TagEditor(tags = note.tags, onTagsChange = onTagsChange)
@@ -210,24 +210,24 @@ fun NoteDetailScreen(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Удалить запись?") },
-            text = { Text("Видео будет удалено без возможности восстановления.") },
+            title = { Text("Delete note?") },
+            text = { Text("The video will be deleted permanently.") },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
                     onDelete()
                 }) {
-                    Text("Удалить", color = MaterialTheme.colorScheme.error)
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDelete = false }) { Text("Отмена") }
+                TextButton(onClick = { confirmDelete = false }) { Text("Cancel") }
             },
         )
     }
 }
 
-/** Редактор тегов: чипы (тап — удалить) и поле для нового тега. */
+/** Tag editor: chips (tap to remove) and a field for a new tag. */
 @Composable
 fun TagEditor(tags: List<String>, onTagsChange: (List<String>) -> Unit) {
     var input by remember { mutableStateOf("") }
@@ -241,7 +241,7 @@ fun TagEditor(tags: List<String>, onTagsChange: (List<String>) -> Unit) {
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Теги", style = MaterialTheme.typography.titleMedium)
+        Text("Tags", style = MaterialTheme.typography.titleMedium)
 
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -255,7 +255,7 @@ fun TagEditor(tags: List<String>, onTagsChange: (List<String>) -> Unit) {
                     trailingIcon = {
                         Icon(
                             imageVector = Icons.Filled.Close,
-                            contentDescription = "Удалить тег",
+                            contentDescription = "Remove tag",
                             modifier = Modifier.size(18.dp),
                         )
                     },
@@ -267,14 +267,14 @@ fun TagEditor(tags: List<String>, onTagsChange: (List<String>) -> Unit) {
             value = input,
             onValueChange = { input = it },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Новый тег") },
+            label = { Text("New tag") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { addTag() }),
             trailingIcon = {
                 if (input.isNotBlank()) {
                     IconButton(onClick = { addTag() }) {
-                        Icon(Icons.Filled.Add, contentDescription = "Добавить тег")
+                        Icon(Icons.Filled.Add, contentDescription = "Add tag")
                     }
                 }
             },

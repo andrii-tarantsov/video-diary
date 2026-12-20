@@ -1,47 +1,47 @@
-# Видеодневник
+# Video Diary
 
-Простое Android-приложение (proof of concept): записываешь короткое видео, оно сохраняется в дневник с тегами.
+A simple Android proof of concept: record a short video and save it to a diary with tags.
 
-## Что умеет
+## Features
 
-- Запись видео прямо в приложении (камера + микрофон).
-- Сохранение записи с тегом по умолчанию: дата и время создания (например, `20.12.2026 14:30`).
-- Добавление и удаление своих тегов, фильтр списка по тегу.
-- Просмотр и удаление записей.
-- Хранение на телефоне (Room + файлы во внутреннем хранилище приложения).
+- Record video inside the app (camera + microphone).
+- Each saved note gets a default tag with the creation date and time, e.g. `20.12.2026 14:30`.
+- Add and remove your own tags; filter the list by tag.
+- View and delete notes.
+- Storage on the phone (Room for metadata, video files in the app's internal storage).
 
-## Архитектура под будущий сервер
+## Architecture for a future server
 
-Вся работа с данными идёт через интерфейс `NoteRepository`
-(`app/src/main/java/dev/videodiary/data/NoteRepository.kt`). Сейчас его реализует
-`LocalNoteRepository`. Чтобы добавить сервер, достаточно:
+All data access goes through the `NoteRepository` interface
+(`app/src/main/java/dev/videodiary/data/NoteRepository.kt`). Right now it is implemented by
+`LocalNoteRepository`. To add a server:
 
-1. Написать `RemoteNoteRepository`, реализующий тот же интерфейс.
-2. Использовать поле `remoteId` в таблице `video_notes` для связи с записью на сервере.
-3. Подменить репозиторий в `AppContainer` (или объединить локальный и удалённый).
+1. Implement `RemoteNoteRepository` with the same interface.
+2. Use the `remoteId` column in the `video_notes` table to link notes to server records.
+3. Swap the repository in `AppContainer` (or combine local and remote repositories).
 
-## Стек
+## Stack
 
 Kotlin, Jetpack Compose (Material 3), CameraX, Room, Media3 (ExoPlayer), Coil.
 
-## Сборка
+## Build
 
-APK собирается в GitHub Actions (`.github/workflows/build-apk.yml`) при каждом пуше в `main`.
-Результат публикуется в разделе **Releases**. Последняя версия доступна по ссылке:
+The APK is built by GitHub Actions (`.github/workflows/build-apk.yml`) on every push to `main`.
+Each build is published under **Releases**. The latest version is always available at:
 
-`https://github.com/<owner>/video-diary/releases/latest/download/video-diary.apk`
+`https://github.com/andrii-tarantsov/video-diary/releases/latest/download/video-diary.apk`
 
-Локальная сборка (нужен Android Studio или Gradle 8.9 и JDK 17):
+Local build (requires Android Studio, or Gradle 8.9 and JDK 17):
 
 ```bash
 gradle :app:assembleDebug
 ```
 
-## Установка на телефон
+## Install on a phone
 
-1. Открой ссылку на APK в браузере телефона.
-2. Разреши установку из браузера, если система спросит.
-3. Установи и выдай приложению доступ к камере и микрофону.
+1. Open the APK link in the phone's browser.
+2. Allow installs from the browser if Android asks.
+3. Install the app and grant camera and microphone access.
 
-Подпись — debug-ключом, поэтому обновление поверх другой сборки, собранной на другом
-раннере, может потребовать удалить старую версию.
+The APK is signed with the debug key. If a build from a different runner is installed over an
+older one, the update may fail; in that case uninstall the old version first.

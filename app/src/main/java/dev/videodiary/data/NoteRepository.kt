@@ -5,7 +5,7 @@ import java.io.File
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-/** Запись дневника в том виде, в котором её видит UI. */
+/** A diary note as the UI sees it. */
 data class VideoNote(
     val id: Long,
     val filePath: String,
@@ -15,11 +15,11 @@ data class VideoNote(
 )
 
 /**
- * Контракт хранилища записей.
+ * Contract for note storage.
  *
- * Сейчас есть только [LocalNoteRepository] (телефон, Room + файлы в internal storage).
- * Для сервера достаточно добавить, например, RemoteNoteRepository, который реализует
- * этот же интерфейс, и обернуть локальный репозиторий в синхронизацию.
+ * Currently only [LocalNoteRepository] exists (phone, Room + files in internal storage).
+ * To add a server, implement e.g. RemoteNoteRepository, which implements
+ * the same interface, and wrap the local repository in a sync layer.
  */
 interface NoteRepository {
     fun observeNotes(): Flow<List<VideoNote>>

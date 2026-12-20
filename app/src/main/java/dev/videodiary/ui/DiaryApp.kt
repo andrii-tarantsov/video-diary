@@ -11,7 +11,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.videodiary.util.Tags
 import java.io.File
 
-/** Экраны приложения. Навигация простая: один текущий экран в состоянии. */
+/** App screens. Navigation is simple: one current screen held in state. */
 sealed interface Screen {
     data object Library : Screen
     data object Record : Screen
@@ -24,7 +24,7 @@ fun DiaryApp(viewModel: DiaryViewModel, videosDir: File) {
     val notes by viewModel.notes.collectAsStateWithLifecycle()
     var screen by remember { mutableStateOf<Screen>(Screen.Library) }
 
-    // Системная «Назад» ведёт к списку. Экраны, которым нужна своя логика, перехватывают её сами.
+    // System Back returns to the list. Screens that need their own logic intercept it themselves.
     BackHandler(enabled = screen != Screen.Library) {
         screen = Screen.Library
     }
@@ -65,7 +65,7 @@ fun DiaryApp(viewModel: DiaryViewModel, videosDir: File) {
         is Screen.Detail -> {
             val note = notes.firstOrNull { it.id == current.noteId }
             if (note == null) {
-                // Запись удалили — возвращаемся к списку.
+                // The note was deleted, so return to the list.
                 LaunchedEffect(current.noteId) { screen = Screen.Library }
             } else {
                 NoteDetailScreen(

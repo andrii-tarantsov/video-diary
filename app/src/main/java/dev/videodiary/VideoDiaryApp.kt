@@ -14,7 +14,7 @@ class VideoDiaryApp : Application(), ImageLoaderFactory {
 
     val container: AppContainer by lazy { AppContainer(this) }
 
-    // Coil умеет брать кадр из видеофайла — так в списке показываются превью.
+    // Coil can extract a frame from a video file, which is how list previews are shown.
     override fun newImageLoader(): ImageLoader =
         ImageLoader.Builder(this)
             .components { add(VideoFrameDecoder.Factory()) }
@@ -23,13 +23,13 @@ class VideoDiaryApp : Application(), ImageLoaderFactory {
 }
 
 /**
- * Простой ручной DI. Когда появится сервер, сюда добавится второй репозиторий
- * (или синхронизатор), а UI менять не придётся.
+ * Simple manual DI. When a server appears, a second repository will be added here
+ * (or a sync layer), and the UI will not need to change.
  */
 class AppContainer(context: Context) {
     private val database = AppDatabase.create(context)
 
-    /** Папка, где лежат видеофайлы (внутреннее хранилище приложения, не видно в галерее). */
+    /** Folder with video files (app-internal storage, not visible in the gallery). */
     val videosDir: File = File(context.filesDir, "videos").apply { mkdirs() }
 
     val notes: NoteRepository = LocalNoteRepository(database.videoNoteDao())

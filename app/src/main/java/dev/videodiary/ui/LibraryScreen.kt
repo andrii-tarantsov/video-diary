@@ -66,13 +66,13 @@ fun LibraryScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Видеодневник", fontWeight = FontWeight.SemiBold) })
+            TopAppBar(title = { Text("Video Diary", fontWeight = FontWeight.SemiBold) })
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onRecord,
                 icon = { Icon(Icons.Filled.Videocam, contentDescription = null) },
-                text = { Text("Запись") },
+                text = { Text("Record") },
             )
         },
     ) { padding ->
@@ -88,7 +88,7 @@ fun LibraryScreen(
                             FilterChip(
                                 selected = filterTag == null,
                                 onClick = { filterTag = null },
-                                label = { Text("Все") },
+                                label = { Text("All") },
                             )
                         }
                         items(allTags) { tag ->
@@ -128,9 +128,9 @@ private fun EmptyState(hasFilter: Boolean) {
         Spacer(Modifier.height(12.dp))
         Text(
             text = if (hasFilter) {
-                "Нет записей с этим тегом"
+                "No notes with this tag"
             } else {
-                "Пока пусто. Нажми «Запись», чтобы сохранить первое видео."
+                "Nothing here yet. Tap Record to save your first video."
             },
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,

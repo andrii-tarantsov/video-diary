@@ -24,7 +24,7 @@ fun VideoDiaryTheme(content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
     val context = LocalContext.current
 
-    // На Android 12+ берём цвета из обоев, как в системных приложениях.
+    // On Android 12+ use wallpaper-based colors, as system apps do.
     val colors = when {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
             if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
