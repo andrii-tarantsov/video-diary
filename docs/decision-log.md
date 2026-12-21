@@ -153,3 +153,13 @@ The open decisions are listed in `docs/status-and-next-steps.md`.
   search near a point; location is part of the tag input.
 - **Consequences:** fields exist in the design (`videos.lat`, `lon`, `precision`, `place_name`); the app and the
   server do not implement them yet.
+
+## D-020. MVP without a website funnel and without billing (2026-12-22, accepted)
+- **Decided by:** user. The user asked whether the MVP is possible without the website question; the agent answered yes.
+- **Decision:** the MVP is the scope of D-002 (Google sign-in, upload, synchronisation, transcript, 3-7 automatic tags,
+  AI off by default), tested by the user on the phone. Subscription sales, plans enforcement and the website funnel
+  are not part of the MVP. D-014 stays in force; the website question is postponed.
+- **Why:** the open question about sales channels does not block any MVP work.
+- **Consequences:** open decision 1 in `status-and-next-steps.md` is postponed, not answered. To test on a phone the server
+  must run in Google Cloud: the user has to provide `gcloud auth login`, a project with billing and an OpenAI API key
+  (stored by the user in Secret Manager).

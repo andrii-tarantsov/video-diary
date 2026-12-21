@@ -4,6 +4,10 @@ Written 2026-12-22, updated at the end of the same day. A new session starts her
 (D-001 to D-019). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md` and the memory notes.
 
 ## Where to start
+**Goal now: an MVP the user can test on the phone (D-020).** Open decisions 1, 2, 3, 4, 6 do not block it.
+MVP steps: PostgreSQL storage, Identity Platform token verification, upload to Cloud Storage, deploy to Cloud Run,
+processing (audio, transcript, tags), Android app sync. Cloud access from the user is needed before the deploy step.
+
 1. Go through the open decisions below with the user, one at a time, in this order.
 2. Record each answer in `decision-log.md`.
 3. Update the design document (source `docs/backend-design/build_pdf.py`, output `docs/backend-design.pdf`).
@@ -12,7 +16,7 @@ Written 2026-12-22, updated at the end of the same day. A new session starts her
 ## Open decisions
 | # | Question | State and agent's recommendation |
 |---|---|---|
-| 1 | Sales only in the phone apps, or a website funnel too? | D-014 says phones only; under review. Recommended: model both, build in-app purchase first, the website when advertising starts |
+| 1 | Sales only in the phone apps, or a website funnel too? | Postponed (D-020), not needed for the MVP. D-014 says phones only. Recommended: model both, build in-app purchase first, the website when advertising starts |
 | 2 | Review the first design of our own accounts and subscriptions module | D-017; design document section 12. Confirm the assumption that sign-in stays on Identity Platform |
 | 3 | Plan contents: limits (storage, AI minutes), prices, trial period | Proposed to start with "Free" and "Paid"; not confirmed |
 | 4 | Admin interface for plans and accounts | API only at first, or a web page; not discussed |
