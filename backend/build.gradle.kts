@@ -10,6 +10,7 @@ dependencies {
     implementation("io.ktor:ktor-server-core:$ktorVersion")
     implementation("io.ktor:ktor-server-netty:$ktorVersion")
     implementation("io.ktor:ktor-server-auth:$ktorVersion")
+    implementation("io.ktor:ktor-server-auth-jwt:$ktorVersion")
     implementation("io.ktor:ktor-server-content-negotiation:$ktorVersion")
     implementation("io.ktor:ktor-server-status-pages:$ktorVersion")
     implementation("io.ktor:ktor-serialization-kotlinx-json:$ktorVersion")
@@ -20,6 +21,9 @@ dependencies {
     implementation("org.flywaydb:flyway-core:13.15.0")
     runtimeOnly("org.flywaydb:flyway-database-postgresql:13.15.0")
     runtimeOnly("com.google.cloud.sql:postgres-socket-factory:1.31.3")
+
+    implementation(platform("com.google.cloud:libraries-bom:26.97.0"))
+    implementation("com.google.cloud:google-cloud-storage")
 
     testImplementation(kotlin("test"))
     testImplementation("io.ktor:ktor-server-test-host:$ktorVersion")
@@ -35,4 +39,5 @@ application {
 
 tasks.test {
     useJUnitPlatform()
+    maxParallelForks = 2
 }
