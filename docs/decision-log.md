@@ -1,0 +1,165 @@
+# Decision log
+
+Every product and technical decision is recorded here with its reasoning. New entries are added at the end.
+An accepted entry is not rewritten: a later entry supersedes it and both say so.
+
+Fields: **Decided by** (user, or agent for a choice made during implementation), **Why**, **Alternatives**,
+**Consequences**. If a reason was not stated, the entry says so.
+
+## D-001. A backend is needed (2026-12-22, accepted)
+- **Decided by:** user.
+- **Decision:** design and implement a backend for Video Diary.
+- **Why:** the user's reason was not stated. Context: the app stores everything only on the phone, and
+  automatic tags from speech were under discussion.
+
+## D-002. First stage scope (2026-12-22, accepted)
+- **Decided by:** user, confirming the agent's proposal.
+- **Decision:** Google sign-in, video upload from the phone, synchronisation between devices, transcript,
+  3-7 automatic tags. AI processing is off by default and the user turns it on.
+- **Why:** corresponds to phases 0-2 of the draft design. AI is off by default because diary content is sensitive.
+
+## D-003. Transcription with OpenAI gpt-transcribe (2026-12-22, accepted)
+- **Decided by:** user. The user's own reason was not stated.
+- **Decision:** the server extracts the audio track and sends it to `gpt-transcribe`. Video is not sent to the model.
+- **Facts at the time:** $0.0045 per audio minute. It is a listed replacement for `whisper-1`, which costs
+  $0.006 and is shut down on 2027-02-26. Input files up to 25 MB. The guide does not list supported languages.
+- **Alternatives:** audio to Gemini 3.5 Flash-Lite (estimated $0.06 per user per month at 30 minutes, against
+  about $0.16 for the chosen path; this was the agent's earlier recommendation); video to Gemini ($0.10-0.21);
+  AssemblyAI Universal-2 ($0.10); Whisper on the phone (no API fee; speed and quality not checked).
+- **Consequences:** timed segments are not available in the first version (see D-009). Quality on real
+  recordings has to be tested.
+
+## D-004. Tags are extracted from the transcript in a separate step (2026-12-22, accepted)
+- **Decided by:** follows from D-003; `gpt-transcribe` returns text only.
+- **Model:** not chosen. The agent chooses it by price and language support (confirmed by the user).
+
+## D-005. Google Cloud, not AWS (2026-12-22, accepted)
+- **Decided by:** user.
+- **Criteria set by the user:** price, reliability, service availability. Ease of use and prior experience
+  do not count.
+- **Why (comparison shown before the decision, US regions, fixed cost per month):**
+  - smallest database in one zone: Google about $9 (no database SLA), AWS about $49 (SLA 99.5%);
+  - database with a standby, SLA 99.95%: Google about $102, AWS about $63.
+  - Server SLA 99.95% on both; object storage 99.9% on both. Actual outage history was not compared.
+- **Alternatives:** AWS (ECS Fargate or Lambda, S3, RDS, Cognito, SQS). AWS App Runner is closed to new customers.
+- **Consequences:** Cloud Run, Cloud Storage, Cloud SQL, Identity Platform, Cloud Tasks.
+
+## D-006. Smallest database without a standby (2026-12-22, accepted)
+- **Decided by:** user, confirming the agent's proposal.
+- **Why:** lowest fixed cost at the start.
+- **Consequences:** Google's SLA does not cover shared-core or single-zone Cloud SQL instances.
+
+## D-007. Server in Kotlin with Ktor, in `backend/` of this repository (2026-12-22, accepted)
+- **Decided by:** user, confirming the agent's proposal.
+- **Why:** the draft design proposed it; no comparison with other stacks was made.
+- **Implementation choices (agent):** Ktor 3.6.3; Kotlin 2.3.21 (the version Ktor 3.6.3 is built with,
+  compatible with the Gradle 8.9 wrapper); separate Gradle build in `backend/`.
+
+## D-008. Tags in the language of the recording (2026-12-22, accepted)
+- **Decided by:** user.
+- **Why:** the user considers it self-evident. The spoken language is detected by the model.
+- **Consequences:** the same subject recorded in two languages gets two different tags.
+
+## D-009. No jump to a moment from search in the first version (2026-12-22, accepted)
+- **Decided by:** user, confirming the agent's proposal.
+- **Why:** OpenAI's guide shows timestamps only with models that are being shut down.
+- **Consequences:** search finds a video, not a position in it.
+
+## D-010. Skeleton choices (2026-12-22, made by the agent, not yet reviewed)
+- Records are kept in memory until PostgreSQL storage is written.
+- The running server rejects every token until Identity Platform verification is written.
+- Creation is idempotent by a client-generated UUID, as in the draft design.
+- Server tests run in CI, and a release depends on them.
+
+## Earlier decisions of the app (recorded in the repository before this log)
+- **Storage behind `NoteRepository`**, with `uuid`, `updatedAt`, `deletedAt`, `remoteId`: to add a server later
+  (README).
+- **Front camera by default:** a diary is recorded while looking at the screen (code comment).
+- **Activity is not recreated on rotation:** so that a recording is not interrupted (manifest comment).
+- **Permanent signing key:** otherwise an update may fail to install over an older build (README).
+- **Pull request, pre-release, approval on the phone, then release:** the standard cycle of android-toolkit.
+  The reason is not recorded there.
+
+## D-011. Local Docker is Docker CLI with Colima (2026-12-22, accepted)
+- **Decided by:** agent; the user asked to install Docker.
+- **Why:** works from the command line and needs no graphical application or Docker Desktop license acceptance.
+- **Alternatives:** Docker Desktop.
+- **Consequences:** `colima start` must be run after a reboot before using Docker.
+
+## D-012. The service is commercial: plans and subscriptions are part of the data model (2026-12-22, accepted)
+- **Decided by:** user.
+- **Decision:** introduce a plan ("package") entity that groups the available features, plus subscription management
+  and whatever else commercial multi-user operation needs. The expected number of users is from 1000 up.
+  The work has to be done to a professional standard.
+- **Why:** the product is to be run commercially.
+- **Consequences:** the data model is extended before it is implemented. D-006 (database without a standby, no SLA)
+  has to be reviewed, and with it the comparison behind D-005: with a standby database the fixed cost was about
+  $63 on AWS and $102 on Google Cloud. Both reviews are open.
+
+## D-013. An iPhone app follows the Android app (2026-12-22, accepted)
+- **Decided by:** user.
+- **Decision:** the server, the data model and the subscription design must serve iOS as well. Android comes first
+  and is used to work the product out.
+- **Why:** the product will also be released for iPhone.
+- **Consequences:** the API stays platform-neutral; purchases from more than one store map to one account and plan;
+  sign-in has to satisfy Apple's rules.
+
+## D-014. Subscriptions are sold only in the phone apps (2026-12-22, accepted)
+- **Decided by:** user. The reason was not stated.
+- **Decision:** no subscription sales on a website. Purchases go through Google Play, and later through Apple.
+- **Consequences:** no web payment provider (Stripe, Paddle) is needed. D-013 applies.
+
+## Note on D-014 (2026-12-22, under review)
+After D-014 the user raised web-to-app funnels (advertisement, landing page, payment on the web, then the app).
+The agent proposed "phones first, website later". The user has not decided. D-014 stays in force until then.
+The open decisions are listed in `docs/status-and-next-steps.md`.
+
+## D-015. One region at the start; a separate database for each further region (2026-12-22, accepted)
+- **Decided by:** user (the approach); agent (Europe, the exact region is chosen by price).
+- **Why:** further regions can be added later, so the choice need not be settled for all users now.
+- **Consequences:** every user record stores its region. Each added region has its own database and storage,
+  and its own monthly fixed cost.
+
+## D-016. The first region is in the USA (2026-12-22, accepted; supersedes the region choice in D-015)
+- **Decided by:** user.
+- **Why:** the target paying market is the USA.
+- **Decision:** start in a US region. The agent proposes `us-central1` (Iowa), the region the design prices are based on.
+- **Consequences:** the rest of D-015 stands. Apple allows links to web payment in US storefront apps, which
+  matters for the open question about a website funnel.
+
+## D-017. Own user and subscription management behind adapters (2026-12-22, accepted)
+- **Decided by:** user.
+- **Why:** nothing was found to prevent designing our own now; adapters keep a later move to a third-party
+  service relatively easy.
+- **Alternatives:** Superwall, Apphud, Qonversion, Adapty, RevenueCat, Stigg (compared the same day).
+- **Consequences:** first design in section 12 of the design document. No subscription service is adopted now.
+  Agent's assumption, to be confirmed: sign-in itself stays on Identity Platform behind an adapter.
+
+## D-018. Mood is one overall value per video, with no supporting phrase (2026-12-22, accepted in part)
+- **Decided by:** user, for these two points: the model gives only the overall mood of a video, and no phrase
+  that supports the label is stored.
+- **Proposed by the agent, not explicitly confirmed by the user:** the mood is derived from the transcript text,
+  not from video or voice; the user can also set a mood with one tap, and the user's choice takes precedence.
+- **Why (agent):** the user's example questions are stated in words; video would have to be sent to a model
+  (D-003 sends audio only to speech-to-text).
+- **Alternatives:** facial expression from video; tone of voice from audio (not researched).
+- **Consequences:** `videos.mood_model`, `videos.mood_user`; entities and topics in `video_insights`.
+  Concept in `docs/research/personal-analytics-concept.pdf`. Not yet in the design document.
+
+## D-019. Geolocation is required (2026-12-22, accepted as a requirement)
+- **Decided by:** user, in the first message of the session (geolocation must be added); details by the agent.
+- **Proposed by the agent, not confirmed:** store latitude, longitude, a precision flag and a place name per video;
+  default precision coarse (coordinates rounded to 2 decimals, about 1.1 km); exact only if the user opts in;
+  search near a point; location is part of the tag input.
+- **Consequences:** fields exist in the design (`videos.lat`, `lon`, `precision`, `place_name`); the app and the
+  server do not implement them yet.
+
+## D-020. MVP without a website funnel and without billing (2026-12-22, accepted)
+- **Decided by:** user. The user asked whether the MVP is possible without the website question; the agent answered yes.
+- **Decision:** the MVP is the scope of D-002 (Google sign-in, upload, synchronisation, transcript, 3-7 automatic tags,
+  AI off by default), tested by the user on the phone. Subscription sales, plans enforcement and the website funnel
+  are not part of the MVP. D-014 stays in force; the website question is postponed.
+- **Why:** the open question about sales channels does not block any MVP work.
+- **Consequences:** open decision 1 in `status-and-next-steps.md` is postponed, not answered. To test on a phone the server
+  must run in Google Cloud: the user has to provide `gcloud auth login`, a project with billing and an OpenAI API key
+  (stored by the user in Secret Manager).

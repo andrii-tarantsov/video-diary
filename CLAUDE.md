@@ -8,6 +8,11 @@ This app was created with android-toolkit (`~/projects/android-toolkit`, see its
   give the user its download link. Merge only after the user approves the build on the phone;
   the merge publishes the release.
 - Never change the signing key: installed copies could no longer be updated.
+- Commit every change to the current branch as soon as it is made, in small commits, so that any step can be rolled back.
+  Do not wait for the user to ask. Pushing and pull requests follow the standard cycle.
+- Record every product or technical decision, with its reasoning and alternatives, in `docs/decision-log.md`
+  as soon as it is made.
+- At the start of a session read `docs/status-and-next-steps.md`, and keep it up to date.
 - Give interactive elements a `contentDescription` or visible text; UI tests rely on it.
 - Verify a change on the emulator, including screenshots, before reporting it as done.
 
