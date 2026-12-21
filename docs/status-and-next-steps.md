@@ -34,7 +34,9 @@ processing (audio, transcript, tags), Android app sync. Cloud access from the us
 - A Google Play developer account (for subscriptions); an Apple developer account later.
 
 ## State of the code
-- Repository `video-diary`, branch `feature/backend-skeleton`. **Nothing is committed.**
+- Repository `video-diary`, branch `feature/backend-skeleton`, committed and pushed; pull request 5 is open
+  (https://github.com/andrii-tarantsov/video-diary/pull/5). Its CI result was not read at the end of the session: read it first.
+  Do not merge without the user's approval. No implementation beyond the skeleton was started; the next session starts the MVP steps.
 - `backend/`: Kotlin/Ktor skeleton with `/healthz`, create/list/get of `/v1/videos`, 5 passing tests.
   Records are in memory. The running server rejects every token.
   Run tests: `./gradlew -p backend test`.
@@ -55,6 +57,6 @@ Google Cloud CLI, Terraform 1.17.3, ffmpeg 9.1. PDFs are built with reportlab. T
   The backend design stays a PDF.
 - The user is impatient with long answers: act first, report briefly, ask one question at the end as its own paragraph.
 - Google Play and the Apple App Store are called "marketplace" in chat and documents; nothing Russian is mentioned anywhere.
-- Git: nothing is committed yet. `screenshots/` and `smoke-result.txt` are local test output and must not be committed
-  (add them to `.gitignore` when committing). Commit and open a pull request only when the user asks.
+- Git: commit every change at once (user rule); `screenshots/` and `smoke-result.txt` are ignored local test output.
+  Merge only after the user approves the build.
 - Backend checks: `./gradlew -p backend test` (5 tests pass, 2026-12-22). `colima` was running at the end of the session.
