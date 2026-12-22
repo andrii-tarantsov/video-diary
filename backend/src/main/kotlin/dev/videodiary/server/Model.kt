@@ -40,6 +40,12 @@ data class VideoPatch(
 /** Values of a mood, from the best to the worst. */
 val MOODS = listOf("very_good", "good", "neutral", "bad", "very_bad")
 
+/** What the user can choose: the values the model suggests and further ones. */
+val USER_MOODS = MOODS + listOf(
+    "excited", "loved", "grateful", "proud", "calm", "amused", "thoughtful", "surprised", "tired", "anxious",
+    "angry", "sick",
+)
+
 /** [user] is shown if present, otherwise [detected]. */
 @Serializable
 data class Mood(val detected: String? = null, val user: String? = null)

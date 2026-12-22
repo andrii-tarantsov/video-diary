@@ -8,6 +8,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import android.view.LayoutInflater
 import android.net.Uri
+import androidx.compose.material.icons.filled.FullscreenExit
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -123,6 +128,8 @@ fun NoteScreen(
     onDelete: () -> Unit,
 ) {
     var showTags by remember { mutableStateOf(false) }
+    var fullScreen by rememberSaveable { mutableStateOf(false) }
+    var allMoods by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var tagInput by remember { mutableStateOf("") }
 
@@ -141,65 +148,95 @@ fun NoteScreen(
     }
 
     ImmersiveMode()
+    BackHandler(enabled = fullScreen) { fullScreen = false }
+    BackHandler(enabled = allMoods) { allMoods = false }
 
     // The panels are below the player and never cover its controls.
     BoxWithConstraints(modifier = Modifier.fillMaxSize().background(Color.Black)) {
         val panelsMaxHeight = maxHeight * 0.45f
         Column(modifier = Modifier.fillMaxSize()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color.Black.copy(alpha = 0.4f))
-                    .safeDrawingPadding()
-                    .padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White)
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = if (justRecorded) "Saved" else formatDateTime(note.createdAt),
-                        color = Color.White,
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    note.location?.let {
-                        Text(
-                            text = it.placeName ?: String.format(Locale.getDefault(), "%.4f, %.4f", it.lat, it.lon),
-                            color = Color.White.copy(alpha = 0.8f),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
+            if (!fullScreen) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color.Black.copy(alpha = 0.4f))
+                        .safeDrawingPadding()
+                        .padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White)
                     }
-                }
-                IconButton(onClick = { showTags = true }) {
-                    Icon(Icons.Filled.Sell, "Tags", tint = Color.White)
-                }
-                IconButton(onClick = { confirmDelete = true }) {
-                    Icon(Icons.Filled.Delete, "Delete", tint = Color.White)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (justRecorded) "Saved" else formatDateTime(note.createdAt),
+                            color = Color.White,
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        note.location?.let {
+                            Text(
+                                text = it.placeName ?: String.format(Locale.getDefault(), "%.4f, %.4f", it.lat, it.lon),
+                                color = Color.White.copy(alpha = 0.8f),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
+                    IconButton(onClick = { showTags = true }) {
+                        Icon(Icons.Filled.Sell, "Tags", tint = Color.White)
+                    }
+                    IconButton(onClick = { confirmDelete = true }) {
+                        Icon(Icons.Filled.Delete, "Delete", tint = Color.White)
+                    }
                 }
             }
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 video?.let {
-                    VideoPlayer(uri = it, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(24.dp)))
+                    VideoPlayer(
+                        uri = it,
+                        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(if (fullScreen) 0.dp else 24.dp)),
+                    )
+                }
+                // At the top, away from the controls of the player.
+                IconButton(
+                    onClick = { fullScreen = !fullScreen },
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(8.dp)
+                        .clip(CircleShape)
+                        .background(Color.Black.copy(alpha = 0.55f)),
+                ) {
+                    Icon(
+                        imageVector = if (fullScreen) Icons.Filled.FullscreenExit else Icons.Filled.Fullscreen,
+                        contentDescription = if (fullScreen) "Exit full screen" else "Full screen",
+                        tint = Color.White,
+                    )
                 }
             }
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = panelsMaxHeight)
-                    .verticalScroll(rememberScrollState())
-                    .navigationBarsPadding(),
-            ) {
-                // The panels pop up one after another.
-                if (justRecorded) {
-                    PopIn(delayMillis = 100) { Rounded { SavedBanner(onDelete = { confirmDelete = true }) } }
-                }
-                PopIn(delayMillis = 200) { Rounded { MoodPanel(note, onMoodChange) } }
-                PopIn(delayMillis = 300) {
-                    Rounded(Modifier.animateContentSize()) { TagPanel(note, account, actions, onEditTags = { showTags = true }) }
+            if (!fullScreen) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = panelsMaxHeight)
+                        .verticalScroll(rememberScrollState())
+                        .navigationBarsPadding(),
+                ) {
+                    // The panels pop up one after another.
+                    if (justRecorded) {
+                        PopIn(delayMillis = 100) { Rounded { SavedBanner(onDelete = { confirmDelete = true }) } }
+                    }
+                    PopIn(delayMillis = 200) { Rounded { MoodPanel(note, onMoodChange, onMore = { allMoods = true }) } }
+                    PopIn(delayMillis = 300) {
+                        Rounded(Modifier.animateContentSize()) { TagPanel(note, account, actions, onEditTags = { showTags = true }) }
+                    }
                 }
             }
         }
+        AllMoods(
+            visible = allMoods && !fullScreen,
+            note = note,
+            onMoodChange = onMoodChange,
+            onClose = { allMoods = false },
+        )
     }
 
     if (showTags) {

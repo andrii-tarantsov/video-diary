@@ -107,15 +107,13 @@ class SmokeTest {
             waitFor(By.descStartsWith("Month "))
             assertFalse(device.hasObject(By.descStartsWith("Note ")))
             screenshot("6b0-calendar-closed")
-            waitFor(By.text("Expand all")).click()
+            waitFor(By.desc("Expand all")).click()
             waitFor(By.descStartsWith("Note "))
-            waitFor(By.text("Collapse all")).click()
+            waitFor(By.desc("Collapse all")).click()
             assertTrue(device.wait(Until.gone(By.descStartsWith("Note ")), 5_000))
             waitFor(By.descStartsWith("Month ")).click()
             waitFor(By.descStartsWith("Note "))
             screenshot("6b-calendar-view")
-            waitFor(By.text("All tags")).click()
-            waitFor(By.text("Search tags"))
 
             // Another background colour.
             waitFor(By.desc("Settings")).click()
@@ -128,7 +126,6 @@ class SmokeTest {
             screenshot("6b2-background")
             waitFor(By.desc("Back")).click()
             waitFor(By.desc("Calendar view")).click()
-            waitFor(By.text("All tags"))
 
             // Calendar: pick today, the notes stay, clear the dates.
             waitFor(By.desc("Filter by date")).click()
@@ -143,7 +140,7 @@ class SmokeTest {
 
             // Filter by the tag and open the note. Only chosen tags are pinned above the list.
             assertFalse(device.hasObject(By.text("smoke")))
-            waitFor(By.text("All tags")).click()
+            waitFor(By.desc("Tags view")).click()
             waitFor(By.text("smoke")).click()
             waitFor(By.desc("Calendar view")).click()
             waitFor(By.text("smoke"))
@@ -152,6 +149,18 @@ class SmokeTest {
             waitFor(By.desc("Delete"))
             SystemClock.sleep(1_500)
             screenshot("7-player")
+            waitFor(By.desc("Full screen")).click()
+            assertTrue(device.wait(Until.gone(By.desc("Delete")), 5_000))
+            screenshot("7b-full-screen")
+            waitFor(By.desc("Exit full screen")).click()
+            waitFor(By.desc("Choose mood")).click()
+            waitFor(By.desc("More moods"))
+            screenshot("7c-moods")
+            waitFor(By.desc("More moods")).click()
+            waitFor(By.desc("Mood: grateful"))
+            screenshot("7d-all-moods")
+            waitFor(By.desc("Mood: grateful")).click()
+            waitFor(By.text("Mood: grateful (your choice)"))
             waitFor(By.desc("Back")).click()
 
             // Leaving the app in the middle of a recording must not lose it.

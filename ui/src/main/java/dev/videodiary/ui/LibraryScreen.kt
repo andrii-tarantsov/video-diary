@@ -17,6 +17,8 @@ import dev.videodiary.domain.TagGroup
 import dev.videodiary.domain.TagOrder
 import androidx.compose.animation.core.animateFloatAsState as animateTurn
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.UnfoldLess
+import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material3.FilterChip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.stateDescription
@@ -70,6 +72,7 @@ import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -80,7 +83,6 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material.icons.outlined.Collections
 import androidx.compose.material.icons.outlined.CalendarViewMonth
 import androidx.compose.material.icons.automirrored.outlined.Label
@@ -235,32 +237,20 @@ fun LibraryScreen(
                 }
 
                 // Only what filters the list is pinned here.
-                if (dayRange != null || tagCounts.isNotEmpty()) {
+                if (dayRange != null || selectedTags.isNotEmpty()) {
                     item(key = "tags", span = { GridItemSpan(maxLineSpan) }) {
-                        // "All tags" stays at the right edge; only the tags before it scroll.
-                        Row(
+                        LazyRow(
                             modifier = Modifier.animateItem().padding(bottom = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            LazyRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                if (dayRange != null) {
-                                    item { DateChip(dayRange, onClear = onClearDates) }
-                                }
-                                itemsIndexed(selectedTags, key = { _, tag -> tag }) { index, tag ->
-                                    PopIn(delayMillis = index * 60, modifier = Modifier.animateItem()) {
-                                        TagChip(
-                                            tag = tag,
-                                            selected = true,
-                                            onClick = { onToggleTag(tag) },
-                                        )
-                                    }
+                            if (dayRange != null) {
+                                item { DateChip(dayRange, onClear = onClearDates) }
+                            }
+                            itemsIndexed(selectedTags, key = { _, tag -> tag }) { index, tag ->
+                                PopIn(delayMillis = index * 60, modifier = Modifier.animateItem()) {
+                                    TagChip(tag = tag, selected = true, onClick = { onToggleTag(tag) })
                                 }
                             }
-                            if (tagCounts.isNotEmpty()) PopIn { AllTagsChip(onClick = { onViewChange(LibraryView.TAGS) }) }
                         }
                     }
                 }
@@ -281,9 +271,16 @@ fun LibraryScreen(
                     val months = state.weeks.groupBy { it.month }
                     if (months.isNotEmpty()) {
                         item(key = "all months", span = { GridItemSpan(maxLineSpan) }) {
-                            Row(modifier = Modifier.animateItem(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilledTonalButton(onClick = { onAllMonths(true) }) { Text("Expand all") }
-                                FilledTonalButton(onClick = { onAllMonths(false) }) { Text("Collapse all") }
+                            Row(
+                                modifier = Modifier.animateItem().fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                            ) {
+                                IconButton(onClick = { onAllMonths(true) }) {
+                                    Icon(Icons.Filled.UnfoldMore, contentDescription = "Expand all")
+                                }
+                                IconButton(onClick = { onAllMonths(false) }) {
+                                    Icon(Icons.Filled.UnfoldLess, contentDescription = "Collapse all")
+                                }
                             }
                         }
                     }
@@ -502,23 +499,6 @@ private fun DateChip(range: Pair<Long, Long>, onClear: () -> Unit) {
                 Icon(Icons.Filled.Close, contentDescription = "Clear dates", modifier = Modifier.size(18.dp))
             }
         }
-    }
-}
-
-@Composable
-private fun AllTagsChip(onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .clip(skinShape(RoundedCornerShape(50)))
-            .background(MaterialTheme.colorScheme.primaryContainer)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 7.dp),
-    ) {
-        Text(
-            text = "All tags",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-        )
     }
 }
 

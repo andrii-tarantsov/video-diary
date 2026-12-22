@@ -372,7 +372,7 @@ private fun validate(patch: VideoPatch) {
     }
     patch.tags?.let(::validateTags)
     patch.location?.let(::validateLocation)
-    if (!patch.mood.isNullOrEmpty() && patch.mood !in MOODS) invalid("mood must be one of $MOODS or empty")
+    if (!patch.mood.isNullOrEmpty() && patch.mood !in USER_MOODS) invalid("mood must be one of $USER_MOODS or empty")
 }
 
 private fun validateTags(tags: List<String>) {

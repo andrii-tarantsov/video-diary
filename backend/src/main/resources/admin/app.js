@@ -19,6 +19,9 @@ async function get(path) {
 
 const MOODS = {
   very_good: '😄 very good', good: '🙂 good', neutral: '😐 neutral', bad: '🙁 bad', very_bad: '😢 very bad',
+  excited: '🤩 excited', loved: '🥰 loved', grateful: '🙏 grateful', proud: '😎 proud', calm: '😌 calm',
+  amused: '😂 amused', thoughtful: '🤔 thoughtful', surprised: '😮 surprised', tired: '😴 tired',
+  anxious: '😰 anxious', angry: '😠 angry', sick: '🤒 sick',
 };
 
 function card(video) {

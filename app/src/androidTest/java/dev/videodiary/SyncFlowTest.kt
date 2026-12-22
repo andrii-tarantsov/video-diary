@@ -83,8 +83,10 @@ class SyncFlowTest {
             assertTrue("No upload in the technical log: $log", "upload_done" in log)
             val play = waitFor(By.desc("Play")).visibleBounds
             assertTrue("A panel covers Play", waitFor(By.text("Read transcript")).visibleBounds.top >= play.bottom)
+            waitFor(By.desc("Choose mood")).click()
             waitFor(By.desc("Mood: very bad")).click()
             waitFor(By.text("Mood: very bad (your choice)"))
+            waitFor(By.desc("Choose mood")).click()
             waitFor(By.desc("Mood: very bad")).click()
             waitFor(By.text("Mood: good (suggested)"))
             waitFor(By.text("Read transcript")).click()
@@ -99,7 +101,7 @@ class SyncFlowTest {
                 }
             }
             waitFor(By.desc("Calendar view")).click()
-            waitFor(By.text("Expand all")).click()
+            waitFor(By.desc("Expand all")).click()
             // Videos processed before the consent have no transcript, so the list must become shorter, but not empty.
             val notes = By.descStartsWith("Note ")
             waitFor(notes)

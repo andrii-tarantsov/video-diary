@@ -359,3 +359,16 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
   level meters from the microphone amplitude. Nothing of it is written into the video.
 - **Instead of:** the frame picture of D-039, which looked like a wallpaper. The picture is removed from the app.
 - **Left out of the sketches:** small text windows, charts and the radar, which would show no real data.
+
+## D-043. Mood is chosen from a panel that slides out; the user has more moods than the model (2026-12-23)
+- **Requested by the user:** the faces do not stay on the screen; a button shows a few common ones and a last button
+  that opens more in a see-through layer.
+- **Chosen by the agent, to be confirmed:** the common ones are the five of D-018; the further ones are excited, loved,
+  grateful, proud, calm, amused, thoughtful, surprised, tired, anxious, angry, sick. The model keeps suggesting one of
+  the five, so detected moods stay comparable over time (D-027).
+- **Consequences:** migration V6 widens `mood_user`; the server has to be deployed before the app sends a new value.
+
+## D-044. Playback has a full screen button; less text on the lists (2026-12-23, requested by the user)
+- A button over the video enters and leaves full screen; full screen shows only the video.
+- "All tags" is removed from Calendar and By tag (replaces that part of D-041): the Tags view is one tap away.
+- "Expand all" and "Collapse all" are icons (changes D-040).
