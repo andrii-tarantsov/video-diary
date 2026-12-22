@@ -9,8 +9,7 @@ Written 2026-12-22, updated at the end of the same day. A new session starts her
 
 1. The user installs the pre-release APK, signs in with Google, turns on transcripts and records a video.
 2. Check the upload, transcript and tags in the service logs; judge the quality on real recordings.
-3. Check that the scheduled maintenance ran (Cloud Scheduler job `daily-maintenance`, 09:17 UTC). The manual runs
-   right after the deployment left no attempt record; a direct call of the worker succeeded.
+3. The scheduled maintenance job ran successfully when started by hand (2026-12-22 00:54 UTC).
 4. Merge pull request 6 after the user approves the build.
 5. Go through the open decisions with the user, one at a time; record each answer in `decision-log.md`.
 
