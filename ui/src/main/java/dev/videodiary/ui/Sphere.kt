@@ -1,4 +1,4 @@
-package dev.videodiary.util
+package dev.videodiary.ui
 
 import kotlin.math.PI
 import kotlin.math.cos

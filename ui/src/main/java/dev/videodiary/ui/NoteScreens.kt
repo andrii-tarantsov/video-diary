@@ -6,7 +6,6 @@ import dev.videodiary.design.PopIn
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
-import dev.videodiary.R
 import android.view.LayoutInflater
 import android.net.Uri
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -68,9 +67,7 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import dev.videodiary.domain.VideoNote
-import dev.videodiary.sync.SyncController
 import dev.videodiary.domain.Tags
-import dev.videodiary.util.formatDateTime
 import java.io.File
 
 /** Video player with built-in controls. Pauses when the app goes to the background. */
@@ -113,7 +110,10 @@ fun VideoPlayer(uri: Uri, modifier: Modifier = Modifier) {
 @Composable
 fun NoteScreen(
     note: VideoNote,
-    sync: SyncController?,
+    account: AccountState?,
+    actions: AccountActions,
+    videoUri: suspend (VideoNote) -> Uri?,
+    transcript: suspend (VideoNote) -> String?,
     justRecorded: Boolean,
     suggestions: List<String>,
     onBack: () -> Unit,
@@ -125,12 +125,11 @@ fun NoteScreen(
     var confirmDelete by remember { mutableStateOf(false) }
     var tagInput by remember { mutableStateOf("") }
 
-    // A note from another phone is played from the server; its address is valid for a few minutes.
-    val video by produceState(
+    val video by produceState<Uri?>(
         if (note.hasLocalFile) Uri.fromFile(File(note.filePath)) else null,
         note.uuid,
     ) {
-        if (value == null) value = sync?.videoUrl(note.uuid)?.let(Uri::parse)
+        if (value == null) value = videoUri(note)
     }
 
     // Adds the typed tag, so that text left in the field is not lost.
@@ -188,7 +187,7 @@ fun NoteScreen(
                 }
                 PopIn(delayMillis = 200) { Rounded { MoodPanel(note, onMoodChange) } }
                 PopIn(delayMillis = 300) {
-                    Rounded(Modifier.animateContentSize()) { TagPanel(note, sync, onEditTags = { showTags = true }) }
+                    Rounded(Modifier.animateContentSize()) { TagPanel(note, account, actions, onEditTags = { showTags = true }) }
                 }
             }
         }
@@ -208,7 +207,9 @@ fun NoteScreen(
                 onInputChange = { tagInput = it },
                 onAddTyped = { commitInput() },
                 onTagsChange = onTagsChange,
-                transcript = { if (sync != null) TranscriptSection(note, sync) },
+                transcript = {
+                    if (account != null) TranscriptSection(note, account.status.aiProcessing, transcript, actions)
+                },
             )
         }
     }

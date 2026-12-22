@@ -81,15 +81,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import dev.videodiary.domain.VideoNote
-import dev.videodiary.sync.SyncController
 import dev.videodiary.domain.TagCount
 import dev.videodiary.domain.Tags
-import dev.videodiary.util.formatDay
-import dev.videodiary.util.formatDuration
-import dev.videodiary.util.formatShortDateTime
 import dev.videodiary.design.tagColor
 import java.io.File
 
@@ -98,21 +93,18 @@ private const val QUICK_TAGS = 6
 
 @Composable
 fun LibraryScreen(
-    visible: List<VideoNote>,
-    sync: SyncController?,
+    state: LibraryState,
     query: String,
     onQueryChange: (String) -> Unit,
-    searchFailed: Boolean,
-    hasNotes: Boolean,
-    tagCounts: List<TagCount>,
-    selectedTags: List<String>,
+    /** Search exists only in a build with a server. */
+    hasServer: Boolean,
+    thumbnail: suspend (VideoNote) -> File?,
     onToggleTag: (String) -> Unit,
     onShowAllTags: () -> Unit,
     /** The cloud of all tags is shown over the upper part of the gallery. */
     showCloud: Boolean,
     onClearTags: () -> Unit,
     onCloseCloud: () -> Unit,
-    dayRange: Pair<Long, Long>?,
     onOpenCalendar: () -> Unit,
     onClearDates: () -> Unit,
     gridState: LazyGridState,
@@ -121,6 +113,10 @@ fun LibraryScreen(
     onSettings: () -> Unit,
     onOpen: (VideoNote) -> Unit,
 ) {
+    val visible = state.visible
+    val tagCounts = state.tagCounts
+    val selectedTags = state.selectedTags
+    val dayRange = state.dayRange
     // Selected tags first, then the most used ones.
     val quickTags = remember(tagCounts, selectedTags) {
         selectedTags + tagCounts.map { it.tag }.filter { it !in selectedTags }.take(QUICK_TAGS)
@@ -165,11 +161,10 @@ fun LibraryScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (sync != null && !showCloud) {
+            if (hasServer && !showCloud) {
                 item(key = "search", span = { GridItemSpan(maxLineSpan) }) {
-                    val user by sync.user.collectAsStateWithLifecycle()
-                    if (user != null) {
-                        Box(Modifier.animateItem()) { SearchField(query, onQueryChange, searchFailed) }
+                    if (state.signedIn) {
+                        Box(Modifier.animateItem()) { SearchField(query, onQueryChange, state.searchFailed) }
                     }
                 }
             }
@@ -208,7 +203,7 @@ fun LibraryScreen(
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     PopIn {
                         EmptyState(
-                            if (hasNotes) {
+                            if (state.hasNotes) {
                                 "No videos match the search, tags and dates."
                             } else {
                                 "Nothing here yet. Tap Record to save your first video."
@@ -220,7 +215,7 @@ fun LibraryScreen(
 
             items(visible, key = { it.id }) { note ->
                 // Cards glide to their new places and fade in and out when the list changes.
-                NoteCard(note = note, sync = sync, onClick = { onOpen(note) }, modifier = Modifier.animateItem())
+                NoteCard(note = note, state = state, thumbnail = thumbnail, onClick = { onOpen(note) }, modifier = Modifier.animateItem())
             }
         }
         AnimatedVisibility(
@@ -335,21 +330,19 @@ private fun EmptyState(message: String) {
 
 /** A thumbnail of fixed size. Date and length are on the picture, tags are colour stripes. */
 @Composable
-private fun NoteCard(note: VideoNote, sync: SyncController?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun NoteCard(
+    note: VideoNote,
+    state: LibraryState,
+    thumbnail: suspend (VideoNote) -> File?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val image by produceState(File(note.filePath).takeIf { note.hasLocalFile }, note.uuid) {
-        if (value == null) value = sync?.thumbnail(note.uuid)
+        if (value == null) value = thumbnail(note)
     }
     val label = formatShortDateTime(note.createdAt)
     val tags = note.tags.filterNot(Tags::isDefaultTag)
-
-    // Signed out, nothing is synchronised and nothing is marked.
-    var user: String? = null
-    var upload: Pair<String, Int>? = null
-    if (sync != null) {
-        user = sync.user.collectAsStateWithLifecycle().value
-        upload = sync.status.collectAsStateWithLifecycle().value.upload
-    }
-    val percent = upload?.takeIf { it.first == note.uuid && !note.uploaded }?.second
+    val percent = state.upload?.takeIf { it.first == note.uuid && !note.uploaded }?.second
 
     Box(
         modifier = modifier
@@ -380,7 +373,8 @@ private fun NoteCard(note: VideoNote, sync: SyncController?, onClick: () -> Unit
                 maxLines = 1,
             )
         }
-        if (user != null) {
+        // Signed out, nothing is synchronised and nothing is marked.
+        if (state.signedIn) {
             // The mark pops again when the video reaches the server.
             key(note.uploaded) {
                 PopIn(modifier = Modifier.align(Alignment.TopStart).padding(6.dp)) {

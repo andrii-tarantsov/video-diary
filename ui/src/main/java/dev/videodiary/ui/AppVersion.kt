@@ -1,4 +1,4 @@
-package dev.videodiary.util
+package dev.videodiary.ui
 
 import android.content.Context
 import androidx.core.content.pm.PackageInfoCompat

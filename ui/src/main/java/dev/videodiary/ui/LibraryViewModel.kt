@@ -1,0 +1,131 @@
+package dev.videodiary.ui
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dev.videodiary.domain.NoteRepository
+import dev.videodiary.domain.SyncService
+import dev.videodiary.domain.TagCount
+import dev.videodiary.domain.VideoNote
+import dev.videodiary.domain.filterNotes
+import dev.videodiary.domain.tagCounts
+import java.io.File
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+
+/** Everything the gallery shows. */
+data class LibraryState(
+    /** Notes that pass the filters. */
+    val visible: List<VideoNote> = emptyList(),
+    val hasNotes: Boolean = false,
+    val tagCounts: List<TagCount> = emptyList(),
+    val selectedTags: List<String> = emptyList(),
+    val dayRange: Pair<Long, Long>? = null,
+    val searchFailed: Boolean = false,
+    /** Search and upload marks need a signed-in user. */
+    val signedIn: Boolean = false,
+    /** Id and percentage of the video that is being uploaded. */
+    val upload: Pair<String, Int>? = null,
+)
+
+/** The filters and the search of the gallery. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class LibraryViewModel(
+    repository: NoteRepository,
+    private val sync: SyncService?,
+    private val saved: SavedStateHandle,
+) : ViewModel() {
+
+    /** Text of the search field. Held as Compose state, so that typing is not delayed. */
+    var query by mutableStateOf(saved.get<String>(QUERY).orEmpty())
+        private set
+
+    private val selected = saved.getStateFlow(TAGS, arrayListOf<String>())
+    private val start = saved.getStateFlow<Long?>(START, null)
+    private val end = saved.getStateFlow<Long?>(END, null)
+
+    /** [ids] is null if the server did not answer. */
+    private class Matches(val ids: Set<String>?)
+
+    private val matches = snapshotFlow { query }.flatMapLatest { text ->
+        flow {
+            emit(null)
+            if (sync != null && text.isNotBlank()) {
+                // Waits for a pause in typing.
+                delay(400)
+                emit(Matches(sync.search(text.trim())))
+            }
+        }
+    }
+
+    private val account = if (sync == null) {
+        flowOf<Pair<Boolean, Pair<String, Int>?>>(false to null)
+    } else {
+        combine(sync.user, sync.status.map { it.upload }) { user, upload -> (user != null) to upload }
+    }
+
+    val state: StateFlow<LibraryState> = combine(
+        repository.observeNotes(),
+        selected,
+        combine(start, end) { first, last -> first?.let { it to (last ?: it) } },
+        matches,
+        account,
+    ) { notes, tags, days, found, (signedIn, upload) ->
+        val counts = tagCounts(notes)
+        // A tag that no note has any more (after a deletion) is dropped from the selection.
+        val active = tags.filter { tag -> counts.any { it.tag == tag } }
+        val ids = found?.ids
+        LibraryState(
+            visible = filterNotes(notes, active, days?.first, days?.second).filter { ids == null || it.uuid in ids },
+            hasNotes = notes.isNotEmpty(),
+            tagCounts = counts,
+            selectedTags = active,
+            dayRange = days,
+            searchFailed = found != null && found.ids == null,
+            signedIn = signedIn,
+            upload = upload,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryState())
+
+    fun onQueryChange(text: String) {
+        query = text
+        saved[QUERY] = text
+    }
+
+    fun toggleTag(tag: String) {
+        val active = state.value.selectedTags
+        saved[TAGS] = ArrayList(if (tag in active) active - tag else active + tag)
+    }
+
+    fun clearTags() {
+        saved[TAGS] = arrayListOf<String>()
+    }
+
+    fun setDays(first: Long?, last: Long?) {
+        saved[START] = first
+        saved[END] = last
+    }
+
+    /** Preview picture: the video file itself, or an image from the server for a note of another phone. */
+    suspend fun thumbnail(note: VideoNote): File? =
+        if (note.hasLocalFile) File(note.filePath) else sync?.thumbnail(note.uuid)
+
+    private companion object {
+        const val QUERY = "query"
+        const val TAGS = "tags"
+        const val START = "start_day"
+        const val END = "end_day"
+    }
+}

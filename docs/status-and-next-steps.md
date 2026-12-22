@@ -1,7 +1,7 @@
 # Status and next steps
 
 Written 2026-12-22, updated at the end of the same day. A new session starts here, then reads `decision-log.md`
-(D-001 to D-031). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md` and the memory notes.
+(D-001 to D-032). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md` and the memory notes.
 
 ## Where to start
 **Goal now: an MVP the user can test on the phone (D-020).** It is deployed (D-024) and on the branch
@@ -44,7 +44,8 @@ A Google Play developer account is needed later (subscriptions), an Apple develo
   processing (audio, thumbnail, transcript, tags), search, account deletion, daily maintenance.
   Not implemented: plans, subscriptions and quotas (D-020), rate limiting, tag rename and merge, restore of a deleted
   video, search by place, deletion of the Identity Platform user, insights (D-018).
-- `app/`: Google sign-in, background synchronisation, AI consent, transcript, notes from other phones,
+- Android app in layers, one Gradle module each (D-032): `domain`, `data`, `capture`, `design`, `ui`, `app`.
+  Google sign-in, background synchronisation, AI consent, transcript, notes from other phones,
   search in transcripts, account deletion.
   Not implemented: geolocation (D-019).
 - `infra/`: Terraform for all cloud resources, applied on 2026-12-22.

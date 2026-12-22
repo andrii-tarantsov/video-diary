@@ -259,3 +259,23 @@ The open decisions are listed in `docs/status-and-next-steps.md`.
 - No sharp corners; screens, panels and lists appear with animations. The video is drawn on a texture view, so that
   it can have rounded corners.
 
+
+## D-032. Isolated layers in the Android app (2026-12-22, requested by the user)
+The user wants to redesign the look without changing the internal events or the work with external services.
+Each layer is a Gradle module, so a dependency in the wrong direction does not compile.
+
+| Module | Contents | May use |
+|---|---|---|
+| `domain` | models, contracts (`NoteRepository`, `SyncService`, `SettingsRepository`), rules; plain Kotlin | nothing of the app |
+| `data` | Room, settings, server client, synchronisation, sign-in | `domain` |
+| `capture` | camera | nothing of the app |
+| `design` | themes, backgrounds, tag colours, motion | nothing of the app |
+| `ui` | screens and their state holders (`LibraryViewModel`, `NoteViewModel`, `AccountViewModel`) | `domain`, `design`, `capture` |
+| `app` | Application, activity, widget; puts the layers together | all |
+
+- Screens get state and callbacks. Filters, search and account actions are in the state holders.
+- A change of colours, shapes or motion is made in `design`; a change of screen layout in `ui`.
+- Shapes, paddings and animations written inside single screens stay in `ui`.
+- Video playback stays in `ui`, because the player is a part of the screen.
+- Alternative: packages in one module. Rejected: nothing stops a wrong import.
+- Basis: the Android guide to app architecture (https://developer.android.com/topic/architecture).

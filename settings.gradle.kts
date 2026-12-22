@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "VideoDiary"
-include(":app", ":domain", ":data", ":design")
+include(":app", ":domain", ":data", ":design", ":capture", ":ui")

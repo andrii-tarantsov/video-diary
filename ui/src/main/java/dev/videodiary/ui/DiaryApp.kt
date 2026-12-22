@@ -9,7 +9,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.AnimatedContent
+import android.content.Context
 import android.widget.Toast
+import dev.videodiary.capture.CameraController
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -19,25 +21,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.listSaver
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.videodiary.design.ColorTheme
-import dev.videodiary.sync.SyncController
 import dev.videodiary.domain.Tags
-import dev.videodiary.domain.filterNotes
-import dev.videodiary.domain.tagCounts
-import java.io.File
-import kotlinx.coroutines.delay
-
-/** Result of a search on the server. [ids] is null if the server did not answer. */
-data class SearchMatches(val ids: Set<String>?)
 
 /** App screens. Navigation is simple: one current screen held in state. */
 sealed interface Screen {
@@ -50,55 +41,35 @@ sealed interface Screen {
 
 @Composable
 fun DiaryApp(
-    viewModel: DiaryViewModel,
-    videosDir: File,
+    library: LibraryViewModel,
+    notesModel: NoteViewModel,
+    account: AccountViewModel,
+    camera: (Context) -> CameraController,
     theme: ColorTheme,
     onThemeChange: (ColorTheme) -> Unit,
     background: Background,
     onBackgroundChange: (Background) -> Unit,
-    sync: SyncController?,
+    onAddWidget: () -> Boolean,
     recordRequests: Int,
 ) {
     val context = LocalContext.current
-    val notes by viewModel.notes.collectAsStateWithLifecycle()
+    val notes by notesModel.notes.collectAsStateWithLifecycle()
+    val libraryState by library.state.collectAsStateWithLifecycle()
+    val accountState by account.state.collectAsStateWithLifecycle()
     var screen by remember { mutableStateOf<Screen>(Screen.Library) }
 
     // The widget or the shortcut was tapped. On the record screen nothing changes.
     LaunchedEffect(recordRequests) {
         if (recordRequests > 0) screen = Screen.Record
     }
+    LaunchedEffect(account) {
+        account.failures.collect { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
+    }
 
-    // Filters are held here so that they and the scroll position survive opening a note.
-    var selectedTags by rememberSaveable(
-        stateSaver = listSaver<List<String>, String>(save = { it }, restore = { it }),
-    ) { mutableStateOf(emptyList()) }
-    var startDay by rememberSaveable { mutableStateOf<Long?>(null) }
-    var endDay by rememberSaveable { mutableStateOf<Long?>(null) }
     var showAllTags by remember { mutableStateOf(false) }
     var showCalendar by remember { mutableStateOf(false) }
+    // The scroll position survives opening a note.
     val gridState = rememberLazyGridState()
-
-    val counts = remember(notes) { tagCounts(notes) }
-    // A tag that no note has any more (after a deletion) is dropped from the selection.
-    val activeTags = remember(selectedTags, counts) {
-        selectedTags.filter { tag -> counts.any { it.tag == tag } }
-    }
-    var query by rememberSaveable { mutableStateOf("") }
-    val matches by produceState<SearchMatches?>(null, query, sync) {
-        value = null
-        if (sync != null && query.isNotBlank()) {
-            // Waits for a pause in typing.
-            delay(400)
-            value = SearchMatches(sync.search(query.trim()))
-        }
-    }
-    val visible = remember(notes, activeTags, startDay, endDay, matches) {
-        val ids = matches?.ids
-        filterNotes(notes, activeTags, startDay, endDay).filter { ids == null || it.uuid in ids }
-    }
-    fun toggleTag(tag: String) {
-        selectedTags = if (tag in activeTags) activeTags - tag else activeTags + tag
-    }
 
     // System Back returns to the list. Screens that need their own logic intercept it themselves.
     BackHandler(enabled = screen != Screen.Library) {
@@ -119,25 +90,18 @@ fun DiaryApp(
     when (current) {
         Screen.Library -> {
             LibraryScreen(
-                visible = visible,
-                sync = sync,
-                query = query,
-                onQueryChange = { query = it },
-                searchFailed = matches?.let { it.ids == null } ?: false,
-                hasNotes = notes.isNotEmpty(),
-                tagCounts = counts,
-                selectedTags = activeTags,
-                onToggleTag = ::toggleTag,
+                state = libraryState,
+                query = library.query,
+                onQueryChange = library::onQueryChange,
+                hasServer = accountState != null,
+                thumbnail = library::thumbnail,
+                onToggleTag = library::toggleTag,
                 onShowAllTags = { showAllTags = !showAllTags },
                 showCloud = showAllTags,
-                onClearTags = { selectedTags = emptyList() },
+                onClearTags = library::clearTags,
                 onCloseCloud = { showAllTags = false },
-                dayRange = startDay?.let { it to (endDay ?: it) },
                 onOpenCalendar = { showCalendar = true },
-                onClearDates = {
-                    startDay = null
-                    endDay = null
-                },
+                onClearDates = { library.setDays(null, null) },
                 gridState = gridState,
                 onRecord = { screen = Screen.Record },
                 onHelp = { screen = Screen.Help },
@@ -146,11 +110,10 @@ fun DiaryApp(
             )
             if (showCalendar) {
                 DateRangeDialog(
-                    startDay = startDay,
-                    endDay = endDay,
+                    startDay = libraryState.dayRange?.first,
+                    endDay = libraryState.dayRange?.second,
                     onApply = { start, end ->
-                        startDay = start
-                        endDay = end
+                        library.setDays(start, end)
                         showCalendar = false
                     },
                     onDismiss = { showCalendar = false },
@@ -163,17 +126,19 @@ fun DiaryApp(
             onSelectTheme = onThemeChange,
             selectedBackground = background,
             onSelectBackground = onBackgroundChange,
-            sync = sync,
+            account = accountState,
+            actions = account,
+            onAddWidget = onAddWidget,
             onBack = { screen = Screen.Library },
         )
 
         Screen.Help -> HelpScreen(onBack = { screen = Screen.Library })
 
         Screen.Record -> RecordScreen(
-            videosDir = videosDir,
+            camera = camera,
             onClose = { screen = Screen.Library },
             onRecorded = { file, createdAt ->
-                viewModel.saveRecording(
+                notesModel.saveRecording(
                     file = file,
                     createdAt = createdAt,
                     onSaved = { id -> screen = Screen.Note(id, justRecorded = true) },
@@ -193,17 +158,20 @@ fun DiaryApp(
             } else {
                 NoteScreen(
                     note = note,
-                    sync = sync,
+                    account = accountState,
+                    actions = account,
+                    videoUri = notesModel::videoUri,
+                    transcript = notesModel::transcript,
                     justRecorded = current.justRecorded,
                     suggestions = notes.flatMap { it.tags }
                         .distinct()
                         .filter { !Tags.isDefaultTag(it) && it !in note.tags },
                     onBack = { screen = Screen.Library },
-                    onTagsChange = { tags -> viewModel.updateTags(note, tags) },
-                    onMoodChange = { mood -> viewModel.updateMood(note, mood) },
+                    onTagsChange = { tags -> notesModel.updateTags(note, tags) },
+                    onMoodChange = { mood -> notesModel.updateMood(note, mood) },
                     onDelete = {
                         screen = Screen.Library
-                        viewModel.deleteNote(note)
+                        notesModel.deleteNote(note)
                     },
                 )
             }

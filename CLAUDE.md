@@ -20,3 +20,5 @@ This app was created with android-toolkit (`~/projects/android-toolkit`, see its
 - Application id `dev.videodiary`, repository `andrii-tarantsov/video-diary`, APK file `video-diary.apk`.
 - The Help screen shows the version and build number (`versionCode` = GitHub Actions run number).
 - The full cycle (requirements, branch, emulator test, pull request, pre-release, merge, release) is in `~/projects/android-toolkit/CLAUDE.md`, section "Standard cycle".
+- Layers are Gradle modules (`docs/decision-log.md`, D-032). Do not add dependencies between them that the table there
+  does not list: `ui` must not use `data`; `design` must not use `domain`.

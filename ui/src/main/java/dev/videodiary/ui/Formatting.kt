@@ -1,4 +1,4 @@
-package dev.videodiary.util
+package dev.videodiary.ui
 
 import java.time.Instant
 import java.time.ZoneId

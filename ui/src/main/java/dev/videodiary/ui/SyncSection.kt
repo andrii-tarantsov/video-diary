@@ -1,12 +1,9 @@
 package dev.videodiary.ui
 
 import dev.videodiary.design.PopIn
-import dev.videodiary.BuildConfig
 import android.content.Intent
 import android.content.Context
 import android.app.Activity
-import android.util.Log
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,7 +28,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,37 +36,29 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import dev.videodiary.domain.SignInCancelled
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.videodiary.domain.VideoNote
-import dev.videodiary.sync.SyncController
 import dev.videodiary.domain.SyncStatus
-import dev.videodiary.util.formatDateTime
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
 
 /** Account, synchronisation and AI consent in the settings. */
 @Composable
-fun SyncSection(sync: SyncController?) {
+fun SyncSection(account: AccountState?, actions: AccountActions) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text("Account and sync", style = MaterialTheme.typography.titleMedium)
-        if (sync == null) {
+        if (account == null) {
             Text("This build has no server. Your videos are kept on this phone only.")
             return@Column
         }
-        val user by sync.user.collectAsStateWithLifecycle()
-        val status by sync.status.collectAsStateWithLifecycle()
-        val run = rememberAction()
+        val status = account.status
         // setContent of the activity provides the activity itself as the context.
         val activity = LocalContext.current as? Activity
 
-        val name = user
+        val name = account.user
         if (name == null) {
             Text("Sign in to back up your videos and see them on your other devices.")
-            Button(onClick = { if (activity != null) run { sync.signIn(activity) } }) { Text("Sign in with Google") }
+            Button(onClick = { if (activity != null) actions.signIn(activity) }) { Text("Sign in with Google") }
             return@Column
         }
 
@@ -79,23 +67,22 @@ fun SyncSection(sync: SyncController?) {
             text = describe(status),
             color = if (status.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        val wifiOnly by sync.wifiOnly.collectAsStateWithLifecycle()
-        SwitchRow("Upload videos on Wi-Fi only", wifiOnly, onChange = sync::setWifiOnly)
-        AiSwitch(status.aiProcessing) { enabled -> run { sync.setAiProcessing(enabled) } }
+        SwitchRow("Upload videos on Wi-Fi only", account.wifiOnly, onChange = actions::setWifiOnly)
+        AiSwitch(status.aiProcessing, actions::setAiProcessing)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { sync.syncNow() }, enabled = !status.running) { Text("Sync now") }
-            TextButton(onClick = { run { sync.signOut() } }) { Text("Sign out") }
+            TextButton(onClick = actions::syncNow, enabled = !status.running) { Text("Sync now") }
+            TextButton(onClick = actions::signOut) { Text("Sign out") }
         }
         val context = LocalContext.current
-        TextButton(onClick = { shareLog(context, sync.technicalLog()) }) { Text("Share technical log") }
-        DeleteAccountButton { run { sync.deleteAccount() } }
+        TextButton(onClick = { shareLog(context, actions.technicalLog()) }) { Text("Share technical log") }
+        DeleteAccountButton(actions::deleteAccount)
     }
 }
 
 private fun shareLog(context: Context, log: String) {
     val intent = Intent(Intent.ACTION_SEND)
         .setType("text/plain")
-        .putExtra(Intent.EXTRA_SUBJECT, "Video Diary technical log, build ${BuildConfig.VERSION_CODE}")
+        .putExtra(Intent.EXTRA_SUBJECT, "Video Diary technical log, build ${context.appVersion().build}")
         .putExtra(Intent.EXTRA_TEXT, log.ifEmpty { "No events yet." })
     context.startActivity(Intent.createChooser(intent, "Share technical log"))
 }
@@ -185,11 +172,15 @@ private fun describe(status: SyncStatus): String {
 
 /** Transcript of a note, or its state. Shows nothing for a note that is not on the server yet. */
 @Composable
-fun TranscriptSection(note: VideoNote, sync: SyncController) {
+fun TranscriptSection(
+    note: VideoNote,
+    aiProcessing: Boolean?,
+    transcript: suspend (VideoNote) -> String?,
+    actions: AccountActions,
+) {
     val status = note.transcriptStatus ?: return
-    val run = rememberAction()
     val text by produceState<String?>(null, note.uuid, status) {
-        value = if (status == "ready") sync.transcript(note.uuid) else null
+        value = if (status == "ready") transcript(note) else null
     }
     Text("Transcript", style = MaterialTheme.typography.titleMedium)
     when (status) {
@@ -203,34 +194,13 @@ fun TranscriptSection(note: VideoNote, sync: SyncController) {
         "pending" -> Text("The transcript is being created.")
         "disabled", "failed" -> {
             Text(if (status == "failed") "The transcript could not be created." else "There is no transcript.")
-            val ai = sync.status.collectAsStateWithLifecycle().value.aiProcessing
-            if (ai == true) {
-                TextButton(onClick = { run { sync.reprocess(note.uuid) } }) { Text("Create transcript") }
+            if (aiProcessing == true) {
+                TextButton(onClick = { actions.reprocess(note.uuid) }) { Text("Create transcript") }
             } else {
                 Text("Transcripts can be turned on in the settings.")
             }
         }
         else -> Text("The video has not been processed yet.")
-    }
-}
-
-/** Runs a suspending action and tells the user if it fails. Closing the sign-in dialog is not a failure. */
-@Composable
-private fun rememberAction(): (suspend () -> Unit) -> Unit {
-    val scope = rememberCoroutineScope()
-    val context = LocalContext.current
-    return { action ->
-        scope.launch {
-            try {
-                action()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: SignInCancelled) {
-            } catch (e: Exception) {
-                Log.w("SyncSection", "Action failed", e)
-                Toast.makeText(context, "That did not work. Try again later.", Toast.LENGTH_LONG).show()
-            }
-        }
     }
 }
 
@@ -242,7 +212,7 @@ private const val TAG_DELAY_MILLIS = 120
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TagPanel(note: VideoNote, sync: SyncController?, onEditTags: () -> Unit) {
+fun TagPanel(note: VideoNote, account: AccountState?, actions: AccountActions, onEditTags: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -268,15 +238,19 @@ fun TagPanel(note: VideoNote, sync: SyncController?, onEditTags: () -> Unit) {
             }
             TextButton(onClick = onEditTags) { Text("Edit tags") }
         }
-        if (sync != null) ProcessingState(note, sync, onEditTags)
+        if (account != null) ProcessingState(note, account, actions, onEditTags)
     }
 }
 
 @Composable
-private fun ProcessingState(note: VideoNote, sync: SyncController, onShowTranscript: () -> Unit) {
-    val user by sync.user.collectAsStateWithLifecycle()
-    val status by sync.status.collectAsStateWithLifecycle()
-    val run = rememberAction()
+private fun ProcessingState(
+    note: VideoNote,
+    account: AccountState,
+    actions: AccountActions,
+    onShowTranscript: () -> Unit,
+) {
+    val user = account.user
+    val status = account.status
 
     @Composable
     fun Line(text: String, busy: Boolean = false) {
@@ -300,11 +274,11 @@ private fun ProcessingState(note: VideoNote, sync: SyncController, onShowTranscr
         note.transcriptStatus == "ready" -> TextButton(onClick = onShowTranscript) { Text("Read transcript") }
         note.transcriptStatus == "failed" -> {
             Line("Automatic tags and the transcript could not be created.")
-            TextButton(onClick = { run { sync.reprocess(note.uuid) } }) { Text("Try again") }
+            TextButton(onClick = { actions.reprocess(note.uuid) }) { Text("Try again") }
         }
         note.transcriptStatus == "disabled" && status.aiProcessing == true -> {
             Line("This video has no transcript.")
-            TextButton(onClick = { run { sync.reprocess(note.uuid) } }) { Text("Create transcript and tags") }
+            TextButton(onClick = { actions.reprocess(note.uuid) }) { Text("Create transcript and tags") }
         }
         note.transcriptStatus == "disabled" || status.aiProcessing == false -> Line(off)
         else -> Line("Creating tags and transcript. They appear here in about a minute.", busy = true)

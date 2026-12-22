@@ -10,7 +10,6 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import dev.videodiary.design.Background
-import dev.videodiary.RecordWidget
 import androidx.compose.material3.TextButton
 import android.widget.Toast
 import android.os.Build
@@ -48,7 +47,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.videodiary.design.ColorTheme
-import dev.videodiary.sync.SyncController
 import dev.videodiary.design.colorSchemeFor
 
 /** App settings. New settings are added as new sections of the column. */
@@ -58,7 +56,10 @@ fun SettingsScreen(
     onSelectTheme: (ColorTheme) -> Unit,
     selectedBackground: Background,
     onSelectBackground: (Background) -> Unit,
-    sync: SyncController?,
+    account: AccountState?,
+    actions: AccountActions,
+    /** Returns false if the home screen cannot add a widget on request. */
+    onAddWidget: () -> Boolean,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -82,10 +83,10 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-            SyncSection(sync)
+            SyncSection(account, actions)
             Text("Quick recording", style = MaterialTheme.typography.titleMedium)
             TextButton(onClick = {
-                if (!RecordWidget.pin(context)) {
+                if (!onAddWidget()) {
                     Toast.makeText(context, "Add the widget from the home screen", Toast.LENGTH_LONG).show()
                 }
             }) { Text("Add record button to home screen") }

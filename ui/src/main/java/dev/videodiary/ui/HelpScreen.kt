@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import dev.videodiary.util.appVersion
 
 private val helpSections = listOf(
     "Record" to "Tap Record on the main screen. The front camera opens and the recording starts " +

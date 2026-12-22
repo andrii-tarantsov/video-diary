@@ -10,18 +10,10 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.camera.core.CameraSelector
-import androidx.camera.core.Preview
-import androidx.camera.lifecycle.ProcessCameraProvider
-import androidx.camera.video.FallbackStrategy
-import androidx.camera.video.FileOutputOptions
-import androidx.camera.video.Quality
-import androidx.camera.video.QualitySelector
-import androidx.camera.video.Recorder
-import androidx.camera.video.Recording
-import androidx.camera.video.VideoCapture
-import androidx.camera.video.VideoRecordEvent
 import androidx.camera.view.PreviewView
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.videodiary.capture.CameraController
+import dev.videodiary.capture.hasPermission
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
@@ -78,24 +70,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import dev.videodiary.util.formatDuration
-import dev.videodiary.util.hasPermission
 import java.io.File
-import kotlin.coroutines.suspendCoroutine
 import kotlinx.coroutines.delay
-
-/** Recording state shared with CameraX callbacks and onDispose. */
-private class RecordingSession {
-    var recording: Recording? = null
-}
 
 private val PERMISSIONS = arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
 
 @Composable
 fun RecordScreen(
-    videosDir: File,
+    camera: (Context) -> CameraController,
     onClose: () -> Unit,
     onRecorded: (File, Long) -> Unit,
 ) {
@@ -126,8 +109,8 @@ fun RecordScreen(
     }
 
     if (cameraGranted) {
-        CameraRecorder(
-            videosDir = videosDir,
+        CameraView(
+            camera = camera,
             audioGranted = audioGranted,
             onClose = onClose,
             onRecorded = onRecorded,
@@ -174,8 +157,8 @@ private fun PermissionRequest(
 }
 
 @Composable
-private fun CameraRecorder(
-    videosDir: File,
+private fun CameraView(
+    camera: (Context) -> CameraController,
     audioGranted: Boolean,
     onClose: () -> Unit,
     onRecorded: (File, Long) -> Unit,
@@ -184,50 +167,14 @@ private fun CameraRecorder(
     val view = LocalView.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val previewView = remember { PreviewView(context) }
-    val session = remember { RecordingSession() }
-
-    var cameraProvider by remember { mutableStateOf<ProcessCameraProvider?>(null) }
-    var videoCapture by remember { mutableStateOf<VideoCapture<Recorder>?>(null) }
-    var cameraError by remember { mutableStateOf(false) }
-    var isRecording by remember { mutableStateOf(false) }
+    val controller = remember { camera(context) }
+    val state by controller.state.collectAsStateWithLifecycle()
+    val isRecording = state.recording
     var elapsedMs by remember { mutableLongStateOf(0L) }
 
     ImmersiveMode()
 
-    // Bind the camera: preview + video recording.
-    LaunchedEffect(Unit) {
-        cameraError = false
-        try {
-            val provider = context.awaitCameraProvider()
-            val hasFront = provider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA)
-            // Front camera (a diary is recorded while looking at the screen); back if there is none.
-            val selector = if (hasFront) {
-                CameraSelector.DEFAULT_FRONT_CAMERA
-            } else {
-                CameraSelector.DEFAULT_BACK_CAMERA
-            }
-            val preview = Preview.Builder().build().also {
-                it.surfaceProvider = previewView.surfaceProvider
-            }
-            val recorder = Recorder.Builder()
-                .setQualitySelector(
-                    QualitySelector.from(
-                        Quality.HD,
-                        FallbackStrategy.lowerQualityOrHigherThan(Quality.HD),
-                    ),
-                )
-                .build()
-            val capture = VideoCapture.withOutput(recorder)
-
-            provider.unbindAll()
-            provider.bindToLifecycle(lifecycleOwner, selector, preview, capture)
-            cameraProvider = provider
-            videoCapture = capture
-        } catch (e: Exception) {
-            // No usable camera, or it could not be opened.
-            cameraError = true
-        }
-    }
+    LaunchedEffect(Unit) { controller.open(lifecycleOwner, previewView.surfaceProvider) }
 
     // The screen must not turn off while the user is talking to the camera.
     DisposableEffect(view) {
@@ -237,10 +184,7 @@ private fun CameraRecorder(
 
     // Leaving the screen: stop recording and release the camera.
     DisposableEffect(Unit) {
-        onDispose {
-            session.recording?.stop()
-            cameraProvider?.unbindAll()
-        }
+        onDispose { controller.close() }
     }
 
     // Recording timer.
@@ -255,44 +199,19 @@ private fun CameraRecorder(
     }
 
     fun startRecording() {
-        val capture = videoCapture ?: return
-        if (session.recording != null) return
-
-        videosDir.mkdirs()
-        val createdAt = System.currentTimeMillis()
-        val file = File(videosDir, "note_$createdAt.mp4")
-        val options = FileOutputOptions.Builder(file).build()
-
-        // The video is oriented the way the phone is held when recording starts.
-        capture.targetRotation = previewView.display?.rotation ?: android.view.Surface.ROTATION_0
-
-        var pending = capture.output.prepareRecording(context, options)
-        if (hasPermission(context, Manifest.permission.RECORD_AUDIO)) {
-            pending = pending.withAudioEnabled()
-        }
-
-        session.recording = pending.start(ContextCompat.getMainExecutor(context)) { event ->
-            if (event is VideoRecordEvent.Finalize) {
-                session.recording = null
-                isRecording = false
-                // A call, the Home button or full storage end the recording with an error,
-                // but the file is usually playable. It is checked before being saved.
-                if (event.error == VideoRecordEvent.Finalize.ERROR_INSUFFICIENT_STORAGE) {
-                    Toast.makeText(context, "Not enough storage", Toast.LENGTH_LONG).show()
-                }
-                onRecorded(file, createdAt)
+        controller.start(previewView.display?.rotation ?: android.view.Surface.ROTATION_0) { finished ->
+            if (finished.storageFull) {
+                Toast.makeText(context, "Not enough storage", Toast.LENGTH_LONG).show()
             }
+            onRecorded(finished.file, finished.createdAt)
         }
-        isRecording = true
     }
 
-    fun stopRecording() {
-        session.recording?.stop()
-    }
+    fun stopRecording() = controller.stop()
 
     // One tap: the recording starts as soon as the camera is ready.
-    LaunchedEffect(videoCapture) {
-        if (videoCapture != null && !isRecording) startRecording()
+    LaunchedEffect(state.ready) {
+        if (state.ready && !isRecording) startRecording()
     }
 
     // System Back: while recording, stop the recording first.
@@ -364,7 +283,7 @@ private fun CameraRecorder(
                 }
             }
 
-            if (cameraError) {
+            if (state.failed) {
                 Text(
                     text = "The camera could not be opened",
                     color = Color.White,
@@ -410,12 +329,12 @@ private fun CameraRecorder(
                     modifier = Modifier
                         .size(innerSize)
                         .clip(RoundedCornerShape(innerRadius))
-                        .background(if (videoCapture != null) Color.Red else Color.Gray)
+                        .background(if (state.ready) Color.Red else Color.Gray)
                         .semantics {
                             contentDescription =
                                 if (isRecording) "Stop recording" else "Start recording"
                         }
-                        .clickable(enabled = videoCapture != null) {
+                        .clickable(enabled = state.ready) {
                             if (isRecording) stopRecording() else startRecording()
                         },
                 )
@@ -423,12 +342,3 @@ private fun CameraRecorder(
         }
     }
 }
-
-private suspend fun Context.awaitCameraProvider(): ProcessCameraProvider =
-    suspendCoroutine { continuation ->
-        val future = ProcessCameraProvider.getInstance(this)
-        future.addListener(
-            { continuation.resumeWith(runCatching { future.get() }) },
-            ContextCompat.getMainExecutor(this),
-        )
-    }

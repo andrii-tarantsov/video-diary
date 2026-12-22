@@ -11,7 +11,13 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.videodiary.ui.DiaryApp
-import dev.videodiary.ui.DiaryViewModel
+import dev.videodiary.ui.AccountViewModel
+import dev.videodiary.ui.LibraryViewModel
+import dev.videodiary.ui.NoteViewModel
+import dev.videodiary.capture.CameraController
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.lifecycle.createSavedStateHandle
 import dev.videodiary.design.Background
 import dev.videodiary.design.ColorTheme
 import dev.videodiary.design.VideoDiaryTheme
@@ -35,17 +41,29 @@ class MainActivity : ComponentActivity() {
             val theme = ColorTheme.of(themeName)
             val background = Background.of(backgroundName)
             VideoDiaryTheme(theme, background) {
-                val viewModel: DiaryViewModel = viewModel(
-                    factory = DiaryViewModel.Factory(container.notes, container.appScope, container.sync),
+                val library: LibraryViewModel = viewModel(
+                    factory = viewModelFactory {
+                        initializer { LibraryViewModel(container.notes, container.sync, createSavedStateHandle()) }
+                    },
+                )
+                val notes: NoteViewModel = viewModel(
+                    factory = viewModelFactory {
+                        initializer { NoteViewModel(container.notes, container.sync, container.appScope) }
+                    },
+                )
+                val account: AccountViewModel = viewModel(
+                    factory = viewModelFactory { initializer { AccountViewModel(container.sync) } },
                 )
                 DiaryApp(
-                    viewModel = viewModel,
-                    videosDir = container.videosDir,
+                    library = library,
+                    notesModel = notes,
+                    account = account,
+                    camera = { context -> CameraController(context, container.videosDir) },
                     theme = theme,
                     onThemeChange = { container.settings.setTheme(it.name) },
                     background = background,
                     onBackgroundChange = { container.settings.setBackground(it.name) },
-                    sync = container.sync,
+                    onAddWidget = { RecordWidget.pin(this@MainActivity) },
                     recordRequests = recordRequests,
                 )
             }
