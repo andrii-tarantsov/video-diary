@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -38,6 +39,7 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -57,6 +59,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import dev.videodiary.data.VideoNote
 import dev.videodiary.sync.SyncController
@@ -75,6 +78,9 @@ private const val QUICK_TAGS = 6
 fun LibraryScreen(
     visible: List<VideoNote>,
     sync: SyncController?,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    searchFailed: Boolean,
     hasNotes: Boolean,
     tagCounts: List<TagCount>,
     selectedTags: List<String>,
@@ -127,6 +133,13 @@ fun LibraryScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            if (sync != null) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    val user by sync.user.collectAsStateWithLifecycle()
+                    if (user != null) SearchField(query, onQueryChange, searchFailed)
+                }
+            }
+
             if (dayRange != null || quickTags.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     LazyRow(
@@ -154,7 +167,7 @@ fun LibraryScreen(
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     EmptyState(
                         if (hasNotes) {
-                            "No videos match the selected tags and dates."
+                            "No videos match the search, tags and dates."
                         } else {
                             "Nothing here yet. Tap Record to save your first video."
                         },
@@ -167,6 +180,32 @@ fun LibraryScreen(
             }
         }
     }
+}
+
+/** Searches in transcripts and tags on the server. */
+@Composable
+private fun SearchField(query: String, onChange: (String) -> Unit, failed: Boolean) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = { onChange(it.take(200)) },
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text("Search what you said") },
+        singleLine = true,
+        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onChange("") }) {
+                    Icon(Icons.Filled.Close, contentDescription = "Clear search")
+                }
+            }
+        },
+        isError = failed,
+        supportingText = if (failed) {
+            { Text("The search needs a connection to the server.") }
+        } else {
+            null
+        },
+    )
 }
 
 @Composable

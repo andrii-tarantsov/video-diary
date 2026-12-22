@@ -63,6 +63,12 @@ data class RemotePlayback(
 @Serializable
 data class RemoteTranscript(val status: String, val text: String? = null)
 
+@Serializable
+data class RemoteSearchHit(@SerialName("video_id") val videoId: String)
+
+@Serializable
+data class RemoteSearch(val items: List<RemoteSearchHit>)
+
 /** The server refused the request (4xx). [code] is the machine-readable code of the problem document. */
 class ApiException(val status: Int, val code: String) : Exception("Server returned $status ($code)")
 
@@ -98,6 +104,9 @@ class ServerApi(baseUrl: String, private val token: suspend () -> String) {
     suspend fun playback(id: String): RemotePlayback = call("GET", "v1/videos/$id/playback")
 
     suspend fun transcript(id: String): RemoteTranscript = call("GET", "v1/videos/$id/transcript")
+
+    suspend fun search(text: String): RemoteSearch =
+        call("GET", "v1/search", query = mapOf("q" to text, "limit" to "200"))
 
     suspend fun changes(since: String?): RemoteChanges =
         call("GET", "v1/changes", query = mapOf("limit" to "200", "since" to since))

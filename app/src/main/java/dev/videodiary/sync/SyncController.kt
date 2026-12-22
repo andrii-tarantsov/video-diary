@@ -81,6 +81,9 @@ class SyncController private constructor(
 
     suspend fun transcript(uuid: String): String? = orNull { api.transcript(uuid).text }
 
+    /** Ids of the notes in which the words are said or written, null if the server did not answer. */
+    suspend fun search(text: String): Set<String>? = orNull { api.search(text).items.map { it.videoId }.toSet() }
+
     /** Asks the server to repeat the steps that are not done, for example after AI processing was turned on. */
     suspend fun reprocess(uuid: String) {
         orNull { api.reprocess(uuid) }

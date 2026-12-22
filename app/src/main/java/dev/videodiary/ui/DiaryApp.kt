@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -23,6 +24,10 @@ import dev.videodiary.util.Tags
 import dev.videodiary.util.filterNotes
 import dev.videodiary.util.tagCounts
 import java.io.File
+import kotlinx.coroutines.delay
+
+/** Result of a search on the server. [ids] is null if the server did not answer. */
+data class SearchMatches(val ids: Set<String>?)
 
 /** App screens. Navigation is simple: one current screen held in state. */
 sealed interface Screen {
@@ -60,8 +65,18 @@ fun DiaryApp(
     val activeTags = remember(selectedTags, counts) {
         selectedTags.filter { tag -> counts.any { it.tag == tag } }
     }
-    val visible = remember(notes, activeTags, startDay, endDay) {
-        filterNotes(notes, activeTags, startDay, endDay)
+    var query by rememberSaveable { mutableStateOf("") }
+    val matches by produceState<SearchMatches?>(null, query, sync) {
+        value = null
+        if (sync != null && query.isNotBlank()) {
+            // Waits for a pause in typing.
+            delay(400)
+            value = SearchMatches(sync.search(query.trim()))
+        }
+    }
+    val visible = remember(notes, activeTags, startDay, endDay, matches) {
+        val ids = matches?.ids
+        filterNotes(notes, activeTags, startDay, endDay).filter { ids == null || it.uuid in ids }
     }
     fun toggleTag(tag: String) {
         selectedTags = if (tag in activeTags) activeTags - tag else activeTags + tag
@@ -77,6 +92,9 @@ fun DiaryApp(
             LibraryScreen(
                 visible = visible,
                 sync = sync,
+                query = query,
+                onQueryChange = { query = it },
+                searchFailed = matches?.let { it.ids == null } ?: false,
                 hasNotes = notes.isNotEmpty(),
                 tagCounts = counts,
                 selectedTags = activeTags,

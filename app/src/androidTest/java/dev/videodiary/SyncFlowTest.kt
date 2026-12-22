@@ -10,7 +10,14 @@ import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import dev.videodiary.sync.Crc32c
+import dev.videodiary.sync.RemoteNewVideo
+import dev.videodiary.sync.ResumableUploader
+import dev.videodiary.sync.ServerApi
 import java.io.File
+import java.time.Instant
+import java.util.UUID
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertNotNull
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -53,7 +60,50 @@ class SyncFlowTest {
             waitFor(By.text("auto tag"), timeout = 90_000)
             waitFor(By.text("This is a fixed transcript of the dev server."))
             screenshot("s2-transcript")
+
+            // The first Back may only close the sheet or the keyboard.
+            repeat(3) {
+                if (!device.hasObject(By.desc("Record"))) {
+                    device.pressBack()
+                    Thread.sleep(1_000)
+                }
+            }
+            waitFor(By.clazz("android.widget.EditText")).text = "fixed transcript"
+            waitFor(By.descStartsWith("Note "))
+            screenshot("s3-search")
+            waitFor(By.clazz("android.widget.EditText")).text = "nothingmatches"
+            waitFor(By.text("No videos match the search, tags and dates."))
+            waitFor(By.desc("Clear search")).click()
+
+            // A video from another phone appears after a synchronisation and is played from the server.
+            val tag = "other phone ${UUID.randomUUID().toString().take(4)}"
+            uploadFromAnotherPhone(tag)
+            waitFor(By.desc("Settings")).click()
+            waitFor(By.text("Sync now")).click()
+            waitFor(By.desc("Back")).click()
+            waitFor(By.text("All tags")).click()
+            waitFor(By.text(tag)).click()
+            device.pressBack()
+            waitFor(By.text(tag))
+            Thread.sleep(2_000)
+            screenshot("s4-other-phone")
+            waitFor(By.descStartsWith("Note ")).click()
+            waitFor(By.desc("Delete"))
+            Thread.sleep(3_000)
+            screenshot("s5-remote-player")
         }
+    }
+
+    /** Uses the API like a second installation that is signed in to the same account. */
+    private fun uploadFromAnotherPhone(tag: String) = runBlocking {
+        val videos = File(instrumentation.targetContext.filesDir, "videos")
+        val file = checkNotNull(videos.listFiles()?.maxByOrNull { it.lastModified() })
+        val api = ServerApi(BuildConfig.SERVER_URL) { BuildConfig.DEV_TOKEN }
+        val id = UUID.randomUUID().toString()
+        api.create(RemoteNewVideo(id, Instant.now().toString(), 3_000, file.length(), "video/mp4", listOf(tag)))
+        check(ResumableUploader().upload(file, api.startUpload(id)))
+        api.completeUpload(id, file.length(), Crc32c.ofFile(file))
+        while (api.video(id).status != "ready") Thread.sleep(500)
     }
 
     private fun waitFor(selector: BySelector, timeout: Long = 30_000): UiObject2 {

@@ -39,8 +39,9 @@ Server, app synchronisation and Terraform are written on the branch `feature/bac
   processing (audio, thumbnail, transcript, tags), search, account deletion, daily maintenance.
   Not implemented: plans, subscriptions and quotas (D-020), rate limiting, tag rename and merge, restore of a deleted
   video, search by place, deletion of the Identity Platform user, mood and insights (D-018).
-- `app/`: Google sign-in, background synchronisation, AI consent, transcript, notes from other phones.
-  Not implemented: search in transcripts, geolocation (D-019), account deletion in the settings.
+- `app/`: Google sign-in, background synchronisation, AI consent, transcript, notes from other phones,
+  search in transcripts.
+  Not implemented: geolocation (D-019), account deletion in the settings.
 - `infra/`: Terraform for all cloud resources; validated, not applied.
 - Not verified without cloud access: Google sign-in, Cloud Storage, Cloud Tasks, Cloud SQL and real OpenAI answers.
 
