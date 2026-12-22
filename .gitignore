@@ -9,3 +9,8 @@ captures/
 *.apk
 screenshots/
 smoke-result.txt
+
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars

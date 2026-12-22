@@ -1,0 +1,6 @@
+*
+!gradlew
+!gradle
+!backend
+backend/build
+backend/.gradle
