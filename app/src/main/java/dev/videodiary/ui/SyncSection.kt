@@ -128,7 +128,7 @@ private fun AiSwitch(enabled: Boolean?, onChange: (Boolean) -> Unit) {
             text = {
                 Text(
                     "The sound of your new recordings is sent to OpenAI to create a transcript. The transcript, the place " +
-                        "name and your tags are sent to OpenAI to suggest tags. The video itself is not sent. You can " +
+                        "name and your tags are sent to OpenAI to suggest tags and your mood. The video itself is not sent. You can " +
                         "turn this off at any time.",
                 )
             },

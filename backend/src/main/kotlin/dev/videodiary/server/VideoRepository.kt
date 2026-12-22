@@ -126,7 +126,18 @@ class VideoRepository(private val db: DataSource) {
                 it.executeUpdate()
             }
             if (patch.tags != null) replaceTags(c, account, id, patch.tags)
+            if (patch.mood != null) setMood(c, id, patch.mood)
         }
+
+    private fun setMood(c: Connection, video: UUID, mood: String) {
+        val changed = c.prepareStatement(
+            "UPDATE videos SET mood_user = nullif(?, '') WHERE id = ? AND mood_user IS DISTINCT FROM nullif(?, '')",
+        ).use { it.bind(mood, video, mood); it.executeUpdate() > 0 }
+        if (changed) {
+            c.prepareStatement("INSERT INTO mood_edits (video_id, mood) VALUES (?, nullif(?, ''))")
+                .use { it.bind(video, mood); it.executeUpdate() }
+        }
+    }
 
     /** Records that an upload session was opened. Allowed until the file has been accepted. */
     fun markUploading(account: UUID, id: UUID): Video? = db.transaction { c ->
@@ -305,6 +316,7 @@ class VideoRepository(private val db: DataSource) {
                 Location(it, getDouble("lon"), getString("location_precision"), getString("place_name"))
             },
             transcript = TranscriptState(getString("transcript_status"), getString("transcript_language")),
+            mood = Mood(getString("mood_model"), getString("mood_user")),
             createdAt = instant("created_at").toString(),
             updatedAt = instant("updated_at").toString(),
         )

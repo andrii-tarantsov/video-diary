@@ -50,9 +50,10 @@ class OpenAiTest {
     fun tagsAreCleanedAndLimited() {
         val tags = (listOf("Work", " work ", "") + (1..9).map { "t$it" })
             .joinToString(",") { """{\"name\":\"$it\",\"confidence\":0.5}""" }
-        answer = message("""{"type":"output_text","text":"{\"tags\":[$tags]}"}""")
+        answer = message("""{"type":"output_text","text":"{\"tags\":[$tags],\"mood\":\"good\"}"}""")
         val result = OpenAiTagger(client).suggest("text", null, listOf("Work"))
-        assertEquals(listOf("Work", "t1", "t2", "t3", "t4", "t5", "t6"), result.map { it.name })
+        assertEquals(listOf("Work", "t1", "t2", "t3", "t4", "t5", "t6"), result.tags.map { it.name })
+        assertEquals("good", result.mood)
         assertEquals("/responses", path)
         assertTrue("\"store\":false" in received && "\"strict\":true" in received)
     }
@@ -60,7 +61,7 @@ class OpenAiTest {
     @Test
     fun refusalGivesNoTagsAndIncompleteResponseFails() {
         answer = message("""{"type":"refusal","refusal":"no"}""")
-        assertEquals(emptyList(), OpenAiTagger(client).suggest("text", null, emptyList()))
+        assertEquals(Analysis(emptyList()), OpenAiTagger(client).suggest("text", null, emptyList()))
         answer = message("", status = "incomplete")
         assertFailsWith<IllegalStateException> { OpenAiTagger(client).suggest("text", null, emptyList()) }
     }

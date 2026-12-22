@@ -216,3 +216,14 @@ The open decisions are listed in `docs/status-and-next-steps.md`.
   other people use the service. Videos processed earlier have transcript and tags but no log.
 - **Search** now sends the text in the request body (POST): request logs keep addresses.
 
+## D-027. Mood in the MVP (2026-12-22, requested by the user; extends D-018)
+- **Values** (proposed by the agent, accepted by the user): very good, good, neutral, bad, very bad, shown as faces.
+- **Two values are stored per video:** the one detected by the model and the one chosen by the user. The user's choice
+  is shown; without it the detected one. The detected value is never overwritten by the user's choice.
+- **Reason (user):** the detected mood can later help to follow a person's mental state, for example with depression,
+  also when the person marks everything as fine while their words say otherwise. Every change by the user is kept in
+  `mood_edits`.
+- **Detection:** from the transcript, in the same request as the tags; only with transcripts turned on. No value when
+  the words give no basis. Choosing a mood by hand works without transcripts and is synchronised when signed in.
+- **Open:** using the detected mood for any wellbeing feature needs its own privacy and consent decision.
+

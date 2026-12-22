@@ -32,7 +32,7 @@ class VideoProcessorTest {
         tagger = { _, _, existing ->
             knownTags = existing
             check(!taggerFails) { "tagger is down" }
-            listOf(SuggestedTag("Work", 0.9f), SuggestedTag("planning", 0.8f))
+            Analysis(listOf(SuggestedTag("Work", 0.9f), SuggestedTag("planning", 0.8f)), "bad")
         },
     )
 
@@ -64,7 +64,7 @@ class VideoProcessorTest {
         val account = uploaded(ai = true)
         val logging = VideoProcessor(
             state, store, MediaTool(), { TranscriptText("Planned the project", "en", "test", "speech") },
-            { _, _, _ -> listOf(SuggestedTag("planning", 0.8f)) }, keepLog = true,
+            { _, _, _ -> Analysis(listOf(SuggestedTag("planning", 0.8f)), "good") }, keepLog = true,
         )
         logging.process(account, id, lastAttempt = false)
 
@@ -73,7 +73,22 @@ class VideoProcessorTest {
         assertEquals(listOf("stt", "tags"), result.log.map { it.step })
         assertEquals("language: en\nPlanned the project", result.log[0].output)
         assertEquals("speech", result.log[0].model)
-        assertEquals("planning (0.8)", result.log[1].output)
+        assertEquals("mood: good\nplanning (0.8)", result.log[1].output)
+        assertEquals(Mood(detected = "good"), result.mood)
+    }
+
+    @Test
+    fun theUsersMoodDoesNotReplaceTheDetectedOne() {
+        val account = uploaded(ai = true)
+        processor.process(account, id, lastAttempt = false)
+
+        videos.update(account, id, video(account).version, VideoPatch(mood = "very_good"))
+        assertEquals(Mood(detected = "bad", user = "very_good"), video(account).mood)
+        videos.update(account, id, video(account).version, VideoPatch(mood = ""))
+        assertEquals(Mood(detected = "bad"), video(account).mood)
+
+        val edits = AdminRepository(TestDatabase.dataSource).videos(account).single().moodEdits
+        assertEquals(listOf("very_good", null), edits.map { it.mood })
     }
 
     @Test

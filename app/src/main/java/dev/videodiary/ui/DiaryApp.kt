@@ -175,6 +175,7 @@ fun DiaryApp(
                         .filter { !Tags.isDefaultTag(it) && it !in note.tags },
                     onBack = { screen = Screen.Library },
                     onTagsChange = { tags -> viewModel.updateTags(note, tags) },
+                    onMoodChange = { mood -> viewModel.updateMood(note, mood) },
                     onDelete = {
                         screen = Screen.Library
                         viewModel.deleteNote(note)

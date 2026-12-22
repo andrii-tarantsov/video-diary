@@ -123,6 +123,13 @@ class ProcessingRepository(private val db: DataSource) {
         }
     }
 
+    /** The mood found by the model. The user's own choice is stored separately and is not touched. */
+    fun saveMood(video: UUID, mood: String?) = db.transaction { c ->
+        c.prepareStatement("UPDATE videos SET mood_model = ? WHERE id = ?")
+            .use { it.bind(mood, video); it.executeUpdate() }
+        Unit
+    }
+
     /** Replaces the automatic tags. A tag that the user has set stays a user tag. */
     fun saveAutoTags(account: UUID, video: UUID, tags: List<SuggestedTag>) = db.transaction { c ->
         c.prepareStatement("DELETE FROM video_tags WHERE video_id = ? AND source = 'auto'")

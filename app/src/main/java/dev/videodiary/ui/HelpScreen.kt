@@ -33,6 +33,9 @@ private val helpSections = listOf(
         "in the middle of a recording, the part recorded so far is kept.",
     "Tags" to "Every video gets a tag with its date and time. Open a video and tap the tag icon " +
         "to add your own tags, remove tags, or pick tags you used before.",
+    "Mood" to "Open a video and tap a face to say how you felt. With transcripts turned on, the app also suggests " +
+        "a mood from your words. Your choice is shown instead of the suggestion; tap your choice again to return " +
+        "to the suggestion.",
     "Find" to "On the main screen, tap a tag to show only the videos with that tag. " +
         "Tap several tags to narrow the list: you see the videos that have all of them. " +
         "All tags opens every tag as a cloud, where more used tags are bigger, with a search field. " +

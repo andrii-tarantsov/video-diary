@@ -82,6 +82,7 @@ class SyncEngine(
             uploaded = true
         }
         pushTags(note.uuid)
+        pushMood(note.uuid)
         return uploaded
     }
 
@@ -126,6 +127,20 @@ class SyncEngine(
             try {
                 val sent = Tags.decode(note.tags)
                 adopt(note, api.setTags(uuid, note.remoteVersion, sent), base = sent)
+            } catch (e: ApiException) {
+                if (e.status != 412) throw e
+                adopt(note, api.video(uuid), base = Tags.decode(note.syncedTags))
+            }
+        }
+    }
+
+    private suspend fun pushMood(uuid: String) {
+        repeat(MAX_CONFLICTS) {
+            val note = dao.find(uuid) ?: return
+            if (note.deletedAt != null || note.moodUser == note.syncedMoodUser) return
+            try {
+                val video = api.setMood(uuid, note.remoteVersion, note.moodUser.orEmpty())
+                adopt(note, video, base = Tags.decode(note.syncedTags))
             } catch (e: ApiException) {
                 if (e.status != 412) throw e
                 adopt(note, api.video(uuid), base = Tags.decode(note.syncedTags))
@@ -188,6 +203,9 @@ class SyncEngine(
                     uploaded = true,
                     remoteStatus = video.status,
                     transcriptStatus = video.transcript.status,
+                    moodModel = video.mood.detected,
+                    moodUser = video.mood.user,
+                    syncedMoodUser = video.mood.user,
                 ),
             )
         }
@@ -205,6 +223,8 @@ class SyncEngine(
             tags = Tags.encode(mergeTags(base, Tags.decode(note.tags), remote)),
             syncedTags = Tags.encode(remote),
             expectedTags = note.tags,
+            moodModel = video.mood.detected,
+            remoteMoodUser = video.mood.user,
         )
     }
 

@@ -31,6 +31,9 @@ data class RemoteTag(val name: String, val source: String)
 data class RemoteTranscriptState(val status: String)
 
 @Serializable
+data class RemoteMood(val detected: String? = null, val user: String? = null)
+
+@Serializable
 data class RemoteVideo(
     val id: String,
     val status: String,
@@ -39,6 +42,7 @@ data class RemoteVideo(
     @SerialName("duration_ms") val durationMs: Long,
     val tags: List<RemoteTag> = emptyList(),
     val transcript: RemoteTranscriptState = RemoteTranscriptState("none"),
+    val mood: RemoteMood = RemoteMood(),
 )
 
 @Serializable
@@ -93,6 +97,10 @@ class ServerApi(baseUrl: String, private val token: suspend () -> String) {
 
     suspend fun setTags(id: String, version: Int, tags: List<String>): RemoteVideo =
         call("PATCH", "v1/videos/$id", """{"tags":${json.encodeToString(tags)}}""", ifMatch = version)
+
+    /** An empty [mood] returns to the automatic one. */
+    suspend fun setMood(id: String, version: Int, mood: String): RemoteVideo =
+        call("PATCH", "v1/videos/$id", """{"mood":${json.encodeToString(mood)}}""", ifMatch = version)
 
     suspend fun delete(id: String) {
         request("DELETE", "v1/videos/$id")

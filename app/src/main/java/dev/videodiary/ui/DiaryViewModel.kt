@@ -63,6 +63,13 @@ class DiaryViewModel(
         }
     }
 
+    fun updateMood(note: VideoNote, mood: String?) {
+        appScope.launch {
+            repository.updateMood(note.id, mood)
+            sync?.request()
+        }
+    }
+
     fun deleteNote(note: VideoNote) {
         appScope.launch {
             repository.delete(note)

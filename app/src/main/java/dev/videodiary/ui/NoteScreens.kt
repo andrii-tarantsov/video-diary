@@ -109,6 +109,7 @@ fun NoteScreen(
     suggestions: List<String>,
     onBack: () -> Unit,
     onTagsChange: (List<String>) -> Unit,
+    onMoodChange: (String?) -> Unit,
     onDelete: () -> Unit,
 ) {
     var showTags by remember { mutableStateOf(false) }
@@ -163,6 +164,7 @@ fun NoteScreen(
         if (justRecorded) {
             SavedBanner(onDelete = { confirmDelete = true })
         }
+        MoodPanel(note, onMoodChange)
         TagPanel(note, sync, onEditTags = { showTags = true })
         }
     }

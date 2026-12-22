@@ -339,6 +339,7 @@ private fun validate(patch: VideoPatch) {
         invalid("title and note are limited to $MAX_TEXT_LENGTH characters")
     }
     patch.tags?.let(::validateTags)
+    if (!patch.mood.isNullOrEmpty() && patch.mood !in MOODS) invalid("mood must be one of $MOODS or empty")
 }
 
 private fun validateTags(tags: List<String>) {

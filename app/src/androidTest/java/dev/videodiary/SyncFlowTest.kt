@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
@@ -18,7 +19,8 @@ import java.io.File
 import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.fail
 import org.junit.Assert.assertNotNull
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -64,7 +66,13 @@ class SyncFlowTest {
             waitFor(By.text("Saved"))
             // The follow-up run brings the result of the processing to the panel over the video.
             waitFor(By.text("auto tag"), timeout = 90_000)
+            // The suggestion of the model is shown until the user chooses another mood.
+            waitFor(By.text("Mood: good (suggested)"))
             screenshot("s2-panel")
+            waitFor(By.desc("Mood: very bad")).click()
+            waitFor(By.text("Mood: very bad (your choice)"))
+            waitFor(By.desc("Mood: very bad")).click()
+            waitFor(By.text("Mood: good (suggested)"))
             waitFor(By.text("Read transcript")).click()
             waitFor(By.text("This is a fixed transcript of the dev server."))
             screenshot("s2-transcript")
@@ -95,8 +103,9 @@ class SyncFlowTest {
             waitFor(By.desc("Settings")).click()
             waitFor(By.text("Sync now")).click()
             waitFor(By.desc("Back")).click()
-            waitFor(By.text("All tags")).click()
-            waitFor(By.text(tag)).click()
+            openAllTags()
+            assertNotNull("The tag of the other phone is not listed", searchTags(tag))
+            clickTag(tag)
             device.pressBack()
             waitFor(By.text(tag))
             Thread.sleep(2_000)
@@ -113,12 +122,50 @@ class SyncFlowTest {
             waitFor(By.text("Delete")).click()
             waitFor(By.text("Sign in with Google"))
             waitFor(By.desc("Back")).click()
-            waitFor(By.text("All tags")).click()
-            waitFor(By.text("Search tags"))
-            Thread.sleep(1_000)
+            openAllTags()
+            val listed = searchTags(tag)
             screenshot("s6-account-deleted")
-            assertFalse("A video of the other phone is still shown", device.hasObject(By.text(tag)))
+            assertNull("A video of the other phone is still shown", listed)
         }
+    }
+
+    /** "All tags" ends the row of tags below the search field and can be outside the screen. */
+    private fun openAllTags() {
+        // Without an account there is no search field; the few tags of this phone then fit on the screen.
+        if (!device.wait(Until.hasObject(By.text("All tags")), 2_000)) {
+            val field = waitFor(By.clazz("android.widget.EditText")).visibleBounds
+            val y = field.bottom + field.height() * 3 / 4
+            repeat(10) {
+                if (!device.hasObject(By.text("All tags"))) {
+                    device.swipe(device.displayWidth * 9 / 10, y, device.displayWidth / 10, y, 10)
+                    Thread.sleep(500)
+                }
+            }
+        }
+        waitFor(By.text("All tags")).click()
+    }
+
+    /** Types [tag] into the search field of the open list of tags and returns its chip, if there is one. */
+    private fun searchTags(tag: String): UiObject2? {
+        waitFor(By.text("Search tags"))
+        device.findObjects(By.clazz("android.widget.EditText")).last().text = tag
+        Thread.sleep(1_000)
+        return device.findObject(By.clazz("android.widget.TextView").text(tag))
+    }
+
+    /** The list is laid out again while the keyboard opens, so a chip found a moment ago can be gone. */
+    private fun clickTag(tag: String) {
+        repeat(10) {
+            try {
+                waitFor(By.clazz("android.widget.TextView").text(tag)).click()
+                return
+            } catch (_: StaleObjectException) {
+                Thread.sleep(500)
+            }
+        }
+        screenshot("s-failure")
+        device.dumpWindowHierarchy(File(instrumentation.targetContext.getExternalFilesDir(null), "screens/s-failure.xml"))
+        fail("The chip of the tag \"$tag\" cannot be clicked")
     }
 
     /** Uses the API like a second installation that is signed in to the same account. */

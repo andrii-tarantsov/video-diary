@@ -50,7 +50,7 @@ fun main() {
         processing, FolderObjectStore(root) { root.resolve(it).toString() }, MediaTool(),
         openAi?.let(::OpenAiTranscriber)
             ?: Transcriber { TranscriptText("This is a fixed transcript of the dev server.", "en", "dev", "dev") },
-        openAi?.let(::OpenAiTagger) ?: Tagger { _, _, _ -> listOf(SuggestedTag("auto tag", 0.9f)) },
+        openAi?.let(::OpenAiTagger) ?: Tagger { _, _, _ -> Analysis(listOf(SuggestedTag("auto tag", 0.9f)), "good") },
         keepLog = true,
     )
     val worker = Executors.newSingleThreadExecutor()

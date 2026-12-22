@@ -82,9 +82,12 @@ class VideoProcessor(
             val existing = state.frequentTags(account)
             val request = "place: ${input.placeName ?: "none"}\nexisting tags: ${existing.joinToString()}"
             logged(video, "tags", request) {
-                val tags = if (text.isEmpty()) emptyList() else tagger.suggest(text, input.placeName, existing)
-                state.saveAutoTags(account, video, tags)
-                LogResult(tagger.model, tags.joinToString("\n") { "${it.name} (${it.confidence})" })
+                val result =
+                    if (text.isEmpty()) Analysis(emptyList()) else tagger.suggest(text, input.placeName, existing)
+                state.saveAutoTags(account, video, result.tags)
+                state.saveMood(video, result.mood)
+                val tags = result.tags.joinToString("\n") { "${it.name} (${it.confidence})" }
+                LogResult(tagger.model, "mood: ${result.mood ?: "unclear"}\n$tags")
             }
             "done"
         }

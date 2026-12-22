@@ -46,6 +46,11 @@ data class VideoNoteEntity(
     val transcriptStatus: String? = null,
     /** Why the server did not accept the note; null if there was no error. */
     val syncError: String? = null,
+    /** The mood found by the model and the one chosen by the user; the user's one is shown. */
+    val moodModel: String? = null,
+    val moodUser: String? = null,
+    /** The user's mood as the server knows it. A difference from [moodUser] is a local change to be sent. */
+    val syncedMoodUser: String? = null,
 )
 
 @Dao
@@ -61,6 +66,9 @@ interface VideoNoteDao {
     @Query("UPDATE video_notes SET tags = :tags, updatedAt = :now WHERE id = :id")
     suspend fun updateTags(id: Long, tags: String, now: Long)
 
+    @Query("UPDATE video_notes SET moodUser = :mood, updatedAt = :now WHERE id = :id")
+    suspend fun updateMood(id: Long, mood: String?, now: Long)
+
     @Query("UPDATE video_notes SET deletedAt = :now, updatedAt = :now WHERE id = :id")
     suspend fun markDeleted(id: Long, now: Long)
 }
@@ -73,8 +81,8 @@ interface SyncDao {
     suspend fun deleted(): List<VideoNoteEntity>
 
     @Query(
-        "SELECT * FROM video_notes WHERE deletedAt IS NULL AND (remoteId IS NULL OR uploaded = 0 OR tags != syncedTags) " +
-            "ORDER BY createdAt",
+        "SELECT * FROM video_notes WHERE deletedAt IS NULL AND (remoteId IS NULL OR uploaded = 0 OR tags != syncedTags " +
+            "OR IFNULL(moodUser, '') != IFNULL(syncedMoodUser, '')) ORDER BY createdAt",
     )
     suspend fun unsynced(): List<VideoNoteEntity>
 
@@ -90,7 +98,10 @@ interface SyncDao {
     /** Stores the state of the server record. Does nothing and returns 0 if the user has changed the tags meanwhile. */
     @Query(
         "UPDATE video_notes SET remoteId = uuid, remoteVersion = :version, remoteStatus = :status, " +
-            "transcriptStatus = :transcriptStatus, tags = :tags, syncedTags = :syncedTags, syncError = NULL " +
+            "transcriptStatus = :transcriptStatus, tags = :tags, syncedTags = :syncedTags, syncError = NULL, " +
+            // A mood that was changed here and not sent yet stays.
+            "moodModel = :moodModel, syncedMoodUser = :remoteMoodUser, moodUser = CASE " +
+            "WHEN IFNULL(moodUser, '') = IFNULL(syncedMoodUser, '') THEN :remoteMoodUser ELSE moodUser END " +
             "WHERE id = :id AND tags = :expectedTags",
     )
     suspend fun applyRemote(
@@ -101,6 +112,8 @@ interface SyncDao {
         tags: String,
         syncedTags: String,
         expectedTags: String,
+        moodModel: String?,
+        remoteMoodUser: String?,
     ): Int
 
     @Query("UPDATE video_notes SET uploadUrl = :url WHERE id = :id")
@@ -112,7 +125,7 @@ interface SyncDao {
     /** Forgets the server: notes with a file on this phone become local notes again. */
     @Query(
         "UPDATE video_notes SET remoteId = NULL, remoteVersion = 0, syncedTags = '', uploadUrl = NULL, uploaded = 0, " +
-            "remoteStatus = NULL, transcriptStatus = NULL, syncError = NULL",
+            "remoteStatus = NULL, transcriptStatus = NULL, syncError = NULL, moodModel = NULL, syncedMoodUser = NULL",
     )
     suspend fun resetAll()
 
@@ -152,7 +165,15 @@ private val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
-@Database(entities = [VideoNoteEntity::class], version = 3, exportSchema = false)
+private val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE video_notes ADD COLUMN moodModel TEXT")
+        db.execSQL("ALTER TABLE video_notes ADD COLUMN moodUser TEXT")
+        db.execSQL("ALTER TABLE video_notes ADD COLUMN syncedMoodUser TEXT")
+    }
+}
+
+@Database(entities = [VideoNoteEntity::class], version = 4, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun videoNoteDao(): VideoNoteDao
@@ -161,7 +182,7 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "video_diary.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .build()
     }
 }

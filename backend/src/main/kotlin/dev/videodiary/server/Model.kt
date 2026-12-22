@@ -31,7 +31,16 @@ data class VideoPatch(
     val note: String? = null,
     /** The complete new tag list. Automatic tags that are not in it are removed. */
     val tags: List<String>? = null,
+    /** The mood chosen by the user; an empty string returns to the automatic one. */
+    val mood: String? = null,
 )
+
+/** Values of a mood, from the best to the worst. */
+val MOODS = listOf("very_good", "good", "neutral", "bad", "very_bad")
+
+/** [user] is shown if present, otherwise [detected]. */
+@Serializable
+data class Mood(val detected: String? = null, val user: String? = null)
 
 @Serializable
 data class VideoTag(val name: String, val source: String, val confidence: Float? = null)
@@ -53,6 +62,7 @@ data class Video(
     val location: Location? = null,
     val tags: List<VideoTag> = emptyList(),
     val transcript: TranscriptState = TranscriptState("none"),
+    val mood: Mood = Mood(),
     @SerialName("created_at") val createdAt: String,
     @SerialName("updated_at") val updatedAt: String,
 )

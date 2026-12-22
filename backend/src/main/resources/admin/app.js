@@ -17,6 +17,10 @@ async function get(path) {
   return response.json();
 }
 
+const MOODS = {
+  very_good: '😄 very good', good: '🙂 good', neutral: '😐 neutral', bad: '🙁 bad', very_bad: '😢 very bad',
+};
+
 function card(video) {
   const article = element('article');
   const left = element('div');
@@ -40,6 +44,13 @@ function card(video) {
     `${Math.round(video.duration_ms / 1000)} s · ${video.status} · language: ${video.language ?? 'not detected'}`, 'meta'));
   if (video.transcript === null) right.append(element('p', 'No transcript.', 'note'));
   else right.append(element('div', video.transcript || 'No speech was recognised.', 'transcript'));
+
+  right.append(element('div',
+    `Mood detected: ${MOODS[video.mood.detected] ?? 'none'} · chosen by you: ${MOODS[video.mood.user] ?? 'none'}`));
+  if (video.mood_edits.length) {
+    right.append(element('div', 'Mood changes: ' + video.mood_edits
+      .map((e) => `${new Date(e.created_at).toLocaleString()} → ${MOODS[e.mood] ?? 'automatic'}`).join('; '), 'meta'));
+  }
 
   const tags = element('div');
   for (const tag of video.tags) {

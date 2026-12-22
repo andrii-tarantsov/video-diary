@@ -1,7 +1,7 @@
 # Status and next steps
 
 Written 2026-12-22, updated at the end of the same day. A new session starts here, then reads `decision-log.md`
-(D-001 to D-024). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md` and the memory notes.
+(D-001 to D-027). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md` and the memory notes.
 
 ## Where to start
 **Goal now: an MVP the user can test on the phone (D-020).** It is deployed (D-024) and on the branch
@@ -24,7 +24,7 @@ Written 2026-12-22, updated at the end of the same day. A new session starts her
 | 6 | Sign in with Apple next to Google | Needed for the iPhone app under Apple guideline 4.8 (or an equivalent service); not confirmed |
 | 7 | Tag model | `gpt-6-luna` chosen by the agent (D-022); quality to be tested on real recordings |
 | 8 | Exact US region | USA decided (D-016); proposed `us-central1` |
-| 9 | Personal analytics (D-018) | Concept in `docs/research/personal-analytics-concept.pdf`. Open: user review; merge into the design PDF; mood emoji set; model that extracts mood, entities and topics |
+| 9 | Personal analytics (D-018) | Concept in `docs/research/personal-analytics-concept.pdf`. Open: user review; merge into the design PDF; model that extracts mood, entities and topics |
 | 10 | Geolocation (D-019) | Required by the user; the design has the location fields (coarse by default). Not implemented in the app or the server; precision default not confirmed |
 
 ## Cloud project
@@ -33,16 +33,18 @@ The OpenAI key is in Secret Manager (`openai-api-key`). The Terraform state is l
 A Google Play developer account is needed later (subscriptions), an Apple developer account after that.
 
 ## State of the code
-- Pull request 5 (skeleton) is merged. Current work: branch `feature/backend-mvp`, decisions D-021 to D-023.
+- Pull request 5 (skeleton) is merged. Current work: branch `feature/backend-mvp`, decisions D-021 to D-027. Admin page at `<api_url>/admin` (D-026), mood (D-027).
 - `backend/`: API and worker, see `backend/README.md`. Accounts, videos, resumable upload, playback, tags, changes feed,
   processing (audio, thumbnail, transcript, tags), search, account deletion, daily maintenance.
   Not implemented: plans, subscriptions and quotas (D-020), rate limiting, tag rename and merge, restore of a deleted
-  video, search by place, deletion of the Identity Platform user, mood and insights (D-018).
+  video, search by place, deletion of the Identity Platform user, insights (D-018).
 - `app/`: Google sign-in, background synchronisation, AI consent, transcript, notes from other phones,
   search in transcripts, account deletion.
   Not implemented: geolocation (D-019).
 - `infra/`: Terraform for all cloud resources, applied on 2026-12-22.
-- Not yet verified on the deployed system: Google sign-in, upload to Cloud Storage, Cloud Tasks, real OpenAI answers.
+- Verified on the deployed system with the user's phone: Google sign-in, upload, processing, transcript, tags.
+  Not verified: sign-in on the admin page, firing of the alerts.
+- Open topic (user, 2026-12-22): faster results and more accurate transcription.
 
 ## Local tools (installed 2026-12-22)
 Docker CLI with Colima (`colima start` after a reboot), PostgreSQL image `postgres:17-alpine`,

@@ -37,6 +37,9 @@ data class AdminWebConfig(
 data class AdminTag(val name: String, val source: String, val confidence: Float?)
 
 @Serializable
+data class AdminMoodEdit(val mood: String?, @SerialName("created_at") val createdAt: String)
+
+@Serializable
 data class AdminStep(val step: String, val status: String, val attempts: Int, val error: String?)
 
 @Serializable
@@ -57,6 +60,8 @@ data class AdminVideo(
     @SerialName("duration_ms") val durationMs: Long,
     val status: String,
     val language: String?,
+    val mood: Mood,
+    @SerialName("mood_edits") val moodEdits: List<AdminMoodEdit>,
     val transcript: String?,
     val tags: List<AdminTag>,
     val steps: List<AdminStep>,
@@ -76,7 +81,7 @@ class AdminRepository(private val db: DataSource) {
         }
         c.prepareStatement(
             """
-            SELECT v.id, v.recorded_at, v.duration_ms, v.status, t.language, t.text
+            SELECT v.id, v.recorded_at, v.duration_ms, v.status, t.language, t.text, v.mood_model, v.mood_user
             FROM videos v LEFT JOIN transcripts t ON t.video_id = v.id
             WHERE v.account_id = ? AND v.deleted_at IS NULL AND v.status NOT IN ('created', 'uploading', 'upload_expired')
             ORDER BY v.recorded_at DESC LIMIT ?
@@ -95,6 +100,11 @@ class AdminRepository(private val db: DataSource) {
                                 status = rs.getString("status"),
                                 language = rs.getString("language"),
                                 transcript = rs.getString("text"),
+                                mood = Mood(rs.getString("mood_model"), rs.getString("mood_user")),
+                                moodEdits = rows(
+                                    "SELECT mood, created_at FROM mood_edits WHERE video_id = ? ORDER BY id",
+                                    id,
+                                ) { AdminMoodEdit(it.getString(1), it.getTimestamp(2).toInstant().toString()) },
                                 tags = rows(
                                     "SELECT t.name, vt.source, vt.confidence FROM video_tags vt " +
                                         "JOIN tags t ON t.id = vt.tag_id WHERE vt.video_id = ? ORDER BY vt.position, t.name",

@@ -24,6 +24,8 @@ data class VideoNote(
     val uploaded: Boolean,
     /** Why the server did not accept the note; null if there was no error. */
     val syncError: String?,
+    val moodModel: String?,
+    val moodUser: String?,
 )
 
 /** A recording that has not been stored yet. */
@@ -45,6 +47,8 @@ interface NoteRepository {
     fun observeNotes(): Flow<List<VideoNote>>
     suspend fun add(note: NewVideoNote): Long
     suspend fun updateTags(id: Long, tags: List<String>)
+    /** Null returns to the automatic mood. */
+    suspend fun updateMood(id: Long, mood: String?)
     suspend fun delete(note: VideoNote)
 }
 
@@ -70,6 +74,10 @@ class LocalNoteRepository(private val dao: VideoNoteDao) : NoteRepository {
         dao.updateTags(id, Tags.encode(tags), System.currentTimeMillis())
     }
 
+    override suspend fun updateMood(id: Long, mood: String?) {
+        dao.updateMood(id, mood, System.currentTimeMillis())
+    }
+
     override suspend fun delete(note: VideoNote) {
         // The row stays as a deletion marker; the video file is removed.
         dao.markDeleted(note.id, System.currentTimeMillis())
@@ -89,5 +97,7 @@ class LocalNoteRepository(private val dao: VideoNoteDao) : NoteRepository {
         transcriptStatus = transcriptStatus,
         uploaded = uploaded,
         syncError = syncError,
+        moodModel = moodModel,
+        moodUser = moodUser,
     )
 }
