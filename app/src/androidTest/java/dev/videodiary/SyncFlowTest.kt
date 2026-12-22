@@ -8,6 +8,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.BySelector
@@ -153,7 +154,7 @@ class SyncFlowTest {
             waitFor(By.desc("Back")).click()
 
             // After the deletion of the account the videos of this phone stay, the others are gone.
-            waitFor(By.desc("Settings")).click()
+            tap(By.desc("Settings"))
             waitFor(By.text("Delete account")).click()
             waitFor(By.text("Delete")).click()
             waitFor(By.text("Sign in with Google"))
@@ -163,6 +164,19 @@ class SyncFlowTest {
             screenshot("s6-account-deleted")
             assertNull("A video of the other phone is still shown", listed)
         }
+    }
+
+    /** An element found during a change of screens can be redrawn before the tap; it is then looked up again. */
+    private fun tap(selector: BySelector) {
+        repeat(3) {
+            try {
+                waitFor(selector).click()
+                return
+            } catch (_: StaleObjectException) {
+                Thread.sleep(500)
+            }
+        }
+        waitFor(selector).click()
     }
 
     private fun network(on: Boolean) {
