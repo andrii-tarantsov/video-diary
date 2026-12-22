@@ -45,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -66,19 +67,21 @@ fun TagChip(
     modifier: Modifier = Modifier,
     count: Int? = null,
     fontSize: TextUnit = 14.sp,
+    /** 0 is a chip in front; towards 1 its colours approach [behind]. The chip stays opaque. */
+    fade: Float = 0f,
+    behind: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
 ) {
-    val color = tagColor(tag)
+    fun Color.faded() = lerp(this, behind, fade)
+    val color = tagColor(tag).faded()
+    val fill = if (selected) color else MaterialTheme.colorScheme.surface.faded()
+    val content = (if (selected) Color.White else MaterialTheme.colorScheme.onSurface).faded()
+    val countColor = (if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant).faded()
     val shape = RoundedCornerShape(50)
     Row(
         modifier = modifier
             .clip(shape)
-            .then(
-                if (selected) {
-                    Modifier.background(color)
-                } else {
-                    Modifier.border(1.5.dp, color, shape)
-                },
-            )
+            .background(fill)
+            .border(1.5.dp, color, shape)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -92,19 +95,19 @@ fun TagChip(
             fontSize = fontSize,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
-            color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+            color = content,
         )
         if (count != null) {
             Spacer(Modifier.width(6.dp))
             Text(
                 text = count.toString(),
                 fontSize = fontSize * 0.8f,
-                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = countColor,
             )
         }
         if (selected) {
             Spacer(Modifier.width(4.dp))
-            Icon(Icons.Filled.Close, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+            Icon(Icons.Filled.Close, contentDescription = null, tint = content, modifier = Modifier.size(16.dp))
         }
     }
 }

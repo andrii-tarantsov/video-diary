@@ -151,6 +151,7 @@ private fun Ball(tags: List<TagCount>, selected: List<String>, onToggle: (String
                     onClick = { onToggle(item.tag) },
                     count = item.count,
                     fontSize = size.sp,
+                    fade = 0.65f * (1f - depth),
                     modifier = Modifier
                         .zIndex(z)
                         .graphicsLayer {
@@ -159,7 +160,6 @@ private fun Ball(tags: List<TagCount>, selected: List<String>, onToggle: (String
                             val scale = (0.6f + 0.45f * depth) * grow.value
                             scaleX = scale
                             scaleY = scale
-                            alpha = 0.35f + 0.65f * depth
                         },
                 )
             }
