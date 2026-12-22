@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -232,6 +233,8 @@ private fun rememberAction(): (suspend () -> Unit) -> Unit {
  * The tags of a video, shown over it, and what is still to come: the upload, then the automatic tags and the
  * transcript. Without a server it shows the tags only.
  */
+private const val TAG_DELAY_MILLIS = 120
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TagPanel(note: VideoNote, sync: SyncController?, onEditTags: () -> Unit) {
@@ -246,12 +249,17 @@ fun TagPanel(note: VideoNote, sync: SyncController?, onEditTags: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.Center,
         ) {
-            note.tags.forEach { tag ->
-                SuggestionChip(
-                    onClick = onEditTags,
-                    label = { Text(tag) },
-                    colors = SuggestionChipDefaults.suggestionChipColors(labelColor = Color.White),
-                )
+            // Tags pop up one after another, also those that arrive from the server while the screen is open.
+            note.tags.forEachIndexed { index, tag ->
+                key(tag) {
+                    PopIn(delayMillis = index * TAG_DELAY_MILLIS) {
+                        SuggestionChip(
+                            onClick = onEditTags,
+                            label = { Text(tag) },
+                            colors = SuggestionChipDefaults.suggestionChipColors(labelColor = Color.White),
+                        )
+                    }
+                }
             }
             TextButton(onClick = onEditTags) { Text("Edit tags") }
         }

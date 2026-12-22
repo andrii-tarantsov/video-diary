@@ -1,5 +1,10 @@
 package dev.videodiary.ui
 
+import androidx.compose.ui.draw.scale
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -55,6 +60,12 @@ fun MoodPanel(note: VideoNote, onMoodChange: (String?) -> Unit) {
         )
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             MOODS.forEach { (value, face, label) ->
+                // The highlighted face grows with a bounce.
+                val scale by animateFloatAsState(
+                    targetValue = if (value == shown) 1.3f else 1f,
+                    animationSpec = spring(dampingRatio = Spring.DampingRatioHighBouncy, stiffness = Spring.StiffnessMedium),
+                    label = "mood",
+                )
                 Box(
                     modifier = Modifier
                         .size(48.dp)
@@ -67,7 +78,7 @@ fun MoodPanel(note: VideoNote, onMoodChange: (String?) -> Unit) {
                         },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(face, fontSize = 28.sp)
+                    Text(face, fontSize = 28.sp, modifier = Modifier.scale(scale))
                 }
             }
         }

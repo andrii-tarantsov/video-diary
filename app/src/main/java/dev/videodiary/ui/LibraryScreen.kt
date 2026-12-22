@@ -56,6 +56,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -186,7 +187,8 @@ fun LibraryScreen(
             }
 
             items(visible, key = { it.id }) { note ->
-                NoteCard(note = note, sync = sync, onClick = { onOpen(note) })
+                // Cards glide to their new places and fade in and out when the list changes.
+                NoteCard(note = note, sync = sync, onClick = { onOpen(note) }, modifier = Modifier.animateItem())
             }
         }
     }
@@ -284,7 +286,7 @@ private fun EmptyState(message: String) {
 
 /** A thumbnail of fixed size. Date and length are on the picture, tags are colour stripes. */
 @Composable
-private fun NoteCard(note: VideoNote, sync: SyncController?, onClick: () -> Unit) {
+private fun NoteCard(note: VideoNote, sync: SyncController?, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val image by produceState(File(note.filePath).takeIf { note.hasLocalFile }, note.uuid) {
         if (value == null) value = sync?.thumbnail(note.uuid)
     }
@@ -301,7 +303,7 @@ private fun NoteCard(note: VideoNote, sync: SyncController?, onClick: () -> Unit
     val percent = upload?.takeIf { it.first == note.uuid && !note.uploaded }?.second
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .aspectRatio(3f / 4f)
             .clip(RoundedCornerShape(14.dp))
@@ -329,7 +331,14 @@ private fun NoteCard(note: VideoNote, sync: SyncController?, onClick: () -> Unit
                 maxLines = 1,
             )
         }
-        if (user != null) SyncBadge(note.uploaded, percent, Modifier.align(Alignment.TopStart).padding(6.dp))
+        if (user != null) {
+            // The mark pops again when the video reaches the server.
+            key(note.uploaded) {
+                PopIn(modifier = Modifier.align(Alignment.TopStart).padding(6.dp)) {
+                    SyncBadge(note.uploaded, percent, Modifier)
+                }
+            }
+        }
         if (percent != null) UploadOutline(percent, Modifier.fillMaxSize())
         Surface(
             modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
