@@ -5,13 +5,13 @@ Written 2026-12-22, updated at the end of the same day. A new session starts her
 
 ## Where to start
 **Goal now: an MVP the user can test on the phone (D-020).** Open decisions 1, 2, 3, 4, 6 do not block it.
-MVP steps: PostgreSQL storage, Identity Platform token verification, upload to Cloud Storage, deploy to Cloud Run,
-processing (audio, transcript, tags), Android app sync. Cloud access from the user is needed before the deploy step.
+Server, app synchronisation and Terraform are written on the branch `feature/backend-mvp`. What is left:
 
-1. Go through the open decisions below with the user, one at a time, in this order.
-2. Record each answer in `decision-log.md`.
-3. Update the design document (source `docs/backend-design/build_pdf.py`, output `docs/backend-design.pdf`).
-4. Then implement PostgreSQL storage in `backend/` (proposed by the agent, not yet approved by the user).
+1. The user provides the access listed under "Needed from the user before deployment".
+2. Deploy by `infra/README.md`. Nothing there has been run against Google Cloud yet.
+3. Set the repository variables `SERVER_URL`, `FIREBASE_*` and `GOOGLE_WEB_CLIENT_ID`, and give the user the pre-release build.
+4. Test transcription and tags on real recordings (`gpt-transcribe`, `gpt-6-luna`).
+5. Go through the open decisions with the user, one at a time; record each answer in `decision-log.md`.
 
 ## Open decisions
 | # | Question | State and agent's recommendation |
@@ -22,7 +22,7 @@ processing (audio, transcript, tags), Android app sync. Cloud access from the us
 | 4 | Admin interface for plans and accounts | API only at first, or a web page; not discussed |
 | 5 | Database with a standby, and then Google Cloud or AWS | D-005 and D-006 need review (D-012). Fixed cost with a standby: about $63 AWS, $102 Google. Recommended: a standby for a paid service |
 | 6 | Sign in with Apple next to Google | Needed for the iPhone app under Apple guideline 4.8 (or an equivalent service); not confirmed |
-| 7 | Tag model | The agent chooses by price and language support (D-004) |
+| 7 | Tag model | `gpt-6-luna` chosen by the agent (D-022); quality to be tested on real recordings |
 | 8 | Exact US region | USA decided (D-016); proposed `us-central1` |
 | 9 | Personal analytics (D-018) | Concept in `docs/research/personal-analytics-concept.pdf`. Open: user review; merge into the design PDF; mood emoji set; model that extracts mood, entities and topics |
 | 10 | Geolocation (D-019) | Required by the user; the design has the location fields (coarse by default). Not implemented in the app or the server; precision default not confirmed |
@@ -34,16 +34,15 @@ processing (audio, transcript, tags), Android app sync. Cloud access from the us
 - A Google Play developer account (for subscriptions); an Apple developer account later.
 
 ## State of the code
-- Repository `video-diary`, branch `feature/backend-skeleton`, committed and pushed; pull request 5 is open
-  (https://github.com/andrii-tarantsov/video-diary/pull/5). Its CI result was not read at the end of the session: read it first.
-  Do not merge without the user's approval. No implementation beyond the skeleton was started; the next session starts the MVP steps.
-- `backend/`: Kotlin/Ktor skeleton with `/health`, create/list/get of `/v1/videos`, 5 passing tests.
-  Records are in memory. The running server rejects every token.
-  Run tests: `./gradlew -p backend test`.
-- `.github/workflows/build-apk.yml`: server test job added; not yet run on GitHub.
-- `CLAUDE.md`: rule to keep the decision log.
-- The design PDF covers transcription and Google Cloud. Section 12 is the first design of accounts,
-  plans and subscriptions (not reviewed by the user). The iPhone app and Sign in with Apple are only mentioned there.
+- Pull request 5 (skeleton) is merged. Current work: branch `feature/backend-mvp`, decisions D-021 to D-023.
+- `backend/`: API and worker, see `backend/README.md`. Accounts, videos, resumable upload, playback, tags, changes feed,
+  processing (audio, thumbnail, transcript, tags), search, account deletion, daily maintenance.
+  Not implemented: plans, subscriptions and quotas (D-020), rate limiting, tag rename and merge, restore of a deleted
+  video, search by place, deletion of the Identity Platform user, mood and insights (D-018).
+- `app/`: Google sign-in, background synchronisation, AI consent, transcript, notes from other phones.
+  Not implemented: search in transcripts, geolocation (D-019), account deletion in the settings.
+- `infra/`: Terraform for all cloud resources; validated, not applied.
+- Not verified without cloud access: Google sign-in, Cloud Storage, Cloud Tasks, Cloud SQL and real OpenAI answers.
 
 ## Local tools (installed 2026-12-22)
 Docker CLI with Colima (`colima start` after a reboot), PostgreSQL image `postgres:17-alpine`,
@@ -59,4 +58,4 @@ Google Cloud CLI, Terraform 1.17.3, ffmpeg 9.1. PDFs are built with reportlab. T
 - Google Play and the Apple App Store are called "marketplace" in chat and documents; nothing Russian is mentioned anywhere.
 - Git: commit every change at once (user rule); `screenshots/` and `smoke-result.txt` are ignored local test output.
   Merge only after the user approves the build.
-- Backend checks: `./gradlew -p backend test` (5 tests pass, 2026-12-22). `colima` was running at the end of the session.
+- Backend checks: see `backend/README.md`. The test database is the container `video-diary-test-db`.
