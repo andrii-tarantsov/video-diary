@@ -50,5 +50,6 @@ class GroupingTest {
             groupByTag(notes).map { group -> group.tag to group.notes.map { it.id } },
         )
         assertEquals(listOf("family"), groupByTag(notes, only = listOf("family")).map { it.tag })
+        assertEquals(listOf("family", "work", null), groupByTag(notes, order = TagOrder.NAME).map { it.tag })
     }
 }

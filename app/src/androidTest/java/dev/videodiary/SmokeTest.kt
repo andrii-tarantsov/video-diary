@@ -14,6 +14,7 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import java.io.File
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Rule
 import org.junit.Test
@@ -92,8 +93,14 @@ class SmokeTest {
             screenshot("6-tags-home")
 
             waitFor(By.desc("By tag view")).click()
-            waitFor(By.descStartsWith("Note "))
+            // Folders are closed at first.
+            waitFor(By.descStartsWith("Folder smoke"))
+            assertFalse(device.hasObject(By.descStartsWith("Note ")))
             screenshot("6a-by-tag")
+            waitFor(By.text("A–Z")).click()
+            waitFor(By.descStartsWith("Folder smoke")).click()
+            waitFor(By.descStartsWith("Note "))
+            screenshot("6a2-folder-open")
             waitFor(By.desc("Calendar view")).click()
             waitFor(By.descStartsWith("Note "))
             screenshot("6b-calendar-view")

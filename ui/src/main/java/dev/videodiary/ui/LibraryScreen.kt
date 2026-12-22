@@ -3,6 +3,13 @@
 package dev.videodiary.ui
 
 import dev.videodiary.design.PopIn
+import dev.videodiary.domain.TagGroup
+import dev.videodiary.domain.TagOrder
+import androidx.compose.animation.core.animateFloatAsState as animateTurn
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.FilterChip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.scaleIn
@@ -124,6 +131,8 @@ fun LibraryScreen(
     onClearDates: () -> Unit,
     calendarState: LazyGridState,
     byTagState: LazyGridState,
+    onTagOrder: (TagOrder) -> Unit,
+    onToggleFolder: (String) -> Unit,
     onRecord: () -> Unit,
     onHelp: () -> Unit,
     onSettings: () -> Unit,
@@ -274,25 +283,18 @@ fun LibraryScreen(
                         items(week.notes, key = { it.id }) { Card(it) }
                     }
                 } else {
-                    state.tagGroups.forEach { group ->
-                        item(key = "group ${group.tag}", span = { GridItemSpan(maxLineSpan) }) {
-                            Row(
-                                modifier = Modifier.animateItem().padding(top = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                if (group.tag != null) {
-                                    Box(Modifier.size(12.dp).background(tagColor(group.tag!!), CircleShape))
-                                }
-                                Text(group.tag ?: "No tags", style = MaterialTheme.typography.titleMedium)
-                                Text(
-                                    text = group.notes.size.toString(),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
+                    if (state.tagGroups.isNotEmpty()) {
+                        item(key = "order", span = { GridItemSpan(maxLineSpan) }) {
+                            OrderChips(state.tagOrder, onTagOrder, Modifier.animateItem())
                         }
-                        items(group.notes, key = { "${group.tag}/${it.id}" }) { Card(it) }
+                    }
+                    state.tagGroups.forEach { group ->
+                        val folder = group.tag ?: UNTAGGED
+                        val open = folder in state.openFolders
+                        item(key = "folder $folder", span = { GridItemSpan(maxLineSpan) }) {
+                            TagFolder(group, open, onClick = { onToggleFolder(folder) }, Modifier.animateItem())
+                        }
+                        if (open) items(group.notes, key = { "$folder/${it.id}" }) { Card(it) }
                     }
                 }
             }
@@ -332,6 +334,48 @@ private fun TagsView(
         Box(modifier = Modifier.fillMaxWidth().height(88.dp), contentAlignment = Alignment.CenterStart) {
             val count = state.visible.size
             FilledTonalButton(onClick = onShow) { Text(if (count == 1) "Show 1 video" else "Show $count videos") }
+        }
+    }
+}
+
+@Composable
+private fun OrderChips(order: TagOrder, onChange: (TagOrder) -> Unit, modifier: Modifier) {
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(TagOrder.COUNT to "By number", TagOrder.NAME to "A–Z").forEach { (value, label) ->
+            FilterChip(
+                selected = order == value,
+                onClick = { onChange(value) },
+                label = { Text(label) },
+                shape = RoundedCornerShape(50),
+            )
+        }
+    }
+}
+
+/** One tag with the number of its videos. A tap opens and closes it. */
+@Composable
+private fun TagFolder(group: TagGroup, open: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    val name = group.tag ?: "No tags"
+    val turn by animateTurn(if (open) 180f else 0f, label = "folder")
+    Surface(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth().semantics {
+            contentDescription = "Folder $name, ${group.notes.size}"
+            stateDescription = if (open) "Open" else "Closed"
+        },
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            val color = group.tag?.let { tagColor(it) } ?: MaterialTheme.colorScheme.outline
+            Box(Modifier.size(12.dp).background(color, CircleShape))
+            Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(group.notes.size.toString(), style = MaterialTheme.typography.titleMedium)
+            Icon(Icons.Filled.ExpandMore, contentDescription = null, modifier = Modifier.rotate(turn))
         }
     }
 }

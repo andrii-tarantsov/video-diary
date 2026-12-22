@@ -11,6 +11,7 @@ import dev.videodiary.domain.NoteRepository
 import dev.videodiary.domain.SyncService
 import dev.videodiary.domain.TagCount
 import dev.videodiary.domain.TagGroup
+import dev.videodiary.domain.TagOrder
 import dev.videodiary.domain.WeekGroup
 import dev.videodiary.domain.groupByTag
 import dev.videodiary.domain.groupByWeek
@@ -38,6 +39,9 @@ data class LibraryState(
     /** [visible] grouped for the calendar and for the view by tag. */
     val weeks: List<WeekGroup> = emptyList(),
     val tagGroups: List<TagGroup> = emptyList(),
+    val tagOrder: TagOrder = TagOrder.COUNT,
+    /** Tags whose folder is open; all others are closed. [UNTAGGED] stands for the notes without a tag. */
+    val openFolders: Set<String> = emptySet(),
     val hasNotes: Boolean = false,
     val tagCounts: List<TagCount> = emptyList(),
     val selectedTags: List<String> = emptyList(),
@@ -48,6 +52,9 @@ data class LibraryState(
     /** Id and percentage of the video that is being uploaded. */
     val upload: Pair<String, Int>? = null,
 )
+
+/** Folder of the notes without a tag. A tag is never empty. */
+const val UNTAGGED = ""
 
 /** The filters and the search of the gallery. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -85,7 +92,12 @@ class LibraryViewModel(
         combine(sync.user, sync.status.map { it.upload }) { user, upload -> (user != null) to upload }
     }
 
-    val state: StateFlow<LibraryState> = combine(
+    private val folders = combine(
+        saved.getStateFlow(ORDER, TagOrder.COUNT.name),
+        saved.getStateFlow(OPEN, arrayListOf<String>()),
+    ) { order, open -> TagOrder.valueOf(order) to open.toSet() }
+
+    private val filtered: StateFlow<LibraryState> = combine(
         repository.observeNotes(),
         selected,
         combine(start, end) { first, last -> first?.let { it to (last ?: it) } },
@@ -100,7 +112,6 @@ class LibraryViewModel(
         LibraryState(
             visible = visible,
             weeks = groupByWeek(visible, WeekFields.of(Locale.getDefault()).firstDayOfWeek),
-            tagGroups = groupByTag(visible, active),
             hasNotes = notes.isNotEmpty(),
             tagCounts = counts,
             selectedTags = active,
@@ -110,6 +121,23 @@ class LibraryViewModel(
             upload = upload,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryState())
+
+    val state: StateFlow<LibraryState> = combine(filtered, folders) { state, (order, open) ->
+        state.copy(
+            tagGroups = groupByTag(state.visible, state.selectedTags, order),
+            tagOrder = order,
+            openFolders = open,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryState())
+
+    fun setTagOrder(order: TagOrder) {
+        saved[ORDER] = order.name
+    }
+
+    fun toggleFolder(folder: String) {
+        val open = state.value.openFolders
+        saved[OPEN] = ArrayList(if (folder in open) open - folder else open + folder)
+    }
 
     fun onQueryChange(text: String) {
         query = text
@@ -139,5 +167,7 @@ class LibraryViewModel(
         const val TAGS = "tags"
         const val START = "start_day"
         const val END = "end_day"
+        const val ORDER = "tag_order"
+        const val OPEN = "open_folders"
     }
 }

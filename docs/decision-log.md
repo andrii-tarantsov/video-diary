@@ -324,3 +324,9 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
 - Speech to text, then a language model that picks one command from a fixed list, then the app runs it through
   `domain`, as a button does. Start with search and filters; changes can be undone; deletion needs a confirmation on
   the screen. It is a plan feature and needs a network.
+
+## D-038. The view by tag is a list of closed folders (2026-12-22, requested by the user)
+- **Decision:** each tag is a row with its number of videos, closed by default; a tap opens or closes it. The rows are
+  ordered by number (default) or alphabetically (rules of the phone's language). "No tags" stays last. Open folders and
+  the order survive opening a video.
+- **Replaces:** the headings of D-035 with all thumbnails always shown.

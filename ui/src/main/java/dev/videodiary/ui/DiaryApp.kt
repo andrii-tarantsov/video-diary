@@ -110,6 +110,8 @@ fun DiaryApp(
                 onClearDates = { library.setDays(null, null) },
                 calendarState = calendarState,
                 byTagState = byTagState,
+                onTagOrder = library::setTagOrder,
+                onToggleFolder = library::toggleFolder,
                 onRecord = { screen = Screen.Record },
                 onHelp = { screen = Screen.Help },
                 onSettings = { screen = Screen.Settings },

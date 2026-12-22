@@ -1,5 +1,6 @@
 package dev.videodiary.domain
 
+import java.text.Collator
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -28,12 +29,20 @@ fun groupByWeek(notes: List<VideoNote>, firstDayOfWeek: DayOfWeek): List<WeekGro
 /** Notes of one tag; [tag] is null for the notes without a tag. */
 data class TagGroup(val tag: String?, val notes: List<VideoNote>)
 
+/** The order of the tags in the view by tag. */
+enum class TagOrder { COUNT, NAME }
+
 /**
- * The most used tags first, the notes without a tag last. A note with several tags is in several groups.
- * A selection in [only] limits the groups to these tags.
+ * The tags in [order], the notes without a tag last. A note with several tags is in several groups.
+ * A selection in [only] limits the groups to these tags. [TagOrder.NAME] follows the alphabet of the phone's language.
  */
-fun groupByTag(notes: List<VideoNote>, only: List<String> = emptyList()): List<TagGroup> {
-    val tags = tagCounts(notes).map { it.tag }.filter { only.isEmpty() || it in only }
+fun groupByTag(
+    notes: List<VideoNote>,
+    only: List<String> = emptyList(),
+    order: TagOrder = TagOrder.COUNT,
+): List<TagGroup> {
+    val used = tagCounts(notes).map { it.tag }.filter { only.isEmpty() || it in only }
+    val tags = if (order == TagOrder.NAME) used.sortedWith(Collator.getInstance()::compare) else used
     val groups = tags.map { tag -> TagGroup(tag, notes.filter { tag in it.tags }) }
     val untagged = notes.filter { note -> note.tags.all(Tags::isDefaultTag) }
     return if (only.isEmpty() && untagged.isNotEmpty()) groups + TagGroup(null, untagged) else groups
