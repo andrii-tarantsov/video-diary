@@ -60,6 +60,23 @@ class VideoProcessorTest {
     private fun video(account: UUID) = checkNotNull(videos.find(account, id))
 
     @Test
+    fun theInputAndOutputOfTheAiStepsAreKeptIfAskedFor() {
+        val account = uploaded(ai = true)
+        val logging = VideoProcessor(
+            state, store, MediaTool(), { TranscriptText("Planned the project", "en", "test", "speech") },
+            { _, _, _ -> listOf(SuggestedTag("planning", 0.8f)) }, keepLog = true,
+        )
+        logging.process(account, id, lastAttempt = false)
+
+        val result = AdminRepository(TestDatabase.dataSource).videos(account).single()
+        assertEquals("Planned the project", result.transcript)
+        assertEquals(listOf("stt", "tags"), result.log.map { it.step })
+        assertEquals("language: en\nPlanned the project", result.log[0].output)
+        assertEquals("speech", result.log[0].model)
+        assertEquals("planning (0.8)", result.log[1].output)
+    }
+
+    @Test
     fun withConsentAVideoGetsATranscriptAndTags() {
         val account = uploaded(ai = true)
         processor.process(account, id, lastAttempt = false)

@@ -206,3 +206,13 @@ The open decisions are listed in `docs/status-and-next-steps.md`.
 - **Video screen:** tags are shown over the video with the state of upload and processing, so that the user sees where
   automatic tags appear and that they are on the way (the user found neither obvious).
 
+## D-026. Admin page and processing log (2026-12-22, requested by the user)
+- **Purpose (user):** read transcripts and tags on a large screen to judge transcription and tagging quality.
+- **Form (agent):** a web page `/admin` served by the API service, Google sign-in in the browser, access for the
+  addresses in `ADMIN_EMAILS` with a verified email. **It shows only the signed-in account's own recordings**;
+  access to other users' diaries would be a separate privacy decision.
+- **Log:** table `processing_log` keeps input, output, model, duration and error of the AI steps while
+  `keep_processing_log` is on. It contains diary content, is deleted with the video, and is to be turned off before
+  other people use the service. Videos processed earlier have transcript and tags but no log.
+- **Search** now sends the text in the request body (POST): request logs keep addresses.
+

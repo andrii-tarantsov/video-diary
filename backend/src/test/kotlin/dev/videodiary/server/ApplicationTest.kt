@@ -184,4 +184,13 @@ class ApplicationTest {
         assertEquals(HttpStatusCode.Conflict, call(HttpMethod.Post, "$path/upload-session").status)
         assertTrue("https://signed.test/$key" in get("$path/playback").bodyAsText())
     }
+
+    @Test
+    fun searchTakesTheTextInTheBody() = withServer {
+        assertEquals(HttpStatusCode.Created, create().status)
+        val found = call(HttpMethod.Post, "/v1/search", """{"q":"work"}""")
+        assertEquals(HttpStatusCode.OK, found.status)
+        assertTrue(id in found.bodyAsText())
+        assertEquals(HttpStatusCode.BadRequest, call(HttpMethod.Post, "/v1/search", """{"q":" "}""").status)
+    }
 }

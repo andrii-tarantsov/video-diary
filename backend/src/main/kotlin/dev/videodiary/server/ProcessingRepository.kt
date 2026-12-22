@@ -97,6 +97,18 @@ class ProcessingRepository(private val db: DataSource) {
         }
     }
 
+    /** Keeps what a step received and returned, to judge its quality. It is deleted together with the video. */
+    fun log(video: UUID, entry: LogEntry) = db.transaction { c ->
+        c.prepareStatement(
+            "INSERT INTO processing_log (video_id, step, model, duration_ms, input, output, error) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+        ).use {
+            it.bind(video, entry.step, entry.model, entry.durationMs, entry.input, entry.output, entry.error)
+            it.executeUpdate()
+        }
+        Unit
+    }
+
     /** The most used tags of the account. Date tags of the app ("20.12.2026 14:30") are left out. */
     fun frequentTags(account: UUID, limit: Int = 100): List<String> = db.transaction { c ->
         c.prepareStatement(

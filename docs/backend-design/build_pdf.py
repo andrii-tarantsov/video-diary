@@ -428,7 +428,7 @@ ep = [["Method and path", "Purpose", "Success", "Notes"],
       ["POST /v1/tags/merge", "Merge several tags into one", "200", "Body: from[], to"],
       ["DELETE /v1/tags/{name}", "Remove the tag from all videos", "204", ""],
       ["<b>Search</b>", "", "", ""],
-      ["GET /v1/search", "Full-text over transcripts, title, note and tags", "200", "Returns text snippets"],
+      ["POST /v1/search", "Full-text over transcripts, title, note and tags", "200", "Returns text snippets"],
       ["POST /v1/search/semantic", "Meaning-based search for assistant questions (phase 3)", "200", "Embeddings; not in first release"],
       ["<b>Sync</b>", "", "", ""],
       ["GET /v1/changes", "Changes feed since a cursor, including tombstones", "200", "See 4.4"],
@@ -502,7 +502,7 @@ GET /v1/videos/{id}/transcript
 { "status": "ready", "language": "en", "text": "..."
   }
 
-GET /v1/search?q=budget+meeting&from=2026-01-01&tag=work&limit=20
+POST /v1/search?limit=20   {"q": "budget meeting"}
 { "items": [ { "video_id": "0b9f6c0e-...", "score": 0.71,
                "snippets": [ {"text": "... the <b>budget</b> meeting moved ..."} ] } ],
   "next_cursor": null }

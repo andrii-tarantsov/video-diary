@@ -325,7 +325,7 @@ class VideoRepository(private val db: DataSource) {
 }
 
 /** Binds non-null values in order. Instants are passed as timestamptz. */
-internal fun PreparedStatement.bind(vararg values: Any) = values.forEachIndexed { i, value ->
+internal fun PreparedStatement.bind(vararg values: Any?) = values.forEachIndexed { i, value ->
     setObject(i + 1, if (value is Instant) value.atOffset(ZoneOffset.UTC) else value)
 }
 

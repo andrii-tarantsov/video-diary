@@ -90,7 +90,10 @@ data class Playback(
 @Serializable
 data class TranscriptView(val status: String, val language: String? = null, val text: String? = null)
 
-fun Application.videoDiaryModule(services: Services) {
+@Serializable
+private data class SearchRequest(val q: String)
+
+fun Application.videoDiaryModule(services: Services, admin: AdminConfig? = null) {
     install(ContentNegotiation) { json() }
     install(StatusPages) {
         exception<ProblemException> { call, e -> call.respondProblem(e.status, e.code, e.message.orEmpty()) }
@@ -103,6 +106,7 @@ fun Application.videoDiaryModule(services: Services) {
         }
     }
     install(Authentication) {
+        if (admin != null) adminAuthentication(services, admin)
         bearer {
             authenticate { credential -> io { services.tokens.verify(credential.token)?.let(services.accounts::resolve) } }
         }
@@ -110,11 +114,13 @@ fun Application.videoDiaryModule(services: Services) {
 
     routing {
         get("/health") { call.respondText("ok") }
+        if (admin != null) adminRoutes(services, admin)
         authenticate {
             route("/v1/me") { accountRoutes(services) }
             route("/v1/videos") { videoRoutes(services) }
-            get("/v1/search") {
-                val text = call.request.queryParameters["q"].orEmpty()
+            // The text is in the body, because request logs keep the address of a request.
+            post("/v1/search") {
+                val text = call.receive<SearchRequest>().q
                 if (text.isBlank() || text.length > MAX_QUERY_LENGTH) {
                     invalid("q must have between 1 and $MAX_QUERY_LENGTH characters")
                 }

@@ -110,7 +110,7 @@ class ServerApi(baseUrl: String, private val token: suspend () -> String) {
     suspend fun transcript(id: String): RemoteTranscript = call("GET", "v1/videos/$id/transcript")
 
     suspend fun search(text: String): RemoteSearch =
-        call("GET", "v1/search", query = mapOf("q" to text, "limit" to "200"))
+        call("POST", "v1/search", json.encodeToString(mapOf("q" to text)), query = mapOf("limit" to "200"))
 
     suspend fun changes(since: String?): RemoteChanges =
         call("GET", "v1/changes", query = mapOf("limit" to "200", "since" to since))

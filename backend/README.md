@@ -1,5 +1,9 @@
 # Video Diary server
 
+Admin page (`/admin`): the processing results of the signed-in account, for addresses listed in `ADMIN_EMAILS`.
+`KEEP_PROCESSING_LOG=true` on the worker records the input and output of the AI steps. Local use: run `runDev` with
+`DEV_BASE_URL=http://localhost:8080` and enter `user-admin`.
+
 Kotlin and Ktor. One image, two services: the API and the worker (`ROLE=worker`), which runs ffmpeg and calls OpenAI.
 
 ## Tests

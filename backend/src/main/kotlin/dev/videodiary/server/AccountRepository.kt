@@ -6,7 +6,7 @@ import java.util.UUID
 import javax.sql.DataSource
 
 /** A sign-in confirmed by an identity provider. */
-data class Identity(val provider: String, val subject: String, val email: String?)
+data class Identity(val provider: String, val subject: String, val email: String?, val emailVerified: Boolean = false)
 
 class AccountRepository(private val db: DataSource, private val region: String) {
 

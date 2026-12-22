@@ -17,6 +17,8 @@ class VideoProcessor(
     /** Null while no AI provider is configured; transcript and tags are then skipped. */
     private val transcriber: Transcriber?,
     private val tagger: Tagger?,
+    /** Records the input and output of the AI steps. They contain diary content. */
+    private val keepLog: Boolean = false,
 ) {
     private val log = LoggerFactory.getLogger(VideoProcessor::class.java)
 
@@ -68,18 +70,41 @@ class VideoProcessor(
         step(video, "stt", input) {
             val file = directory.resolve("speech.m4a")
             objects.download(audioKey, file)
-            state.saveTranscript(video, transcriber.transcribe(file))
+            logged(video, "stt", input = null) {
+                val transcript = transcriber.transcribe(file)
+                state.saveTranscript(video, transcript)
+                LogResult(transcript.model, "language: ${transcript.language ?: "not detected"}\n${transcript.text}")
+            }
             "done"
         }
         step(video, "tags", input) {
             val text = state.transcript(account, video)?.text.orEmpty()
-            val tags = if (text.isEmpty()) {
-                emptyList()
-            } else {
-                tagger.suggest(text, input.placeName, state.frequentTags(account))
+            val existing = state.frequentTags(account)
+            val request = "place: ${input.placeName ?: "none"}\nexisting tags: ${existing.joinToString()}"
+            logged(video, "tags", request) {
+                val tags = if (text.isEmpty()) emptyList() else tagger.suggest(text, input.placeName, existing)
+                state.saveAutoTags(account, video, tags)
+                LogResult(tagger.model, tags.joinToString("\n") { "${it.name} (${it.confidence})" })
             }
-            state.saveAutoTags(account, video, tags)
             "done"
+        }
+    }
+
+    private class LogResult(val model: String?, val output: String)
+
+    private fun logged(video: UUID, step: String, input: String?, block: () -> LogResult) {
+        val started = System.nanoTime()
+        fun entry(model: String?, output: String?, error: String?) {
+            if (!keepLog) return
+            val durationMs = (System.nanoTime() - started) / 1_000_000
+            state.log(video, LogEntry(step, model, durationMs, input, output, error))
+        }
+        try {
+            val result = block()
+            entry(result.model, result.output, null)
+        } catch (e: Exception) {
+            entry(null, null, e.message ?: e.javaClass.simpleName)
+            throw e
         }
     }
 

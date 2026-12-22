@@ -38,6 +38,7 @@ fun main() {
         val openAi = System.getenv("OPENAI_API_KEY")?.let(::OpenAiClient)
         val processor = VideoProcessor(
             processing, objects, MediaTool(), openAi?.let(::OpenAiTranscriber), openAi?.let(::OpenAiTagger),
+            keepLog = System.getenv("KEEP_PROCESSING_LOG") == "true",
         )
         embeddedServer(Netty, port = port) { workerModule(processor, Maintenance(database, objects), MAX_ATTEMPTS) }.start(wait = true)
         return
@@ -57,5 +58,16 @@ fun main() {
         ),
         processing = processing,
     )
-    embeddedServer(Netty, port = port) { videoDiaryModule(services) }.start(wait = true)
+    // The admin page exists only if addresses are allowed to use it.
+    val adminEmails = System.getenv("ADMIN_EMAILS").orEmpty().split(',').map { it.trim().lowercase() }
+        .filter { it.isNotEmpty() }.toSet()
+    val admin = if (adminEmails.isEmpty()) {
+        null
+    } else {
+        AdminConfig(
+            adminEmails, AdminRepository(database),
+            AdminWebConfig(apiKey = env("FIREBASE_WEB_API_KEY"), authDomain = "$project.firebaseapp.com", projectId = project),
+        )
+    }
+    embeddedServer(Netty, port = port) { videoDiaryModule(services, admin) }.start(wait = true)
 }

@@ -30,6 +30,9 @@ fun interface Transcriber {
 data class SuggestedTag(val name: String, val confidence: Float)
 
 fun interface Tagger {
+    /** Name of the model, for the processing log. */
+    val model: String? get() = null
+
     /** [existing] are tags that the user already has; a fitting one is preferred to a new synonym. */
     fun suggest(text: String, placeName: String?, existing: List<String>): List<SuggestedTag>
 }
@@ -86,6 +89,8 @@ class OpenAiTranscriber(private val client: OpenAiClient) : Transcriber {
 
 /** Tags by a text model with a fixed JSON schema (https://developers.openai.com/api/docs/guides/structured-outputs). */
 class OpenAiTagger(private val client: OpenAiClient) : Tagger {
+    override val model: String get() = MODEL
+
     @Serializable
     private data class Suggestions(val tags: List<SuggestedTag>)
 

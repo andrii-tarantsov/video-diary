@@ -24,6 +24,24 @@ variable "openai_key_added" {
   default     = false
 }
 
+variable "web_api_key" {
+  description = "API key of the Firebase web app, used by the admin page. An identifier, not a secret."
+  type        = string
+  default     = ""
+}
+
+variable "admin_emails" {
+  description = "Addresses that may open /admin, separated by commas. Empty: there is no admin page."
+  type        = string
+  default     = ""
+}
+
+variable "keep_processing_log" {
+  description = "Keep the input and output of the AI steps, to judge their quality"
+  type        = bool
+  default     = false
+}
+
 locals {
   # Must equal MAX_ATTEMPTS in Main.kt.
   max_attempts = 5
@@ -235,6 +253,10 @@ resource "google_cloud_run_v2_service" "worker" {
       resources {
         limits = { cpu = "2", memory = "2Gi" }
       }
+      env {
+        name  = "KEEP_PROCESSING_LOG"
+        value = tostring(var.keep_processing_log)
+      }
       dynamic "env" {
         for_each = merge(local.server_env, { ROLE = "worker" })
         content {
@@ -303,6 +325,14 @@ resource "google_cloud_run_v2_service" "api" {
       image = var.image
       resources {
         limits = { cpu = "1", memory = "1Gi" }
+      }
+      env {
+        name  = "ADMIN_EMAILS"
+        value = var.admin_emails
+      }
+      env {
+        name  = "FIREBASE_WEB_API_KEY"
+        value = var.web_api_key
       }
       dynamic "env" {
         for_each = merge(local.server_env, {

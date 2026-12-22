@@ -45,7 +45,10 @@ class IdentityPlatformTokenVerifier(private val projectId: String, private val k
             if (jwt.subject.isNullOrEmpty() || authTime == null || authTime.isAfter(Instant.now())) {
                 null
             } else {
-                Identity("identity_platform", jwt.subject, jwt.getClaim("email").asString())
+                Identity(
+                    "identity_platform", jwt.subject, jwt.getClaim("email").asString(),
+                    emailVerified = jwt.getClaim("email_verified").asBoolean() == true,
+                )
             }
         }
     } catch (e: JWTVerificationException) {
