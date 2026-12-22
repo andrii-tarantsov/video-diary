@@ -37,11 +37,12 @@ private const val MAX_DURATION_MS = 10L * 60 * 1000
 private const val MAX_TAGS = 50
 private const val MAX_TAG_LENGTH = 100
 private const val MAX_TEXT_LENGTH = 10_000
+private const val MAX_QUERY_LENGTH = 200
 private val PRECISIONS = setOf("coarse", "exact")
 private val PLAYBACK_URL_LIFETIME: Duration = Duration.ofMinutes(15)
 
 /** Cloud Storage session URIs expire after one week. */
-private val UPLOAD_SESSION_LIFETIME: Duration = Duration.ofDays(7)
+internal val UPLOAD_SESSION_LIFETIME: Duration = Duration.ofDays(7)
 
 /** Starts the processing of an uploaded video. A repeated call for the same video is harmless. */
 fun interface ProcessingQueue {
@@ -112,6 +113,13 @@ fun Application.videoDiaryModule(services: Services) {
         authenticate {
             route("/v1/me") { accountRoutes(services) }
             route("/v1/videos") { videoRoutes(services) }
+            get("/v1/search") {
+                val text = call.request.queryParameters["q"].orEmpty()
+                if (text.isBlank() || text.length > MAX_QUERY_LENGTH) {
+                    invalid("q must have between 1 and $MAX_QUERY_LENGTH characters")
+                }
+                call.respond(io { services.videos.search(call.account().id, text, call.limit()) })
+            }
             get("/v1/changes") {
                 val since = call.cursor("since")
                 call.respond(io { services.videos.changes(call.account().id, since, call.limit()) })
@@ -131,6 +139,10 @@ private fun Route.accountRoutes(services: Services) {
             invalid("language_hint must be an ISO 639 code")
         }
         call.respond(checkNotNull(io { services.accounts.update(call.account().id, patch) }).toView())
+    }
+    delete {
+        io { services.accounts.requestDeletion(call.account().id) }
+        call.respond(HttpStatusCode.Accepted)
     }
 }
 

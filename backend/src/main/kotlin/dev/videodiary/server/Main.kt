@@ -35,7 +35,7 @@ fun main() {
         val openAi = OpenAiClient(env("OPENAI_API_KEY"))
         val processor =
             VideoProcessor(processing, objects, MediaTool(), OpenAiTranscriber(openAi), OpenAiTagger(openAi))
-        embeddedServer(Netty, port = port) { workerModule(processor, MAX_ATTEMPTS) }.start(wait = true)
+        embeddedServer(Netty, port = port) { workerModule(processor, Maintenance(database, objects), MAX_ATTEMPTS) }.start(wait = true)
         return
     }
 

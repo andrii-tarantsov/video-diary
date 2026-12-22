@@ -22,7 +22,7 @@ locals {
   # Must equal MAX_ATTEMPTS in Main.kt.
   max_attempts = 5
   services = [
-    "artifactregistry", "cloudtasks", "iam", "iamcredentials", "identitytoolkit", "run", "secretmanager",
+    "artifactregistry", "cloudscheduler", "cloudtasks", "iam", "iamcredentials", "identitytoolkit", "run", "secretmanager",
     "sqladmin", "storage",
   ]
 }
@@ -265,6 +265,23 @@ resource "google_cloud_run_v2_service_iam_member" "worker" {
   location = var.region
   role     = "roles/run.invoker"
   member   = google_service_account.tasks.member
+}
+
+resource "google_cloud_scheduler_job" "maintenance" {
+  name             = "daily-maintenance"
+  region           = var.region
+  schedule         = "17 9 * * *"
+  time_zone        = "Etc/UTC"
+  attempt_deadline = "1800s"
+  http_target {
+    http_method = "POST"
+    uri         = "${google_cloud_run_v2_service.worker.uri}/internal/maintenance"
+    oidc_token {
+      service_account_email = google_service_account.tasks.email
+      audience              = google_cloud_run_v2_service.worker.uri
+    }
+  }
+  depends_on = [google_project_service.api]
 }
 
 resource "google_cloud_run_v2_service" "api" {

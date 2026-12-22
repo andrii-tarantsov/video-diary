@@ -189,6 +189,33 @@ class VideoRepository(private val db: DataSource) {
         }
     }
 
+    /** Full-text search in transcripts, titles, notes and tags. Best matches first. Matched words are in <b></b>. */
+    fun search(account: UUID, text: String, limit: Int): SearchResult = db.transaction { c ->
+        c.prepareStatement(
+            """
+            WITH query AS (SELECT websearch_to_tsquery('simple', ?) AS q),
+            docs AS (
+                SELECT v.id, v.recorded_at, t.text, coalesce(t.tsv, ''::tsvector) AS spoken,
+                    to_tsvector('simple', concat_ws(' ', v.title, v.note,
+                        (SELECT string_agg(g.name, ' ') FROM video_tags vt JOIN tags g ON g.id = vt.tag_id
+                         WHERE vt.video_id = v.id))) AS written
+                FROM videos v LEFT JOIN transcripts t ON t.video_id = v.id
+                WHERE v.account_id = ? AND v.deleted_at IS NULL
+            )
+            SELECT id, ts_rank(setweight(written, 'A') || spoken, q) AS score,
+                CASE WHEN spoken @@ q THEN ts_headline('simple', text, q) END AS snippet
+            FROM docs, query WHERE (written || spoken) @@ q ORDER BY score DESC, recorded_at DESC LIMIT ?
+            """,
+        ).use {
+            it.bind(text, account, limit)
+            it.executeQuery().use { rs ->
+                SearchResult(
+                    buildList { while (rs.next()) add(SearchHit(rs.getString(1), rs.getFloat(2), rs.getString(3))) },
+                )
+            }
+        }
+    }
+
     private fun change(account: UUID, id: UUID, expectedVersion: Int, block: (Connection) -> Unit): ChangeResult =
         db.transaction { c ->
             val video = lock(c, account, id) ?: return@transaction ChangeResult.NotFound

@@ -46,6 +46,13 @@ class AccountRepository(private val db: DataSource, private val region: String) 
         get(c, id)
     }
 
+    /** The data is removed by [Maintenance]; until then the account cannot be used. */
+    fun requestDeletion(id: UUID) = db.transaction { c ->
+        c.prepareStatement("UPDATE accounts SET status = 'deletion_pending' WHERE id = ?")
+            .use { it.bind(id); it.executeUpdate() }
+        Unit
+    }
+
     private fun create(c: Connection, identity: Identity): Account {
         val id = UUID.randomUUID()
         c.prepareStatement("INSERT INTO accounts (id, region) VALUES (?, ?)").use {

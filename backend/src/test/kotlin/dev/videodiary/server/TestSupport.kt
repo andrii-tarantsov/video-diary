@@ -34,6 +34,9 @@ class FakeObjectStore : ObjectStore {
     override fun signedUrl(key: String, validFor: Duration) = "https://signed.test/$key"
     override fun download(key: String, target: Path) = error("not used")
     override fun upload(key: String, contentType: String, source: Path) = error("not used")
+    override fun deletePrefix(prefix: String) {
+        objects.keys.removeIf { it.startsWith(prefix) }
+    }
 }
 
 class RecordingQueue : ProcessingQueue {

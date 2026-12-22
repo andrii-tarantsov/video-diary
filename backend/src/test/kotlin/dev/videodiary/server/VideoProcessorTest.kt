@@ -112,7 +112,7 @@ class VideoProcessorTest {
     fun aBrokenFileFailsAfterTheLastAttempt() = testApplication {
         val account = uploaded(ai = true)
         Files.writeString(store.path(ObjectKeys.original(account, id)), "not a video")
-        application { workerModule(processor, maxAttempts = 2) }
+        application { workerModule(processor, Maintenance(db, store), maxAttempts = 2) }
         suspend fun deliver(retry: Int) = client.post("/internal/process-video") {
             header("X-CloudTasks-TaskRetryCount", retry)
             contentType(ContentType.Application.Json)

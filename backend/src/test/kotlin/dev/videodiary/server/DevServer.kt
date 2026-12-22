@@ -121,4 +121,8 @@ class FolderObjectStore(private val root: Path, private val url: (String) -> Str
         Files.createDirectories(path(key).parent)
         Files.copy(source, path(key), StandardCopyOption.REPLACE_EXISTING)
     }
+
+    override fun deletePrefix(prefix: String) {
+        path(prefix).toFile().deleteRecursively()
+    }
 }

@@ -18,6 +18,8 @@ data class StoredObject(val sizeBytes: Long, val crc32c: String)
 
 /** Object names. The account prefix makes the deletion of an account a prefix operation. */
 object ObjectKeys {
+    fun accountPrefix(account: UUID) = "u/$account/"
+    fun videoPrefix(account: UUID, video: UUID) = "u/$account/v/$video/"
     fun original(account: UUID, video: UUID) = "u/$account/v/$video/original.mp4"
     fun thumbnail(account: UUID, video: UUID) = "u/$account/v/$video/thumb.jpg"
     fun audio(account: UUID, video: UUID) = "u/$account/v/$video/audio.m4a"
@@ -30,6 +32,7 @@ interface ObjectStore {
     fun signedUrl(key: String, validFor: Duration): String
     fun download(key: String, target: Path)
     fun upload(key: String, contentType: String, source: Path)
+    fun deletePrefix(prefix: String)
 }
 
 class CloudObjectStore(
@@ -70,5 +73,9 @@ class CloudObjectStore(
 
     override fun upload(key: String, contentType: String, source: Path) {
         storage.createFrom(BlobInfo.newBuilder(BlobId.of(bucket, key)).setContentType(contentType).build(), source)
+    }
+
+    override fun deletePrefix(prefix: String) {
+        storage.list(bucket, Storage.BlobListOption.prefix(prefix)).iterateAll().forEach { storage.delete(it.blobId) }
     }
 }

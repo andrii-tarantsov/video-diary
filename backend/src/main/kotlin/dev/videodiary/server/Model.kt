@@ -66,6 +66,12 @@ data class Change(val type: String, val id: String, val op: String, val version:
 @Serializable
 data class ChangeList(val items: List<Change>, @SerialName("next_cursor") val nextCursor: String?)
 
+@Serializable
+data class SearchHit(@SerialName("video_id") val videoId: String, val score: Float, val snippet: String?)
+
+@Serializable
+data class SearchResult(val items: List<SearchHit>)
+
 data class Account(
     val id: UUID,
     val status: String,

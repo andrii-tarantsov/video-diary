@@ -36,10 +36,15 @@ data class ProcessVideoTask(
  * The worker service. It does not check the caller itself: the Cloud Run service must require authentication,
  * so that Cloud Run admits only the service account of the task queue.
  */
-fun Application.workerModule(processor: VideoProcessor, maxAttempts: Int) {
+fun Application.workerModule(processor: VideoProcessor, maintenance: Maintenance, maxAttempts: Int) {
     install(ContentNegotiation) { json() }
     routing {
         get("/health") { call.respondText("ok") }
+        // Called once a day by Cloud Scheduler.
+        post("/internal/maintenance") {
+            withContext(Dispatchers.IO) { maintenance.run() }
+            call.respond(HttpStatusCode.NoContent)
+        }
         // Any exception becomes a 500 response, after which Cloud Tasks repeats the task.
         post("/internal/process-video") {
             val task = call.receive<ProcessVideoTask>()
