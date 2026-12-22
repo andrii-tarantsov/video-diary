@@ -54,6 +54,7 @@ class Services(
     val tokens: TokenVerifier,
     val objects: ObjectStore,
     val queue: ProcessingQueue,
+    val processing: ProcessingRepository,
 )
 
 /** An error that is reported to the client as application/problem+json. */
@@ -84,6 +85,9 @@ data class Playback(
     @SerialName("thumbnail_url") val thumbnailUrl: String?,
     @SerialName("expires_at") val expiresAt: String,
 )
+
+@Serializable
+data class TranscriptView(val status: String, val language: String? = null, val text: String? = null)
 
 fun Application.videoDiaryModule(services: Services) {
     install(ContentNegotiation) { json() }
@@ -179,6 +183,20 @@ private fun Route.videoRoutes(services: Services) {
             call.respond(UploadSession(url, "PUT", Instant.now().plus(UPLOAD_SESSION_LIFETIME).toString()))
         }
         post("/complete") { call.completeUpload(services) }
+        get("/transcript") {
+            val video = call.video(services)
+            val transcript = io { services.processing.transcript(call.account().id, call.videoId()) }
+            call.respond(TranscriptView(video.transcript.status, transcript?.language, transcript?.text))
+        }
+        // Used after AI processing was turned on, and to repeat failed steps. Finished steps are not repeated.
+        post("/reprocess") {
+            val video = call.video(services)
+            if (video.status !in setOf("uploaded", "processing", "ready", "failed")) {
+                throw ProblemException(HttpStatusCode.Conflict, "not_uploaded", "The file has not been uploaded")
+            }
+            io { services.queue.enqueue(call.account().id, call.videoId()) }
+            call.respondVideo(HttpStatusCode.Accepted, video)
+        }
         get("/playback") {
             val account = call.account().id
             val video = call.video(services)

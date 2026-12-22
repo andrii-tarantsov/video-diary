@@ -44,7 +44,11 @@ class ApplicationTest {
             token.takeIf { it.startsWith("user-") }?.let { Identity("test", it, "$it@example.com") }
         }
         application {
-            videoDiaryModule(Services(AccountRepository(db, "test"), VideoRepository(db), tokens, objects, queue))
+            videoDiaryModule(
+                Services(
+                    AccountRepository(db, "test"), VideoRepository(db), tokens, objects, queue, ProcessingRepository(db),
+                ),
+            )
         }
         test()
     }

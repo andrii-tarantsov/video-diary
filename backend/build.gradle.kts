@@ -24,6 +24,7 @@ dependencies {
 
     implementation(platform("com.google.cloud:libraries-bom:26.97.0"))
     implementation("com.google.cloud:google-cloud-storage")
+    implementation("com.google.cloud:google-cloud-tasks")
 
     testImplementation(kotlin("test"))
     testImplementation("io.ktor:ktor-server-test-host:$ktorVersion")

@@ -2,11 +2,17 @@ package dev.videodiary.server
 
 import com.google.auth.oauth2.GoogleCredentials
 import com.google.cloud.storage.StorageOptions
+import com.google.cloud.tasks.v2.CloudTasksClient
+import com.google.cloud.tasks.v2.QueueName
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
 
 private fun env(name: String): String = checkNotNull(System.getenv(name)) { "Environment variable $name is not set" }
 
+/** Attempts of one processing task. Must equal max_attempts of the queue in infra/. */
+private const val MAX_ATTEMPTS = 5
+
+/** Runs the API, or the worker if ROLE is "worker". Both services use the same image. */
 fun main() {
     val database = openDatabase(
         DatabaseConfig(
@@ -20,15 +26,32 @@ fun main() {
 
     val credentials = GoogleCredentials.getApplicationDefault()
         .createScoped("https://www.googleapis.com/auth/cloud-platform")
+    val objects = CloudObjectStore(StorageOptions.getDefaultInstance().service, credentials, env("BUCKET"))
+    val processing = ProcessingRepository(database)
+    // Cloud Run passes the port in PORT.
+    val port = System.getenv("PORT")?.toIntOrNull() ?: 8080
+
+    if (System.getenv("ROLE") == "worker") {
+        val openAi = OpenAiClient(env("OPENAI_API_KEY"))
+        val processor =
+            VideoProcessor(processing, objects, MediaTool(), OpenAiTranscriber(openAi), OpenAiTagger(openAi))
+        embeddedServer(Netty, port = port) { workerModule(processor, MAX_ATTEMPTS) }.start(wait = true)
+        return
+    }
+
+    val project = env("GOOGLE_CLOUD_PROJECT")
     val services = Services(
         accounts = AccountRepository(database, env("REGION")),
         videos = VideoRepository(database),
-        tokens = IdentityPlatformTokenVerifier(env("GOOGLE_CLOUD_PROJECT"), GoogleCertificates()),
-        objects = CloudObjectStore(StorageOptions.getDefaultInstance().service, credentials, env("BUCKET")),
-        // Replaced by Cloud Tasks together with the worker; until then a video stays in "uploaded".
-        queue = { _, _ -> },
+        tokens = IdentityPlatformTokenVerifier(project, GoogleCertificates()),
+        objects = objects,
+        queue = CloudTasksQueue(
+            CloudTasksClient.create(),
+            QueueName.of(project, env("REGION"), env("TASK_QUEUE")),
+            workerUrl = env("WORKER_URL"),
+            serviceAccount = env("TASK_SERVICE_ACCOUNT"),
+        ),
+        processing = processing,
     )
-    // Cloud Run passes the port in PORT.
-    val port = System.getenv("PORT")?.toIntOrNull() ?: 8080
     embeddedServer(Netty, port = port) { videoDiaryModule(services) }.start(wait = true)
 }
