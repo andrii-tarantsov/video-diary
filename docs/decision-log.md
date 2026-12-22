@@ -301,6 +301,18 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
   On Tags a button leads to the videos of the selected tags. The first day of a week follows the region of the phone;
   a week that spans two months is split. Grouping rules are in `domain` with unit tests.
 
+## D-036. Each recording stores where it was made (2026-12-22, implements D-019)
+- **Decided by:** user (the location must be saved); details by the agent.
+- **What is stored:** latitude, longitude, a precision flag and the town with the country, on the phone and on the server.
+- **Precision:** rounded to 2 decimals (about 1.1 km) unless "Exact location" is on in Settings.
+  The default is the proposal of D-019; the user has not confirmed it and asked why it is approximate.
+  The reason is privacy: exact points show, for example, the home address. There is no technical limit.
+- **Permission:** asked once together with the first recording after installation; a refusal does not block recording.
+  Settings has a button to allow it later.
+- **Late position:** a short recording can end before the position is known. The note is saved at once, the app
+  waits up to 30 seconds more and sends the location with `PATCH /v1/videos/{id}`.
+- **Not done:** search near a point, location as input of the automatic tags, location of earlier recordings.
+
 ## Ideas, not decided: voice control
 - Speech to text, then a language model that picks one command from a fixed list, then the app runs it through
   `domain`, as a button does. Start with search and filters; changes can be undone; deletion needs a confirmation on

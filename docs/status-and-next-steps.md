@@ -1,7 +1,7 @@
 # Status and next steps
 
 Written 2026-12-22, updated at the end of the same day. A new session starts here, then reads `decision-log.md`
-(D-001 to D-035). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md` and the memory notes.
+(D-001 to D-036). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md` and the memory notes.
 
 ## Where to start
 **Goal now: an MVP the user can test on the phone (D-020).** It is deployed (D-024) and on the branch
@@ -31,7 +31,7 @@ Written 2026-12-22, updated at the end of the same day. A new session starts her
 | 7 | Tag model | `gpt-6-luna` chosen by the agent (D-022); quality to be tested on real recordings |
 | 8 | Exact US region | USA decided (D-016); proposed `us-central1` |
 | 9 | Personal analytics (D-018) | Concept in `docs/research/personal-analytics-concept.pdf`. Open: user review; merge into the design PDF; model that extracts mood, entities and topics |
-| 10 | Geolocation (D-019) | Required by the user; the design has the location fields (coarse by default). Not implemented in the app or the server; precision default not confirmed |
+| 10 | Geolocation (D-019, D-036) | Implemented: saved with each recording and shown above the video. Precision default (approximate) not confirmed |
 
 ## Cloud project
 `design-deploy-2026-12` (region `us-central1`). Access on this computer: `gcloud` signed in by the user.
@@ -47,7 +47,7 @@ A Google Play developer account is needed later (subscriptions), an Apple develo
 - Android app in layers, one Gradle module each (D-032): `domain`, `data`, `capture`, `design`, `ui`, `app`.
   Google sign-in, background synchronisation, AI consent, transcript, notes from other phones,
   search in transcripts, account deletion.
-  Not implemented: geolocation (D-019).
+  Not implemented: search by location (D-036).
 - `infra/`: Terraform for all cloud resources, applied on 2026-12-22.
 - Verified on the deployed system with the user's phone: Google sign-in, upload, processing, transcript, tags.
   Not verified: sign-in on the admin page, firing of the alerts.
