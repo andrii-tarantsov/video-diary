@@ -8,9 +8,6 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.server.testing.testApplication
 import java.nio.file.Files
-import java.nio.file.Path
-import java.nio.file.StandardCopyOption
-import java.time.Duration
 import java.util.UUID
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -19,25 +16,12 @@ import kotlin.test.assertFailsWith
 
 /** Runs the real ffmpeg on generated videos; storage is a local folder and the AI provider is a fake. */
 class VideoProcessorTest {
-    private class FolderStore(private val root: Path) : ObjectStore {
-        fun path(key: String): Path = root.resolve(key)
-        override fun startUpload(key: String, contentType: String, sizeBytes: Long) = error("not used")
-        override fun stat(key: String) = path(key).takeIf(Files::exists)?.let { StoredObject(Files.size(it), "") }
-        override fun signedUrl(key: String, validFor: Duration) = path(key).toString()
-        override fun download(key: String, target: Path) {
-            Files.copy(path(key), target)
-        }
-        override fun upload(key: String, contentType: String, source: Path) {
-            Files.createDirectories(path(key).parent)
-            Files.copy(source, path(key), StandardCopyOption.REPLACE_EXISTING)
-        }
-    }
-
     private val db = TestDatabase.dataSource
     private val videos = VideoRepository(db)
     private val accounts = AccountRepository(db, "test")
     private val state = ProcessingRepository(db)
-    private val store = FolderStore(Files.createTempDirectory("store"))
+    private val storage = Files.createTempDirectory("store")
+    private val store = FolderObjectStore(storage) { storage.resolve(it).toString() }
     private val id = UUID.randomUUID()
     private var transcriptions = 0
     private var taggerFails = false

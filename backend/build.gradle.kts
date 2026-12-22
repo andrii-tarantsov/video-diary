@@ -28,6 +28,7 @@ dependencies {
 
     testImplementation(kotlin("test"))
     testImplementation("io.ktor:ktor-server-test-host:$ktorVersion")
+    testImplementation("io.ktor:ktor-server-partial-content:$ktorVersion")
 }
 
 kotlin {
@@ -36,6 +37,12 @@ kotlin {
 
 application {
     mainClass.set("dev.videodiary.server.MainKt")
+}
+
+// Local server for work on the app without Google Cloud, see DevServer.kt.
+tasks.register<JavaExec>("runDev") {
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("dev.videodiary.server.DevServerKt")
 }
 
 tasks.test {
