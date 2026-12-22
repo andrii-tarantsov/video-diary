@@ -99,6 +99,7 @@ class SyncFlowTest {
                 }
             }
             waitFor(By.desc("Calendar view")).click()
+            waitFor(By.text("Expand all")).click()
             // Videos processed before the consent have no transcript, so the list must become shorter, but not empty.
             val notes = By.descStartsWith("Note ")
             waitFor(notes)

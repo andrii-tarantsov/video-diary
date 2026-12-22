@@ -117,6 +117,8 @@ fun DiaryApp(
                 byTagState = byTagState,
                 onTagOrder = library::setTagOrder,
                 onToggleFolder = library::toggleFolder,
+                onToggleMonth = library::toggleMonth,
+                onAllMonths = library::setAllMonthsOpen,
                 onRecord = { screen = Screen.Record },
                 onHelp = { screen = Screen.Help },
                 onSettings = { screen = Screen.Settings },

@@ -108,7 +108,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import java.time.YearMonth
 import dev.videodiary.domain.VideoNote
 import dev.videodiary.domain.TagCount
 import dev.videodiary.domain.Tags
@@ -121,9 +120,6 @@ enum class LibraryView(val label: String, val icon: ImageVector) {
     CALENDAR("Calendar", Icons.Outlined.CalendarViewMonth),
     BY_TAG("By tag", Icons.Outlined.Collections),
 }
-
-/** How many of the most used tags are always shown above the grid. */
-private const val QUICK_TAGS = 6
 
 @Composable
 fun LibraryScreen(
@@ -143,6 +139,8 @@ fun LibraryScreen(
     byTagState: LazyGridState,
     onTagOrder: (TagOrder) -> Unit,
     onToggleFolder: (String) -> Unit,
+    onToggleMonth: (String) -> Unit,
+    onAllMonths: (Boolean) -> Unit,
     onRecord: () -> Unit,
     onHelp: () -> Unit,
     onSettings: () -> Unit,
@@ -152,11 +150,6 @@ fun LibraryScreen(
     val tagCounts = state.tagCounts
     val selectedTags = state.selectedTags
     val dayRange = state.dayRange
-    // Selected tags first, then the most used ones.
-    val quickTags = remember(tagCounts, selectedTags) {
-        selectedTags + tagCounts.map { it.tag }.filter { it !in selectedTags }.take(QUICK_TAGS)
-    }
-
     val cockpit = LocalSkin.current == Skin.Cockpit
     SkinScreen(if (view == LibraryView.CALENDAR) Scene.Planet else Scene.Hyperspace) {
     Scaffold(
@@ -241,7 +234,8 @@ fun LibraryScreen(
                     }
                 }
 
-                if (dayRange != null || quickTags.isNotEmpty()) {
+                // Only what filters the list is pinned here.
+                if (dayRange != null || tagCounts.isNotEmpty()) {
                     item(key = "tags", span = { GridItemSpan(maxLineSpan) }) {
                         // "All tags" stays at the right edge; only the tags before it scroll.
                         Row(
@@ -256,11 +250,11 @@ fun LibraryScreen(
                                 if (dayRange != null) {
                                     item { DateChip(dayRange, onClear = onClearDates) }
                                 }
-                                itemsIndexed(quickTags, key = { _, tag -> tag }) { index, tag ->
+                                itemsIndexed(selectedTags, key = { _, tag -> tag }) { index, tag ->
                                     PopIn(delayMillis = index * 60, modifier = Modifier.animateItem()) {
                                         TagChip(
                                             tag = tag,
-                                            selected = tag in selectedTags,
+                                            selected = true,
                                             onClick = { onToggleTag(tag) },
                                         )
                                     }
@@ -284,28 +278,44 @@ fun LibraryScreen(
                 }
 
                 if (current == LibraryView.CALENDAR) {
-                    var month: YearMonth? = null
-                    state.weeks.forEach { week ->
-                        if (week.month != month) {
-                            month = week.month
-                            item(key = "month ${week.month}", span = { GridItemSpan(maxLineSpan) }) {
-                                Text(
-                                    text = if (cockpit) "[ ${formatMonth(week.month)} ]" else formatMonth(week.month),
-                                    color = if (cockpit) MaterialTheme.colorScheme.primary else Color.Unspecified,
-                                    style = MaterialTheme.typography.titleLarge,
-                                    modifier = Modifier.animateItem().padding(top = 8.dp),
-                                )
+                    val months = state.weeks.groupBy { it.month }
+                    if (months.isNotEmpty()) {
+                        item(key = "all months", span = { GridItemSpan(maxLineSpan) }) {
+                            Row(modifier = Modifier.animateItem(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FilledTonalButton(onClick = { onAllMonths(true) }) { Text("Expand all") }
+                                FilledTonalButton(onClick = { onAllMonths(false) }) { Text("Collapse all") }
                             }
                         }
-                        item(key = "week ${week.firstDay}", span = { GridItemSpan(maxLineSpan) }) {
-                            Text(
-                                text = formatDays(week.firstDay, week.lastDay),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    }
+                    months.entries.forEachIndexed { index, (month, weeks) ->
+                        val open = month.toString() in state.openMonths
+                        item(key = "month $month", span = { GridItemSpan(maxLineSpan) }) {
+                            val name = formatMonth(month)
+                            val count = weeks.sumOf { it.notes.size }
+                            FolderRow(
+                                index = index,
+                                name = name,
+                                count = count,
+                                description = "Month $name, $count",
+                                dot = null,
+                                open = open,
+                                onClick = { onToggleMonth(month.toString()) },
                                 modifier = Modifier.animateItem(),
                             )
                         }
-                        items(week.notes, key = { it.id }) { Card(it) }
+                        if (open) {
+                            weeks.forEach { week ->
+                                item(key = "week ${week.firstDay}", span = { GridItemSpan(maxLineSpan) }) {
+                                    Text(
+                                        text = formatDays(week.firstDay, week.lastDay),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.animateItem(),
+                                    )
+                                }
+                                items(week.notes, key = { it.id }) { Card(it) }
+                            }
+                        }
                     }
                 } else {
                     if (state.tagGroups.isNotEmpty()) {
@@ -317,7 +327,17 @@ fun LibraryScreen(
                         val folder = group.tag ?: UNTAGGED
                         val open = folder in state.openFolders
                         item(key = "folder $folder", span = { GridItemSpan(maxLineSpan) }) {
-                            TagFolder(index, group, open, onClick = { onToggleFolder(folder) }, Modifier.animateItem())
+                            val name = group.tag ?: "No tags"
+                            FolderRow(
+                                index = index,
+                                name = name,
+                                count = group.notes.size,
+                                description = "Folder $name, ${group.notes.size}",
+                                dot = group.tag?.let { tagColor(it) } ?: MaterialTheme.colorScheme.outline,
+                                open = open,
+                                onClick = { onToggleFolder(folder) },
+                                modifier = Modifier.animateItem(),
+                            )
                         }
                         if (open) items(group.notes, key = { "$folder/${it.id}" }) { Card(it) }
                     }
@@ -378,16 +398,25 @@ private fun OrderChips(order: TagOrder, onChange: (TagOrder) -> Unit, modifier: 
     }
 }
 
-/** One tag with the number of its videos. A tap opens and closes it. */
+/** A tag or a month with the number of its videos. A tap opens and closes it. */
 @Composable
-private fun TagFolder(index: Int, group: TagGroup, open: Boolean, onClick: () -> Unit, modifier: Modifier) {
-    val name = group.tag ?: "No tags"
+private fun FolderRow(
+    index: Int,
+    name: String,
+    count: Int,
+    description: String,
+    /** The colour of a tag; a month has none. */
+    dot: Color?,
+    open: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier,
+) {
     val cockpit = LocalSkin.current == Skin.Cockpit
     val turn by animateTurn(if (open) 180f else 0f, label = "folder")
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().semantics {
-            contentDescription = "Folder $name, ${group.notes.size}"
+            contentDescription = description
             stateDescription = if (open) "Open" else "Closed"
         },
         shape = skinShape(RoundedCornerShape(16.dp)),
@@ -408,7 +437,6 @@ private fun TagFolder(index: Int, group: TagGroup, open: Boolean, onClick: () ->
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            val color = group.tag?.let { tagColor(it) } ?: MaterialTheme.colorScheme.outline
             if (cockpit) {
                 Text(
                     "[$index]",
@@ -416,9 +444,9 @@ private fun TagFolder(index: Int, group: TagGroup, open: Boolean, onClick: () ->
                     color = if (open) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.tertiary,
                 )
             }
-            Box(Modifier.size(12.dp).background(color, CircleShape))
+            if (dot != null) Box(Modifier.size(12.dp).background(dot, CircleShape))
             Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            Text(group.notes.size.toString(), style = MaterialTheme.typography.titleMedium)
+            Text(count.toString(), style = MaterialTheme.typography.titleMedium)
             Icon(Icons.Filled.ExpandMore, contentDescription = null, modifier = Modifier.rotate(turn))
         }
     }

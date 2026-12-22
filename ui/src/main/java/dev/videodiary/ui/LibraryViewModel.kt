@@ -42,6 +42,8 @@ data class LibraryState(
     val tagOrder: TagOrder = TagOrder.COUNT,
     /** Tags whose folder is open; all others are closed. [UNTAGGED] stands for the notes without a tag. */
     val openFolders: Set<String> = emptySet(),
+    /** Months of the calendar that are open, as "2026-12"; all others are closed. */
+    val openMonths: Set<String> = emptySet(),
     val hasNotes: Boolean = false,
     val tagCounts: List<TagCount> = emptyList(),
     val selectedTags: List<String> = emptyList(),
@@ -92,10 +94,13 @@ class LibraryViewModel(
         combine(sync.user, sync.status.map { it.upload }) { user, upload -> (user != null) to upload }
     }
 
+    private data class Folders(val order: TagOrder, val tags: Set<String>, val months: Set<String>)
+
     private val folders = combine(
         saved.getStateFlow(ORDER, TagOrder.COUNT.name),
         saved.getStateFlow(OPEN, arrayListOf<String>()),
-    ) { order, open -> TagOrder.valueOf(order) to open.toSet() }
+        saved.getStateFlow(MONTHS, arrayListOf<String>()),
+    ) { order, open, months -> Folders(TagOrder.valueOf(order), open.toSet(), months.toSet()) }
 
     private val filtered: StateFlow<LibraryState> = combine(
         repository.observeNotes(),
@@ -122,13 +127,23 @@ class LibraryViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryState())
 
-    val state: StateFlow<LibraryState> = combine(filtered, folders) { state, (order, open) ->
+    val state: StateFlow<LibraryState> = combine(filtered, folders) { state, (order, open, months) ->
         state.copy(
             tagGroups = groupByTag(state.visible, state.selectedTags, order),
             tagOrder = order,
             openFolders = open,
+            openMonths = months,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryState())
+
+    fun toggleMonth(month: String) {
+        val open = state.value.openMonths
+        saved[MONTHS] = ArrayList(if (month in open) open - month else open + month)
+    }
+
+    fun setAllMonthsOpen(open: Boolean) {
+        saved[MONTHS] = ArrayList(if (open) state.value.weeks.map { it.month.toString() }.distinct() else emptyList())
+    }
 
     fun setTagOrder(order: TagOrder) {
         saved[ORDER] = order.name
@@ -169,5 +184,6 @@ class LibraryViewModel(
         const val END = "end_day"
         const val ORDER = "tag_order"
         const val OPEN = "open_folders"
+        const val MONTHS = "open_months"
     }
 }

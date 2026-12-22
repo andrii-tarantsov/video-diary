@@ -342,3 +342,12 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
 - **Backgrounds (2026-12-22, approved by the user):** generated with `gemini-nano-banana-3` on Vertex AI in the
   project `design-deploy-2026-12` (`scripts/generate-backgrounds.py`), 9:16, 4K, about USD 0.11 per image. Gemini was
   chosen over the OpenAI image API because billing and sign-in are already in Google Cloud.
+
+## D-040. The calendar is closed by month (2026-12-22, requested by the user)
+- **Decision:** the calendar shows one row per month with its number of videos, all closed by default. A tap opens a
+  month (weeks and thumbnails); "Expand all" and "Collapse all" act on all months. Open months survive opening a video.
+  Search and filters do not open months by themselves.
+
+## D-041. Only chosen tags are pinned above the lists (2026-12-22, requested by the user)
+- Calendar and By tag show the tags that filter the list, and the date chip. The row of most used tags is removed;
+  "All tags" stays at the right edge.

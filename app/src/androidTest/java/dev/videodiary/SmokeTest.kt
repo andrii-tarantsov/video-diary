@@ -15,6 +15,7 @@ import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import java.io.File
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNotNull
 import org.junit.Rule
 import org.junit.Test
@@ -102,6 +103,15 @@ class SmokeTest {
             waitFor(By.descStartsWith("Note "))
             screenshot("6a2-folder-open")
             waitFor(By.desc("Calendar view")).click()
+            // Months are closed at first.
+            waitFor(By.descStartsWith("Month "))
+            assertFalse(device.hasObject(By.descStartsWith("Note ")))
+            screenshot("6b0-calendar-closed")
+            waitFor(By.text("Expand all")).click()
+            waitFor(By.descStartsWith("Note "))
+            waitFor(By.text("Collapse all")).click()
+            assertTrue(device.wait(Until.gone(By.descStartsWith("Note ")), 5_000))
+            waitFor(By.descStartsWith("Month ")).click()
             waitFor(By.descStartsWith("Note "))
             screenshot("6b-calendar-view")
             waitFor(By.text("All tags")).click()
@@ -131,8 +141,12 @@ class SmokeTest {
             screenshot("6d-date-filter")
             waitFor(By.desc("Clear dates")).click()
 
-            // Filter by the tag and open the note.
+            // Filter by the tag and open the note. Only chosen tags are pinned above the list.
+            assertFalse(device.hasObject(By.text("smoke")))
+            waitFor(By.text("All tags")).click()
             waitFor(By.text("smoke")).click()
+            waitFor(By.desc("Calendar view")).click()
+            waitFor(By.text("smoke"))
             screenshot("6e-tag-filter")
             waitFor(By.descStartsWith("Note ")).click()
             waitFor(By.desc("Delete"))
