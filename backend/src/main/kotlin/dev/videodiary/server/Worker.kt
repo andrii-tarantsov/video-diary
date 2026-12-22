@@ -39,7 +39,7 @@ data class ProcessVideoTask(
 fun Application.workerModule(processor: VideoProcessor, maxAttempts: Int) {
     install(ContentNegotiation) { json() }
     routing {
-        get("/healthz") { call.respondText("ok") }
+        get("/health") { call.respondText("ok") }
         // Any exception becomes a 500 response, after which Cloud Tasks repeats the task.
         post("/internal/process-video") {
             val task = call.receive<ProcessVideoTask>()

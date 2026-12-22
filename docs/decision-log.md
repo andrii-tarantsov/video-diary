@@ -163,3 +163,20 @@ The open decisions are listed in `docs/status-and-next-steps.md`.
 - **Consequences:** open decision 1 in `status-and-next-steps.md` is postponed, not answered. To test on a phone the server
   must run in Google Cloud: the user has to provide `gcloud auth login`, a project with billing and an OpenAI API key
   (stored by the user in Secret Manager).
+
+## D-021. Server implementation choices for the MVP (2026-12-22, made by the agent, not yet reviewed)
+- **Database access:** JDBC with HikariCP; Flyway applies SQL migrations at start. No ORM. Tests run on a real PostgreSQL 17.
+- **Accounts:** tables `accounts` and `identities` from section 12 of the design are used from the start instead of `users`.
+  Plans, subscriptions and quotas are not implemented (D-020).
+- **Tokens:** verified with a JWT library by the rules of the Firebase documentation; revocation is not checked.
+- **Processing:** Cloud Tasks calls a separate worker service made from the same image. Up to 5 attempts; finished steps
+  are not repeated. ffmpeg reads the original through a signed URL, so a file of up to 2 GiB is not copied into memory.
+- **Health check path** is `/health`: Google recommends avoiding paths that end in `z` on Cloud Run.
+- **Known limit:** automatic tags are not produced for a transcript the model declines; the video then has no automatic tags.
+
+## D-022. Tag model gpt-6-luna (2026-12-22, made by the agent under D-004)
+- **Why:** the lowest price in OpenAI's current model list ($0.10 input, $0.50 output per 1M tokens), Structured Outputs
+  are supported, and it uses the same API key as the transcription. OpenAI describes its latest models as multilingual;
+  Ukrainian is not named on the pages read. Requests are sent with `store: false`.
+- **Alternatives:** gpt-6.1-terra ($1 / $5), Gemini 3.5 Flash-Lite (estimate in the design document; needs a second provider).
+- **Consequences:** tag quality on real recordings has to be tested.

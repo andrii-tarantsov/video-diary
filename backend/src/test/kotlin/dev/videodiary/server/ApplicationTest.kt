@@ -81,7 +81,7 @@ class ApplicationTest {
 
     @Test
     fun onlyHealthWorksWithoutAValidToken() = withServer {
-        assertEquals(HttpStatusCode.OK, get("/healthz", user = null).status)
+        assertEquals(HttpStatusCode.OK, get("/health", user = null).status)
         assertEquals(HttpStatusCode.Unauthorized, get("/v1/videos", user = null).status)
         assertEquals(HttpStatusCode.Unauthorized, get("/v1/videos", user = "wrong").status)
     }

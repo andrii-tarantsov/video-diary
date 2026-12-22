@@ -433,7 +433,7 @@ ep = [["Method and path", "Purpose", "Success", "Notes"],
       ["<b>Sync</b>", "", "", ""],
       ["GET /v1/changes", "Changes feed since a cursor, including tombstones", "200", "See 4.4"],
       ["<b>Operations</b>", "", "", ""],
-      ["GET /healthz", "Liveness and database check (no auth)", "200", ""],
+      ["GET /health", "Liveness and database check (no auth)", "200", ""],
       ["POST /internal/process-video", "Cloud Tasks target (worker service only)", "204", "Accepts only the Cloud Tasks OIDC identity"]]
 t = table(ep, [52, 66, 16, 40])
 t.setStyle(TableStyle([("BACKGROUND", (0, r), (-1, r), colors.HexColor("#dde3f7")) for r in (1, 6, 17, 19, 24, 27, 29)]
@@ -598,7 +598,7 @@ S += [P("10. Open decisions and unverified items", H1),
             [52, 76, 46]),
       P("11. Implementation phases", H1),
       table([["Phase", "Content", "Done when"],
-             ["0 Foundation", "GCP projects, Terraform, CI deploy, Cloud SQL, buckets, service accounts, auth verification, /healthz", "Authenticated GET /v1/me works in production"],
+             ["0 Foundation", "GCP projects, Terraform, CI deploy, Cloud SQL, buckets, service accounts, auth verification, /health", "Authenticated GET /v1/me works in production"],
              ["1 Core", "Videos CRUD, upload session and complete, playback URLs, tags, changes feed; app uploads in the background and syncs", "A video recorded on the phone appears on a second phone"],
              ["2 Processing", "Task queue, worker, thumbnail and audio, Transcriber and Tagger, transcript endpoint, full-text search, consent switch and quotas", "A new video gets a transcript and auto tags; search finds spoken words"],
              ["3 Scale and intelligence", "Server rendition and bitrate policy, tier to Nearline, embeddings and semantic search endpoint, assistant access", "Question 'what did I think about X' returns relevant moments"],

@@ -108,7 +108,7 @@ fun Application.videoDiaryModule(services: Services) {
     }
 
     routing {
-        get("/healthz") { call.respondText("ok") }
+        get("/health") { call.respondText("ok") }
         authenticate {
             route("/v1/me") { accountRoutes(services) }
             route("/v1/videos") { videoRoutes(services) }

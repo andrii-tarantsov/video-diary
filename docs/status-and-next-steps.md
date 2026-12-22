@@ -37,7 +37,7 @@ processing (audio, transcript, tags), Android app sync. Cloud access from the us
 - Repository `video-diary`, branch `feature/backend-skeleton`, committed and pushed; pull request 5 is open
   (https://github.com/andrii-tarantsov/video-diary/pull/5). Its CI result was not read at the end of the session: read it first.
   Do not merge without the user's approval. No implementation beyond the skeleton was started; the next session starts the MVP steps.
-- `backend/`: Kotlin/Ktor skeleton with `/healthz`, create/list/get of `/v1/videos`, 5 passing tests.
+- `backend/`: Kotlin/Ktor skeleton with `/health`, create/list/get of `/v1/videos`, 5 passing tests.
   Records are in memory. The running server rejects every token.
   Run tests: `./gradlew -p backend test`.
 - `.github/workflows/build-apk.yml`: server test job added; not yet run on GitHub.
