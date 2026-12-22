@@ -227,3 +227,10 @@ The open decisions are listed in `docs/status-and-next-steps.md`.
   the words give no basis. Choosing a mood by hand works without transcripts and is synchronised when signed in.
 - **Open:** using the detected mood for any wellbeing feature needs its own privacy and consent decision.
 
+## D-028. iPhone app: try the built-in transcription first (2026-12-22, requested by the user)
+- When the iPhone app is built, try to transcribe on the device with Apple's Speech framework, to get results faster.
+- **Facts checked 2026-12-22:** `SpeechTranscriber` and `DictationTranscriber` need iOS 26. On macOS 27.3 the list of
+  `SpeechTranscriber` has no Ukrainian and no Turkish; `DictationTranscriber` has `uk-UA` and `tr-TR`.
+  The lists on an iPhone and the quality of the results are not checked.
+- **Alternative:** transcription on the server, as for Android now.
+

@@ -1,7 +1,7 @@
 # Status and next steps
 
 Written 2026-12-22, updated at the end of the same day. A new session starts here, then reads `decision-log.md`
-(D-001 to D-027). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md` and the memory notes.
+(D-001 to D-028). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md` and the memory notes.
 
 ## Where to start
 **Goal now: an MVP the user can test on the phone (D-020).** It is deployed (D-024) and on the branch
@@ -12,6 +12,9 @@ Written 2026-12-22, updated at the end of the same day. A new session starts her
 3. The scheduled maintenance job ran successfully when started by hand (2026-12-22 00:54 UTC).
 4. Merge pull request 6 after the user approves the build.
 5. Go through the open decisions with the user, one at a time; record each answer in `decision-log.md`.
+
+## Planned
+- iPhone app: try the built-in Speech framework for transcription first (D-028).
 
 ## Open decisions
 | # | Question | State and agent's recommendation |
