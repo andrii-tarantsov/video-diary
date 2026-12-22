@@ -68,7 +68,11 @@ fun SyncSection(account: AccountState?, actions: AccountActions) {
             color = if (status.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
         )
         SwitchRow("Upload videos on Wi-Fi only", account.wifiOnly, onChange = actions::setWifiOnly)
-        AiSwitch(status.aiProcessing, actions::setAiProcessing)
+        if (status.aiInPlan) {
+            AiSwitch(status.aiProcessing, actions::setAiProcessing)
+        } else {
+            Text("Transcripts and automatic tags are not part of your plan.")
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = actions::syncNow, enabled = !status.running) { Text("Sync now") }
             TextButton(onClick = actions::signOut) { Text("Sign out") }
@@ -162,6 +166,8 @@ private fun describe(status: SyncStatus): String {
     val error = status.error
     val lastSuccess = status.lastSuccess
     return when {
+        !status.backupInPlan -> "Backup is not part of your plan. Your videos are kept on this phone."
+        !status.online -> "No network. Changes are sent when it returns."
         status.running -> "Synchronising…"
         error != null -> error
         status.uploadsWaiting -> "Videos are waiting for Wi-Fi"
@@ -263,6 +269,9 @@ private fun ProcessingState(
     val off = "Automatic tags and transcripts are off. You can turn them on in Settings."
     when {
         user == null -> Line("Sign in in Settings to get automatic tags and a transcript.")
+        !note.uploaded && !status.backupInPlan -> Line("Backup is not part of your plan. This video stays on the phone.")
+        !note.uploaded && !status.online ->
+            Line("No network. The video is uploaded when it returns, and automatic tags follow.")
         !note.uploaded && note.syncError != null -> Line("This video was not uploaded: ${note.syncError}")
         !note.uploaded && status.aiProcessing == false -> Line(off)
         !note.uploaded && status.uploadsWaiting ->
@@ -272,6 +281,7 @@ private fun ProcessingState(
         !note.uploaded && status.error != null -> Line("The upload is interrupted. ${status.error}")
         !note.uploaded -> Line("Waiting to upload. Automatic tags appear here after the upload.", busy = true)
         note.transcriptStatus == "ready" -> TextButton(onClick = onShowTranscript) { Text("Read transcript") }
+        !status.aiInPlan -> Line("Transcripts and automatic tags are not part of your plan.")
         note.transcriptStatus == "failed" -> {
             Line("Automatic tags and the transcript could not be created.")
             TextButton(onClick = { actions.reprocess(note.uuid) }) { Text("Try again") }

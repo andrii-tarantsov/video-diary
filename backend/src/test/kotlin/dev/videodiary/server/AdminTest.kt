@@ -68,6 +68,32 @@ class AdminTest {
     }
 
     @Test
+    fun thePlanDecidesWhatAnAccountMayUse() = withServer {
+        suspend fun me() = client.get("/v1/me") { bearerAuth("user-owner") }.bodyAsText()
+        suspend fun create() = client.post("/v1/videos") {
+            bearerAuth("user-owner")
+            contentType(ContentType.Application.Json)
+            setBody(
+                """{"id":"11111111-1111-1111-1111-111111111111","recorded_at":"2026-12-22T08:00:00Z",""" +
+                    """"duration_ms":1000,"size_bytes":10,"content_type":"video/mp4","tags":[]}""",
+            )
+        }
+        assertTrue(""""features":["ai_processing","cloud_sync"]""" in me())
+        TestDatabase.dataSource.transaction { c ->
+            c.createStatement().use {
+                it.execute(
+                    "INSERT INTO entitlement_overrides (account_id, feature_key, value, granted_by) " +
+                        "SELECT id, 'cloud_sync', 0, 'test' FROM accounts",
+                )
+            }
+        }
+        assertTrue(""""features":["ai_processing"]""" in me())
+        val refused = create()
+        assertEquals(HttpStatusCode.Forbidden, refused.status)
+        assertTrue("feature_not_in_plan" in refused.bodyAsText())
+    }
+
+    @Test
     fun eventsOfTheAppAreShownToTheirAccount() = withServer {
         val sent = client.post("/v1/client-events") {
             bearerAuth("user-owner")

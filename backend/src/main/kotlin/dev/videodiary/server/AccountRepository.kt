@@ -90,9 +90,12 @@ class AccountRepository(private val db: DataSource, private val region: String) 
         locationPrecision = getString("location_precision"),
         languageHint = getString("language_hint"),
         email = getString("email"),
+        features = (getArray("features").array as Array<*>).map { it as String },
     )
 
     private companion object {
-        const val SELECT = "SELECT a.*, i.email FROM accounts a JOIN identities i ON i.account_id = a.id"
+        val SELECT = "SELECT a.*, i.email, ARRAY(SELECT f.key FROM features f WHERE " +
+            Entitlements.condition("a.id", "f.key") + " ORDER BY f.key) AS features " +
+            "FROM accounts a JOIN identities i ON i.account_id = a.id"
     }
 }

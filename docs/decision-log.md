@@ -279,3 +279,17 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
 - Video playback stays in `ui`, because the player is a part of the screen.
 - Alternative: packages in one module. Rejected: nothing stops a wrong import.
 - Basis: the Android guide to app architecture (https://developer.android.com/topic/architecture).
+
+## D-033. Plans gate the server copy and AI processing (2026-12-22, accepted)
+- **Decided by:** user (features run only if the plan includes them); implementation by the agent.
+- **Decision:** the tables `features`, `plans`, `plan_versions`, `plan_features` and `entitlement_overrides` of the
+  design document (section 12) are added. Two switches exist: `cloud_sync` and `ai_processing`. The only plan, `free`,
+  gives both, because the contents of the paid plans are not decided. The server refuses new videos and uploads
+  without `cloud_sync` and runs no AI step without `ai_processing`; `GET /v1/me` lists the features, and the app
+  sends nothing and says why. Deletions are always sent.
+- **Not done:** subscriptions, purchases, usage limits, an admin function for overrides.
+
+## D-034. Recording works without a network; synchronisation follows (2026-12-22, accepted)
+- **Decided by:** user.
+- **Decision:** a recording is stored on the phone, and its synchronisation is a WorkManager job that requires a
+  network. The app shows that it has no network. Covered by a UI test that records with Wi-Fi and mobile data off.

@@ -13,6 +13,11 @@ data class SyncStatus(
     val upload: Pair<String, Int>? = null,
     /** Null until the server has answered. */
     val aiProcessing: Boolean? = null,
+    /** Whether the phone has a network. */
+    val online: Boolean = true,
+    /** Whether the plan includes the copy on the server, and transcripts with automatic tags. */
+    val backupInPlan: Boolean = true,
+    val aiInPlan: Boolean = true,
 )
 
 /** The user closed the sign-in dialog. */

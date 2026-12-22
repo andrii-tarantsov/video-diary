@@ -47,7 +47,8 @@ class SyncEngine(
 ) {
     /** Sends local changes, then fetches changes made elsewhere. Throws IOException if a retry makes sense. */
     suspend fun sync(uploadsAllowed: Boolean): SyncResult {
-        val account = api.account().id
+        val remote = api.account()
+        val account = remote.id
         if (memory.accountId != null && memory.accountId != account) throw OtherAccountException()
         memory.accountId = account
 
@@ -62,7 +63,9 @@ class SyncEngine(
         }
 
         var waiting = false
-        for (note in dao.unsynced()) {
+        // Without the feature the notes stay on the phone; they are sent once the plan includes it.
+        val toSend = if (remote.has("cloud_sync")) dao.unsynced() else emptyList()
+        for (note in toSend) {
             try {
                 if (!push(note, uploadsAllowed)) waiting = true
             } catch (e: ApiException) {

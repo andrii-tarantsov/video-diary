@@ -114,6 +114,22 @@ class SyncFlowTest {
             waitFor(By.desc("Synchronised"))
             screenshot("s3b-gallery-marks")
 
+            // A video recorded without a network is uploaded when the network returns.
+            network(false)
+            try {
+                waitFor(By.desc("Record")).click()
+                waitFor(By.desc("Stop recording"))
+                Thread.sleep(2_000)
+                waitFor(By.desc("Stop recording")).click()
+                waitFor(By.textStartsWith("No network."))
+                screenshot("s3c-offline")
+            } finally {
+                network(true)
+            }
+            waitFor(By.text("Read transcript"), timeout = 120_000)
+            screenshot("s3d-back-online")
+            device.pressBack()
+
             // A video from another phone appears after a synchronisation and is played from the server.
             val tag = "other phone ${UUID.randomUUID().toString().take(4)}"
             uploadFromAnotherPhone(tag)
@@ -144,6 +160,12 @@ class SyncFlowTest {
             screenshot("s6-account-deleted")
             assertNull("A video of the other phone is still shown", listed)
         }
+    }
+
+    private fun network(on: Boolean) {
+        val state = if (on) "enable" else "disable"
+        device.executeShellCommand("svc wifi $state")
+        device.executeShellCommand("svc data $state")
     }
 
     /** "All tags" ends the row of tags below the search field and can be outside the screen. */

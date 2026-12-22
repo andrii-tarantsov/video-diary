@@ -67,6 +67,7 @@ data class AccountView(
     val id: String,
     val email: String?,
     @SerialName("ai_processing_enabled") val aiProcessingEnabled: Boolean,
+    val features: List<String>,
     @SerialName("location_precision") val locationPrecision: String,
     @SerialName("language_hint") val languageHint: String?,
 )
@@ -161,6 +162,7 @@ private fun Route.accountRoutes(services: Services) {
         if (patch.languageHint != null && !patch.languageHint.matches(Regex("([a-z]{2,3})?"))) {
             invalid("language_hint must be an ISO 639 code")
         }
+        if (patch.aiProcessingEnabled == true) call.account().require(Entitlements.AI_PROCESSING)
         call.respond(checkNotNull(io { services.accounts.update(call.account().id, patch) }).toView())
     }
     delete {
@@ -172,6 +174,7 @@ private fun Route.accountRoutes(services: Services) {
 private fun Route.videoRoutes(services: Services) {
     val videos = services.videos
     post {
+        call.account().require(Entitlements.CLOUD_SYNC)
         val request = call.receive<NewVideo>()
         validate(request)
         when (val result = io { videos.create(call.account().id, request) }) {
@@ -206,6 +209,7 @@ private fun Route.videoRoutes(services: Services) {
             call.respond(HttpStatusCode.NoContent)
         }
         post("/upload-session") {
+            call.account().require(Entitlements.CLOUD_SYNC)
             val account = call.account().id
             val video = call.video(services)
             if (video.status !in setOf("created", "uploading", "upload_expired")) alreadyUploaded()
@@ -335,8 +339,14 @@ private fun ChangeResult.orThrow(requested: Int?): Video = when (this) {
     )
 }
 
+private fun Account.require(feature: String) {
+    if (feature !in features) {
+        throw ProblemException(HttpStatusCode.Forbidden, "feature_not_in_plan", "The plan does not include $feature")
+    }
+}
+
 private fun Account.toView() =
-    AccountView(id.toString(), email, aiProcessingEnabled, locationPrecision, languageHint)
+    AccountView(id.toString(), email, aiProcessingEnabled, features, locationPrecision, languageHint)
 
 private fun validate(video: NewVideo) {
     if (parseUuid(video.id) == null) invalid("id must be a UUID")

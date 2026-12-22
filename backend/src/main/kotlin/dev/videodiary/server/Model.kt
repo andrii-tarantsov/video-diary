@@ -89,6 +89,8 @@ data class Account(
     val locationPrecision: String,
     val languageHint: String?,
     val email: String?,
+    /** Keys of the features that the plan gives, see [Entitlements]. */
+    val features: List<String>,
 )
 
 /** Body of PATCH /v1/me. A missing field is left unchanged. */

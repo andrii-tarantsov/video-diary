@@ -34,6 +34,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -69,6 +70,18 @@ class SyncController private constructor(
     private val mutex = Mutex()
 
     override val status: StateFlow<SyncStatus> = state
+
+    init {
+        // Lives as long as the process, like the controller. It only informs the screens: WorkManager itself waits
+        // for the network before it runs a synchronisation.
+        val manager = context.getSystemService(ConnectivityManager::class.java)
+        state.value = SyncStatus(online = manager.activeNetwork != null)
+        manager.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) = state.update { it.copy(online = true) }
+
+            override fun onLost(network: Network) = state.update { it.copy(online = false) }
+        })
+    }
     override val user: StateFlow<String?> = auth.user
     override val wifiOnly: StateFlow<Boolean> = settings.wifiOnly
 
@@ -84,7 +97,7 @@ class SyncController private constructor(
     /** The notes stay on the phone. */
     override suspend fun signOut() {
         auth.signOut()
-        state.value = SyncStatus()
+        state.update { SyncStatus(online = it.online) }
     }
 
     /** Deletes the account with everything on the server. Recordings made on this phone stay here. */
@@ -231,7 +244,7 @@ class SyncController private constructor(
         return try {
             val metered = context.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered
             val result = engine.sync(uploadsAllowed = !settings.wifiOnly.value || !metered)
-            val ai = api.account().aiProcessingEnabled
+            val account = api.account()
             if (result.uploadsWaiting) {
                 enqueue("sync-wifi", ExistingWorkPolicy.KEEP, NetworkType.UNMETERED, 0, 0)
             }
@@ -239,7 +252,10 @@ class SyncController private constructor(
             state.value = SyncStatus(
                 lastSuccess = System.currentTimeMillis(),
                 uploadsWaiting = result.uploadsWaiting,
-                aiProcessing = ai,
+                aiProcessing = account.aiProcessingEnabled,
+                online = state.value.online,
+                backupInPlan = account.has("cloud_sync"),
+                aiInPlan = account.has("ai_processing"),
             )
             telemetry.log("sync_done", detail = "uploads_waiting=${result.uploadsWaiting} processing=${result.processing}")
             telemetry.flush()

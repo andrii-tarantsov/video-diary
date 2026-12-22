@@ -12,7 +12,9 @@ class ProcessingRepository(private val db: DataSource) {
     fun begin(account: UUID, video: UUID): ProcessingInput? = db.transaction { c ->
         val input = c.prepareStatement(
             """
-            SELECT v.duration_ms, v.place_name, a.ai_processing_enabled FROM videos v JOIN accounts a ON a.id = v.account_id
+            SELECT v.duration_ms, v.place_name,
+                a.ai_processing_enabled AND ${Entitlements.condition("a.id", "'${Entitlements.AI_PROCESSING}'")}
+            FROM videos v JOIN accounts a ON a.id = v.account_id
             WHERE v.account_id = ? AND v.id = ? AND v.deleted_at IS NULL AND a.status = 'active'
                 AND v.status IN ('uploaded', 'processing', 'ready', 'failed') FOR UPDATE OF v
             """,

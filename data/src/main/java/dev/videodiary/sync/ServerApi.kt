@@ -50,7 +50,11 @@ data class RemoteAccount(
     val id: String,
     val email: String? = null,
     @SerialName("ai_processing_enabled") val aiProcessingEnabled: Boolean,
-)
+    /** What the plan includes. Null from a server without plans, which allows everything. */
+    val features: List<String>? = null,
+) {
+    fun has(feature: String) = features?.contains(feature) ?: true
+}
 
 @Serializable
 data class RemoteChange(val id: String, val op: String, val version: Int)
