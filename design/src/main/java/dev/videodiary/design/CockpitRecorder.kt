@@ -67,7 +67,7 @@ private val Line = Color(0xFF5FE3F0)
 private val Warm = Color(0xFFFFB03A)
 private val Alarm = Color(0xFFFF4B4B)
 private val Text1 = Color(0xFFEAF6FF)
-private val Glass = Color(0x66081420)
+private val Glass = Color(0x8C081420)
 
 /** The number of bars of the voice wave. */
 const val VOICE_BARS = 44
@@ -168,7 +168,7 @@ private fun TopPanel(readouts: RecorderReadouts, recording: Boolean, paused: Boo
             Readout(readouts.coordinates, Line, modifier = Modifier.weight(1f))
             Readout(readouts.heading?.let { "HDG %03d".format(it) } ?: "HDG ---", Warm)
         }
-        Readout(readouts.place, Line)
+        if (readouts.place.isNotEmpty()) Readout(readouts.place, Line)
         readouts.heading?.let { Compass(it) }
     }
 }
