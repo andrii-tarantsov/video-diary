@@ -313,6 +313,13 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
   waits up to 30 seconds more and sends the location with `PATCH /v1/videos/{id}`.
 - **Not done:** search near a point, location as input of the automatic tags, location of earlier recordings.
 
+## D-037. Pause and camera switch while recording (2026-12-22, requested by the user)
+- Both are buttons beside the stop button and work during a recording; the result is one file without the pauses.
+- The recording is persistent in the sense of CameraX (`asPersistentRecording`, experimental API of camera-video),
+  which allows rebinding the camera. Alternative: one file per camera, joined afterwards. Rejected: more code.
+- A persistent recording ignores lifecycle events, so the screen stops it when the app is left.
+- Every new recording starts with the front camera.
+
 ## Ideas, not decided: voice control
 - Speech to text, then a language model that picks one command from a fixed list, then the app runs it through
   `domain`, as a button does. Start with search and filters; changes can be undone; deletion needs a confirmation on
