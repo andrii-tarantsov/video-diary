@@ -26,7 +26,9 @@ import androidx.compose.ui.unit.dp
 private val helpSections = listOf(
     "Record" to "Tap Record on the main screen. The front camera opens and the recording starts " +
         "at once, and REC with a blinking dot shows that it is running. Tap the round button to stop. " +
-        "The video follows the way you hold the phone.",
+        "The video follows the way you hold the phone. " +
+        "The button on the left pauses the recording, the one on the right changes between the front and the back " +
+        "camera; both work while recording.",
     "Saving" to "A recording is saved as soon as it stops, and the saved video opens. " +
         "Press Play to watch it, or delete it. If you leave the app " +
         "in the middle of a recording, the part recorded so far is kept.",

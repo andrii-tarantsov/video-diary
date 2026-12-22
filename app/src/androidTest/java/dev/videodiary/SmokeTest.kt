@@ -56,6 +56,16 @@ class SmokeTest {
 
             startRecording()
             screenshot("3-recording")
+            waitFor(By.desc("Pause recording")).click()
+            waitFor(By.text("PAUSED"))
+            screenshot("3b-paused")
+            // Both cameras go into one file.
+            waitFor(By.desc("Switch camera")).click()
+            SystemClock.sleep(2_000)
+            waitFor(By.desc("Resume recording")).click()
+            waitFor(By.text("REC"))
+            SystemClock.sleep(2_000)
+            screenshot("3c-other-camera")
             waitFor(By.desc("Stop recording")).click()
             waitFor(By.text("Saved"))
             waitFor(By.text("Your recording is saved"))

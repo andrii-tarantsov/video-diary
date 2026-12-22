@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.SystemClock
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -41,6 +40,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Cameraswitch
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,7 +57,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -74,7 +78,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import java.io.File
-import kotlinx.coroutines.delay
 
 private val PERMISSIONS = arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
 
@@ -188,7 +191,6 @@ private fun CameraView(
     val controller = remember { camera(context) }
     val state by controller.state.collectAsStateWithLifecycle()
     val isRecording = state.recording
-    var elapsedMs by remember { mutableLongStateOf(0L) }
 
     ImmersiveMode()
 
@@ -211,16 +213,8 @@ private fun CameraView(
         onDispose { controller.close() }
     }
 
-    // Recording timer.
-    LaunchedEffect(isRecording) {
-        if (isRecording) {
-            val start = SystemClock.elapsedRealtime()
-            while (true) {
-                elapsedMs = SystemClock.elapsedRealtime() - start
-                delay(250)
-            }
-        }
-    }
+    // Leaving the app ends the recording; the file is saved.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { controller.stop() }
 
     fun startRecording() {
         controller.start(previewView.display?.rotation ?: android.view.Surface.ROTATION_0) { finished ->
@@ -286,10 +280,10 @@ private fun CameraView(
                                 animationSpec = infiniteRepeatable(tween(600), RepeatMode.Reverse),
                                 label = "recBlink",
                             )
-                            Box(Modifier.size(12.dp).alpha(blink).background(Color.Red, CircleShape))
+                            Box(Modifier.size(12.dp).alpha(if (state.paused) 1f else blink).background(Color.Red, CircleShape))
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = "REC",
+                                text = if (state.paused) "PAUSED" else "REC",
                                 color = Color.Red,
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Bold,
@@ -297,7 +291,7 @@ private fun CameraView(
                             )
                             Spacer(Modifier.width(10.dp))
                             Text(
-                                text = formatDuration(elapsedMs),
+                                text = formatDuration(state.recordedMs),
                                 color = Color.White,
                                 fontFamily = FontFamily.Monospace,
                                 style = MaterialTheme.typography.labelLarge,
@@ -340,6 +334,23 @@ private fun CameraView(
                 }
             }
 
+            if (isRecording) {
+                RoundControl(
+                    icon = if (state.paused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
+                    description = if (state.paused) "Resume recording" else "Pause recording",
+                    onClick = { if (state.paused) controller.resume() else controller.pause() },
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 64.dp, end = 208.dp),
+                )
+            }
+            if (state.canSwitch) {
+                RoundControl(
+                    icon = Icons.Filled.Cameraswitch,
+                    description = "Switch camera",
+                    onClick = { controller.switchCamera(lifecycleOwner) },
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 64.dp, start = 208.dp),
+                )
+            }
+
             // Record button: a ring with a red square/circle inside.
             Box(
                 modifier = Modifier
@@ -364,5 +375,16 @@ private fun CameraView(
                 )
             }
         }
+    }
+}
+
+/** A button of the recording screen, beside the record button. */
+@Composable
+private fun RoundControl(icon: ImageVector, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    IconButton(
+        onClick = onClick,
+        modifier = modifier.size(56.dp).background(Color.Black.copy(alpha = 0.5f), CircleShape),
+    ) {
+        Icon(icon, contentDescription = description, tint = Color.White)
     }
 }
