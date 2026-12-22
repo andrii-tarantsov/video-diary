@@ -47,6 +47,7 @@ class ApplicationTest {
             videoDiaryModule(
                 Services(
                     AccountRepository(db, "test"), VideoRepository(db), tokens, objects, queue, ProcessingRepository(db),
+                    ClientEventRepository(db),
                 ),
             )
         }

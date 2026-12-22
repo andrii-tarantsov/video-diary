@@ -16,6 +16,8 @@ import dev.videodiary.sync.RemoteNewVideo
 import dev.videodiary.sync.ResumableUploader
 import dev.videodiary.sync.ServerApi
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
@@ -70,6 +72,11 @@ class SyncFlowTest {
             // The suggestion of the model is shown until the user chooses another mood.
             waitFor(By.text("Mood: good (suggested)"))
             screenshot("s2-panel")
+            // The technical log of the upload has reached the server.
+            val events = URL("${BuildConfig.SERVER_URL}/admin/api/events").openConnection() as HttpURLConnection
+            events.setRequestProperty("Authorization", "Bearer ${BuildConfig.DEV_TOKEN}")
+            val log = events.inputStream.bufferedReader().readText()
+            assertTrue("No upload in the technical log: $log", "upload_done" in log)
             val play = waitFor(By.desc("Play")).visibleBounds
             assertTrue("A panel covers Play", waitFor(By.text("Read transcript")).visibleBounds.top >= play.bottom)
             waitFor(By.desc("Mood: very bad")).click()

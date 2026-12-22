@@ -78,10 +78,18 @@ function card(video) {
   return article;
 }
 
+async function loadEvents() {
+  const { items } = await get('/admin/api/events');
+  $('events').textContent = items.length ? items.map((e) =>
+    [new Date(e.at).toLocaleString(), `build ${e.app_build}`, e.name, e.video_id?.slice(0, 8), e.detail]
+      .filter(Boolean).join(' · ')).join('\n') : 'No events.';
+}
+
 async function load() {
   $('message').textContent = 'Loading…';
   $('videos').replaceChildren();
   try {
+    await loadEvents();
     const { items } = await get('/admin/api/videos');
     $('videos').replaceChildren(...items.map(card));
     $('message').textContent = items.length ? `${items.length} recordings` : 'No uploaded recordings.';
@@ -94,6 +102,7 @@ async function load() {
 function signedOut() {
   token = null;
   $('videos').replaceChildren();
+  $('events').textContent = '';
   $('who').textContent = '';
   $('refresh').hidden = $('signout').hidden = true;
 }

@@ -36,6 +36,8 @@ private val helpSections = listOf(
     "Mood" to "Open a video and tap a face to say how you felt. With transcripts turned on, the app also suggests " +
         "a mood from your words. Your choice is shown instead of the suggestion; tap your choice again to return " +
         "to the suggestion.",
+    "Technical log" to "While you are signed in, the app sends technical events to the server: network changes, " +
+        "upload progress and errors. They contain no video, text or tags and are deleted after 30 days.",
     "Find" to "On the main screen, tap a tag to show only the videos with that tag. " +
         "Tap several tags to narrow the list: you see the videos that have all of them. " +
         "All tags opens every tag as a cloud, where more used tags are bigger, with a search field. " +

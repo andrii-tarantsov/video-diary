@@ -56,6 +56,7 @@ class Services(
     val objects: ObjectStore,
     val queue: ProcessingQueue,
     val processing: ProcessingRepository,
+    val clientEvents: ClientEventRepository,
 )
 
 /** An error that is reported to the client as application/problem+json. */
@@ -118,6 +119,12 @@ fun Application.videoDiaryModule(services: Services, admin: AdminConfig? = null)
         authenticate {
             route("/v1/me") { accountRoutes(services) }
             route("/v1/videos") { videoRoutes(services) }
+            post("/v1/client-events") {
+                val batch = call.receive<ClientEventBatch>()
+                validate(batch)
+                io { services.clientEvents.add(call.account().id, batch) }
+                call.respond(HttpStatusCode.NoContent)
+            }
             // The text is in the body, because request logs keep the address of a request.
             post("/v1/search") {
                 val text = call.receive<SearchRequest>().q
@@ -130,6 +137,16 @@ fun Application.videoDiaryModule(services: Services, admin: AdminConfig? = null)
                 val since = call.cursor("since")
                 call.respond(io { services.videos.changes(call.account().id, since, call.limit()) })
             }
+        }
+    }
+}
+
+private fun validate(batch: ClientEventBatch) {
+    if (batch.device.length > 100 || batch.events.size > 200) invalid("The batch is too large")
+    batch.events.forEach {
+        if (it.name.length > 50 || it.detail.length > 500) invalid("An event is too long")
+        if (runCatching { Instant.parse(it.at); it.videoId?.let(UUID::fromString) }.isFailure) {
+            invalid("at must be an instant and video_id a UUID")
         }
     }
 }

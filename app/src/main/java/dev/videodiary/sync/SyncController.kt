@@ -1,9 +1,16 @@
 package dev.videodiary.sync
 
 import android.app.Activity
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.coroutineScope
+import android.os.Build
+import android.net.NetworkCapabilities
+import android.net.Network
 import android.content.Context
 import android.net.ConnectivityManager
 import android.util.Log
+import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
@@ -50,9 +57,17 @@ class SyncController private constructor(
 ) {
     private val state = MutableStateFlow(SyncStatus())
     private val api = ServerApi(BuildConfig.SERVER_URL, auth::token)
-    private val engine = SyncEngine(dao, api, ResumableUploader(), settings) { uuid, percent ->
-        if (state.value.upload != uuid to percent) state.value = state.value.copy(upload = uuid to percent)
-    }
+    private val telemetry = Telemetry(File(context.filesDir, "client-events.log"), api)
+    private val engine = SyncEngine(
+        dao,
+        api,
+        ResumableUploader(),
+        settings,
+        onUploadProgress = { uuid, percent ->
+            if (state.value.upload != uuid to percent) state.value = state.value.copy(upload = uuid to percent)
+        },
+        onEvent = telemetry::log,
+    )
     private val http = OkHttpClient()
     private val mutex = Mutex()
 
@@ -133,20 +148,84 @@ class SyncController private constructor(
         }
     }
 
-    private fun enqueue(name: String, policy: ExistingWorkPolicy, network: NetworkType, delay: Long, attempt: Int) {
+    private fun enqueue(
+        name: String,
+        policy: ExistingWorkPolicy,
+        network: NetworkType,
+        delay: Long,
+        attempt: Int,
+        failures: Int = 0,
+    ) {
         val request = OneTimeWorkRequestBuilder<SyncWorker>()
             .setConstraints(Constraints.Builder().setRequiredNetworkType(network).build())
             .setInitialDelay(delay, TimeUnit.SECONDS)
-            .setInputData(workDataOf(SyncWorker.ATTEMPT to attempt))
+            .setInputData(workDataOf(SyncWorker.ATTEMPT to attempt, SyncWorker.FAILURES to failures))
+            // Also used by Android when it stops a run.
+            .setBackoffCriteria(BackoffPolicy.LINEAR, RETRY_SECONDS, TimeUnit.SECONDS)
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(name, policy, request)
     }
 
+    /** Technical events of this phone, for sharing with the developer. */
+    fun technicalLog(): String = telemetry.history()
+
+    /**
+     * Repeats a failed run as soon as there is a network. The pause does not grow with every failure, because
+     * a mobile connection that comes and goes would then lead to long waits. Only a long series of failures,
+     * for example while the server is down, is repeated rarely.
+     */
+    internal fun retryAfterFailure(failures: Int) {
+        val delay = if (failures < QUICK_RETRIES) RETRY_SECONDS else SLOW_RETRY_SECONDS
+        // Two names in turn: a run never replaces or waits for itself.
+        enqueue("sync-retry-${failures % 2}", ExistingWorkPolicy.REPLACE, NetworkType.CONNECTED, delay, 0, failures + 1)
+    }
+
     /** One run in the background. Returns false if it has to be repeated later. */
-    internal suspend fun run(attempt: Int): Boolean = mutex.withLock {
+    internal suspend fun run(attempt: Int, retry: Int = 0): Boolean = mutex.withLock {
         if (user.value == null) return true
-        state.value = state.value.copy(running = true)
+        telemetry.log("sync_start", detail = "network=${Telemetry.network(context)} retry=$retry follow_up=$attempt")
+        return watched { sync(attempt) }
+    }
+
+    /** Records network changes and the upload progress while [block] runs. */
+    private suspend fun <T> watched(block: suspend () -> T): T = coroutineScope {
+        val manager = context.getSystemService(ConnectivityManager::class.java)
+        var network = Telemetry.network(context)
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onCapabilitiesChanged(changed: Network, capabilities: NetworkCapabilities) {
+                record(Telemetry.describe(capabilities))
+            }
+
+            override fun onLost(lost: Network) = record("none")
+
+            private fun record(now: String) {
+                if (now != network) {
+                    network = now
+                    telemetry.log("network", detail = now)
+                }
+            }
+        }
+        manager.registerDefaultNetworkCallback(callback)
+        val ticker = launch {
+            while (true) {
+                delay(REPORT_MILLIS)
+                state.value.upload?.let { (uuid, percent) ->
+                    telemetry.log("upload_progress", uuid, "percent=$percent network=$network")
+                }
+                telemetry.flush()
+            }
+        }
         try {
+            block()
+        } finally {
+            ticker.cancel()
+            manager.unregisterNetworkCallback(callback)
+        }
+    }
+
+    private suspend fun sync(attempt: Int): Boolean {
+        state.value = state.value.copy(running = true)
+        return try {
             val metered = context.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered
             val result = engine.sync(uploadsAllowed = !settings.wifiOnly.value || !metered)
             val ai = api.account().aiProcessingEnabled
@@ -159,24 +238,33 @@ class SyncController private constructor(
                 uploadsWaiting = result.uploadsWaiting,
                 aiProcessing = ai,
             )
+            telemetry.log("sync_done", detail = "uploads_waiting=${result.uploadsWaiting} processing=${result.processing}")
+            telemetry.flush()
             true
         } catch (e: CancellationException) {
             state.value = state.value.copy(running = false, upload = null)
+            telemetry.log("sync_stopped")
             throw e
         } catch (e: IOException) {
             fail(e, "The server cannot be reached. The next attempt is automatic.")
+            telemetry.flush()
             false
         } catch (e: OtherAccountException) {
             fail(e, "The videos on this phone belong to another account. Sign in with that account.")
             true
         } catch (e: Exception) {
             fail(e, "Synchronisation failed.")
+            telemetry.flush()
             true
         }
     }
 
+    /** Android stopped the background run, for example because it took too long. */
+    internal fun stoppedBySystem(reason: Int) = telemetry.log("worker_stopped", detail = "reason=$reason")
+
     private fun fail(e: Exception, message: String) {
         Log.w(TAG, message, e)
+        telemetry.log("sync_failed", detail = Telemetry.describe(e))
         state.value = state.value.copy(running = false, error = message, upload = null)
     }
 
@@ -193,6 +281,10 @@ class SyncController private constructor(
         private const val TAG = "SyncController"
         private const val FOLLOW_UP_SECONDS = 20L
         private const val MAX_FOLLOW_UPS = 15
+        private const val RETRY_SECONDS = 10L
+        private const val SLOW_RETRY_SECONDS = 300L
+        private const val QUICK_RETRIES = 30
+        private const val REPORT_MILLIS = 30_000L
 
         /** Returns null if the build has no server or no sign-in configuration. */
         fun create(context: Context, dao: SyncDao, settings: SettingsStore): SyncController? {
@@ -214,10 +306,18 @@ class SyncController private constructor(
 class SyncWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
     override suspend fun doWork(): Result {
         val sync = (applicationContext as VideoDiaryApp).container.sync ?: return Result.success()
-        return if (sync.run(inputData.getInt(ATTEMPT, 0))) Result.success() else Result.retry()
+        val failures = inputData.getInt(FAILURES, 0)
+        return try {
+            if (!sync.run(inputData.getInt(ATTEMPT, 0), failures)) sync.retryAfterFailure(failures)
+            Result.success()
+        } catch (e: CancellationException) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) sync.stoppedBySystem(stopReason)
+            throw e
+        }
     }
 
     companion object {
         const val ATTEMPT = "attempt"
+        const val FAILURES = "failures"
     }
 }

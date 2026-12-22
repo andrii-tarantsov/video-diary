@@ -234,3 +234,14 @@ The open decisions are listed in `docs/status-and-next-steps.md`.
   The lists on an iPhone and the quality of the results are not checked.
 - **Alternative:** transcription on the server, as for Android now.
 
+## D-029. Technical log of the synchronisation, and retries without growing pauses (2026-12-22, requested by the user)
+- **Reason:** an upload over mobile data took 14 minutes and nothing showed why.
+- **Log:** the app records network changes, upload progress every 30 s, errors and stops by Android, with device and
+  build. It sends them to our own server (table `client_events`, shown on the admin page, deleted after 30 days) and
+  keeps the latest ones on the phone, where "Share technical log" in Settings exports them. No diary content; addresses
+  are removed from error texts. Alternative not taken: a third-party analytics or crash service.
+- **Before other people use the app:** decide on consent or an opt-out for this log.
+- **Retries:** 10 s after a failure, when there is a network, instead of the doubling pause of WorkManager; after 30
+  failures in a row every 5 minutes.
+- **Open:** Android may stop a background task after 10 minutes; a foreground upload with a notification removes this.
+

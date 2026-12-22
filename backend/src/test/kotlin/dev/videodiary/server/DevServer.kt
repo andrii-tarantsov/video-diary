@@ -60,6 +60,7 @@ fun main() {
         AccountRepository(db, "dev"), VideoRepository(db),
         { token -> token.takeIf { it.startsWith("user-") }?.let { Identity("dev", it, "$it@example.com", emailVerified = true) } },
         store, { account, video -> worker.execute { processor.process(account, video, lastAttempt = true) } }, processing,
+        ClientEventRepository(db),
     )
     embeddedServer(Netty, port = 8080) {
         // Any "user-<name>" of this list opens the admin page with that token.

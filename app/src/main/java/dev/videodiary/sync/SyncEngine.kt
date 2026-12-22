@@ -4,6 +4,7 @@ import android.util.Log
 import dev.videodiary.data.SyncDao
 import dev.videodiary.data.VideoNoteEntity
 import dev.videodiary.util.Tags
+import kotlin.coroutines.cancellation.CancellationException
 import java.io.File
 import java.io.IOException
 import java.time.Duration
@@ -41,6 +42,8 @@ class SyncEngine(
     private val memory: SyncMemory,
     /** Called with the id of the video and the percentage of its file that is sent. */
     private val onUploadProgress: (String, Int) -> Unit = { _, _ -> },
+    /** Technical event: name, id of the video, short detail without diary content. */
+    private val onEvent: (String, String?, String) -> Unit = { _, _, _ -> },
 ) {
     /** Sends local changes, then fetches changes made elsewhere. Throws IOException if a retry makes sense. */
     suspend fun sync(uploadsAllowed: Boolean): SyncResult {
@@ -80,7 +83,14 @@ class SyncEngine(
         }
         var uploaded = note.uploaded
         if (!uploaded && uploadsAllowed) {
-            upload(note, file)
+            try {
+                upload(note, file)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onEvent("upload_error", note.uuid, Telemetry.describe(e))
+                throw e
+            }
             uploaded = true
         }
         pushTags(note.uuid)
@@ -108,6 +118,8 @@ class SyncEngine(
     private suspend fun upload(note: VideoNoteEntity, file: File) {
         val size = file.length().coerceAtLeast(1)
         val progress = { sent: Long -> onUploadProgress(note.uuid, (sent * 100 / size).toInt()) }
+        val started = System.currentTimeMillis()
+        onEvent("upload_start", note.uuid, "bytes=$size session=${if (note.uploadUrl == null) "new" else "saved"}")
         try {
             val saved = note.uploadUrl
             if (saved == null || !uploader.upload(file, saved, progress)) {
@@ -122,6 +134,7 @@ class SyncEngine(
             if (e.code != "already_uploaded") throw e
         }
         dao.setUploaded(note.id)
+        onEvent("upload_done", note.uuid, "seconds=${(System.currentTimeMillis() - started) / 1000}")
     }
 
     private suspend fun pushTags(uuid: String) {

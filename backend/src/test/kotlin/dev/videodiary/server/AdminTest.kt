@@ -2,8 +2,12 @@ package dev.videodiary.server
 
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.get
+import io.ktor.client.request.setBody
+import io.ktor.client.request.post
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
+import io.ktor.http.ContentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlin.test.BeforeTest
@@ -29,7 +33,7 @@ class AdminTest {
             videoDiaryModule(
                 Services(
                     AccountRepository(db, "test"), VideoRepository(db), tokens, FakeObjectStore(), RecordingQueue(),
-                    ProcessingRepository(db),
+                    ProcessingRepository(db), ClientEventRepository(db),
                 ),
                 admin.takeIf { enabled },
             )
@@ -61,5 +65,20 @@ class AdminTest {
     fun withoutAllowedAddressesThereIsNoAdminPage() = withServer(enabled = false) {
         assertEquals(HttpStatusCode.NotFound, client.get("/admin").status)
         assertEquals(HttpStatusCode.NotFound, videos("user-owner").status)
+    }
+
+    @Test
+    fun eventsOfTheAppAreShownToTheirAccount() = withServer {
+        val sent = client.post("/v1/client-events") {
+            bearerAuth("user-owner")
+            contentType(ContentType.Application.Json)
+            setBody(
+                """{"device":"Phone","app_build":1,"events":[""" +
+                    """{"at":"2026-12-22T08:00:00Z","name":"upload_error","detail":"IOException: timeout"}]}""",
+            )
+        }
+        assertEquals(HttpStatusCode.NoContent, sent.status)
+        val shown = client.get("/admin/api/events") { bearerAuth("user-owner") }.bodyAsText()
+        assertEquals("upload_error", Json.decodeFromString<ClientEvents>(shown).items.single().name)
     }
 }

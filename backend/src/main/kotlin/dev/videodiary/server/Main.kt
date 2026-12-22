@@ -57,6 +57,7 @@ fun main() {
             serviceAccount = env("TASK_SERVICE_ACCOUNT"),
         ),
         processing = processing,
+        clientEvents = ClientEventRepository(database),
     )
     // The admin page exists only if addresses are allowed to use it.
     val adminEmails = System.getenv("ADMIN_EMAILS").orEmpty().split(',').map { it.trim().lowercase() }

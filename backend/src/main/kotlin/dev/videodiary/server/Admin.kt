@@ -160,6 +160,11 @@ internal fun Route.adminRoutes(services: Services, admin: AdminConfig) {
     page("/admin/app.js", "app.js", ContentType.Text.JavaScript)
     get("/admin/config") { call.respond(admin.web) }
     authenticate("admin") {
+        get("/admin/api/events") {
+            val account = checkNotNull(call.principal<Account>())
+            call.response.header("Cache-Control", "no-store")
+            call.respond(ClientEvents(withContext(Dispatchers.IO) { services.clientEvents.list(account.id) }))
+        }
         get("/admin/api/videos") {
             val account = checkNotNull(call.principal<Account>())
             call.response.header("Cache-Control", "no-store")

@@ -34,6 +34,7 @@ class Maintenance(private val db: DataSource, private val objects: ObjectStore) 
             """,
             now.minus(UPLOAD_SESSION_LIFETIME),
         )
+        update("DELETE FROM client_events WHERE received_at < ?", now.minus(RETENTION))
         update("DELETE FROM tags t WHERE NOT EXISTS (SELECT 1 FROM video_tags vt WHERE vt.tag_id = t.id)")
         log.info("Maintenance: {} accounts and {} videos purged, {} uploads expired", accounts.size, videos.size, expired)
     }

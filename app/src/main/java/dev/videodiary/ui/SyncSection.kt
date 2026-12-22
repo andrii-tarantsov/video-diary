@@ -1,5 +1,8 @@
 package dev.videodiary.ui
 
+import dev.videodiary.BuildConfig
+import android.content.Intent
+import android.content.Context
 import android.app.Activity
 import android.util.Log
 import android.widget.Toast
@@ -81,8 +84,18 @@ fun SyncSection(sync: SyncController?) {
             TextButton(onClick = { sync.request() }, enabled = !status.running) { Text("Sync now") }
             TextButton(onClick = { run { sync.signOut() } }) { Text("Sign out") }
         }
+        val context = LocalContext.current
+        TextButton(onClick = { shareLog(context, sync.technicalLog()) }) { Text("Share technical log") }
         DeleteAccountButton { run { sync.deleteAccount() } }
     }
+}
+
+private fun shareLog(context: Context, log: String) {
+    val intent = Intent(Intent.ACTION_SEND)
+        .setType("text/plain")
+        .putExtra(Intent.EXTRA_SUBJECT, "Video Diary technical log, build ${BuildConfig.VERSION_CODE}")
+        .putExtra(Intent.EXTRA_TEXT, log.ifEmpty { "No events yet." })
+    context.startActivity(Intent.createChooser(intent, "Share technical log"))
 }
 
 @Composable

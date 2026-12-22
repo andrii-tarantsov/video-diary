@@ -1,7 +1,7 @@
 # Status and next steps
 
 Written 2026-12-22, updated at the end of the same day. A new session starts here, then reads `decision-log.md`
-(D-001 to D-028). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md` and the memory notes.
+(D-001 to D-029). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md` and the memory notes.
 
 ## Where to start
 **Goal now: an MVP the user can test on the phone (D-020).** It is deployed (D-024) and on the branch
@@ -14,6 +14,9 @@ Written 2026-12-22, updated at the end of the same day. A new session starts her
 5. Go through the open decisions with the user, one at a time; record each answer in `decision-log.md`.
 
 ## Planned
+- Open for discussion: start the upload after the user leaves the player screen (or after a delay); foreground
+  upload; on-device transcription on Android.
+- Technical log of the app: admin page, "App log" (D-029).
 - iPhone app: try the built-in Speech framework for transcription first (D-028).
 
 ## Open decisions
