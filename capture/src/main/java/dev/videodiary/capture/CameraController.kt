@@ -3,11 +3,7 @@ package dev.videodiary.capture
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import android.util.Log
 import androidx.camera.core.CameraSelector
-import androidx.camera.core.CompositionSettings
-import androidx.camera.core.ConcurrentCamera.SingleCameraConfig
-import androidx.camera.core.UseCaseGroup
 import androidx.camera.core.Preview
 import androidx.camera.video.ExperimentalPersistentRecording
 import androidx.camera.lifecycle.ProcessCameraProvider
@@ -39,10 +35,6 @@ data class CaptureState(
     /** The phone has both a front and a back camera. */
     val canSwitch: Boolean = false,
     val frontCamera: Boolean = true,
-    /** The phone can run the front and the back camera at the same time. */
-    val canDual: Boolean = false,
-    /** Both cameras are on: the other one is in a small window, also in the video. */
-    val dual: Boolean = false,
     /** Current loudness of the microphone while recording, from 0 to 1. */
     val amplitude: Float = 0f,
 )
@@ -51,17 +43,6 @@ data class FinishedRecording(val file: File, val createdAt: Long, val storageFul
 
 fun hasPermission(context: Context, permission: String): Boolean =
     ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
-
-/**
- * The window of the second camera in normalized device coordinates (the whole picture is from -1 to 1, y upwards):
- * 30% of the width and height, right of and below the middle, clear of the panels of the recording screen.
- */
-private val SMALL_WINDOW = CompositionSettings.Builder()
-    .setScale(0.3f, 0.3f)
-    .setOffset(0.45f, -0.2f)
-    .build()
-
-private const val TAG = "CameraController"
 
 /** Records video notes with the camera. The screen only shows the preview and the state. */
 class CameraController(private val context: Context, private val folder: File) {
@@ -102,13 +83,7 @@ class CameraController(private val context: Context, private val folder: File) {
             val both = provider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) &&
                 provider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)
             mutableState.update {
-                it.copy(
-                    ready = true,
-                    canSwitch = both,
-                    frontCamera = selector == CameraSelector.DEFAULT_FRONT_CAMERA,
-                    canDual = concurrentPair(provider) != null,
-                    dual = false,
-                )
+                it.copy(ready = true, canSwitch = both, frontCamera = selector == CameraSelector.DEFAULT_FRONT_CAMERA)
             }
         } catch (e: Exception) {
             mutableState.update { it.copy(failed = true) }
@@ -117,67 +92,24 @@ class CameraController(private val context: Context, private val folder: File) {
 
     /** Changes between the front and the back camera. A running recording goes on into the same file. */
     fun switchCamera(owner: LifecycleOwner) {
+        val provider = provider ?: return
+        val preview = preview ?: return
+        val capture = capture ?: return
         val other = if (selector == CameraSelector.DEFAULT_FRONT_CAMERA) {
             CameraSelector.DEFAULT_BACK_CAMERA
         } else {
             CameraSelector.DEFAULT_FRONT_CAMERA
         }
-        show(owner, other, mutableState.value.dual)
-    }
-
-    /** Adds the other camera in a small window, or removes it. */
-    fun toggleSecondCamera(owner: LifecycleOwner) {
-        show(owner, selector, !mutableState.value.dual)
-    }
-
-    /** Binds the cameras anew; a persistent recording goes on. What was shown stays if the phone refuses. */
-    private fun show(owner: LifecycleOwner, main: CameraSelector, dual: Boolean) {
-        val before = selector to mutableState.value.dual
-        val applied = if (bind(owner, main, dual)) {
-            main to dual
-        } else {
-            before.also { bind(owner, it.first, it.second) }
-        }
-        selector = applied.first
-        mutableState.update {
-            it.copy(frontCamera = applied.first == CameraSelector.DEFAULT_FRONT_CAMERA, dual = applied.second)
-        }
-    }
-
-    private fun bind(owner: LifecycleOwner, main: CameraSelector, dual: Boolean): Boolean {
-        val provider = provider ?: return false
-        val preview = preview ?: return false
-        val capture = capture ?: return false
-        return try {
-            provider.unbindAll()
-            if (dual) {
-                val pair = concurrentPair(provider) ?: return false
-                val front = main == CameraSelector.DEFAULT_FRONT_CAMERA
-                val group = UseCaseGroup.Builder().addUseCase(preview).addUseCase(capture).build()
-                // The same use cases for both cameras make CameraX draw both into one picture; the first is below.
-                provider.bindToLifecycle(
-                    listOf(
-                        SingleCameraConfig(if (front) pair.first else pair.second, group, CompositionSettings.DEFAULT, owner),
-                        SingleCameraConfig(if (front) pair.second else pair.first, group, SMALL_WINDOW, owner),
-                    ),
-                )
-            } else {
-                provider.bindToLifecycle(owner, main, preview, capture)
-            }
-            true
+        provider.unbindAll()
+        try {
+            provider.bindToLifecycle(owner, other, preview, capture)
+            selector = other
+            mutableState.update { it.copy(frontCamera = other == CameraSelector.DEFAULT_FRONT_CAMERA) }
         } catch (e: Exception) {
-            Log.w(TAG, "Cameras could not be bound, second camera: $dual", e)
-            false
+            // The other camera cannot do this combination; the one in use stays.
+            provider.bindToLifecycle(owner, selector, preview, capture)
         }
     }
-
-    /** The selectors of a front and a back camera that the phone can run at once. */
-    private fun concurrentPair(provider: ProcessCameraProvider): Pair<CameraSelector, CameraSelector>? =
-        provider.availableConcurrentCameraInfos.firstNotNullOfOrNull { infos ->
-            val front = infos.firstOrNull { it.lensFacing == CameraSelector.LENS_FACING_FRONT }
-            val back = infos.firstOrNull { it.lensFacing == CameraSelector.LENS_FACING_BACK }
-            if (front != null && back != null) front.cameraSelector to back.cameraSelector else null
-        }
 
     /**
      * [rotation] is the Surface rotation of the display; the video is oriented the way the phone is held when

@@ -59,8 +59,6 @@ class RecorderReadouts(
     val heading: Int?,
     val battery: String,
     val camera: String,
-    /** The label of the second camera's key, or why there is none. */
-    val secondCamera: String,
     /** Loudness of the voice from 0 to 1, the oldest value first; the last one is the current one. */
     val levels: List<Float>,
 )
@@ -89,13 +87,11 @@ fun CockpitRecorder(
     onRecord: () -> Unit,
     onPause: () -> Unit,
     onSwitch: () -> Unit,
-    /** Null if the phone cannot run two cameras. */
-    onSecondCamera: (() -> Unit)?,
 ) {
     Box(Modifier.fillMaxSize()) {
         Sight(readouts.levels.lastOrNull() ?: 0f)
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 12.dp, vertical = 8.dp)) {
-            TopPanel(readouts, recording, paused, onBack, onSecondCamera)
+            TopPanel(readouts, recording, paused, onBack)
             Spacer(Modifier.weight(1f))
             VoiceWave(readouts.levels)
             Spacer(Modifier.height(8.dp))
@@ -124,13 +120,7 @@ private fun Readout(text: String, color: Color = Text1, size: Int = 12, modifier
 }
 
 @Composable
-private fun TopPanel(
-    readouts: RecorderReadouts,
-    recording: Boolean,
-    paused: Boolean,
-    onBack: () -> Unit,
-    onSecondCamera: (() -> Unit)?,
-) {
+private fun TopPanel(readouts: RecorderReadouts, recording: Boolean, paused: Boolean, onBack: () -> Unit) {
     Column(Modifier.fillMaxWidth().glass().padding(horizontal = 12.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -180,21 +170,6 @@ private fun TopPanel(
         }
         if (readouts.place.isNotEmpty()) Readout(readouts.place, Line)
         readouts.heading?.let { Compass(it) }
-        Spacer(Modifier.height(4.dp))
-        if (onSecondCamera == null) {
-            Readout(readouts.secondCamera, Text1.copy(alpha = 0.6f))
-        } else {
-            Box(
-                Modifier
-                    .border(1.dp, Warm, CutCornerShape(8.dp))
-                    .clip(CutCornerShape(8.dp))
-                    .clickable(onClick = onSecondCamera)
-                    .semantics { contentDescription = "Second camera" }
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-            ) {
-                Readout(readouts.secondCamera, Warm, 14)
-            }
-        }
     }
 }
 

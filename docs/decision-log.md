@@ -373,10 +373,11 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
 - "All tags" is removed from Calendar and By tag (replaces that part of D-041): the Tags view is one tap away.
 - "Expand all" and "Collapse all" are icons (changes D-040).
 
-## D-045. A second camera can be added while recording (2026-12-23, requested by the user)
-- **Requested:** picture in picture; the control is in the upper panel; the front camera alone is the default.
-- **How:** CameraX 1.5.3 (was 1.4.1), concurrent cameras in composition mode: one Preview and one VideoCapture for both,
-  so the small window is part of the video. Switch camera swaps the main and the small one.
-- **Chosen by the agent:** the window is 30% of the picture, right of and below the middle.
-- **Limits (documented by Android):** only phones that list a concurrent front and back pair; others show
-  "2ND CAM NOT SUPPORTED" in the cockpit.
+## D-045. A second camera while recording: not in the app yet (2026-12-23)
+- **Requested by the user:** picture in picture, switched on from the upper panel; the front camera alone by default.
+- **Tried:** CameraX 1.5.3 composition mode, bound while a persistent recording runs. Binding fails ("The provider's
+  size(720x1280) must match the parent(1280x720)"), and going back to one camera then fails too. The documentation
+  covers persistent recording for a change from one camera to another only. The code was taken out again.
+- **Option, not decided:** bind both cameras from the start and show or hide the small window with
+  `ConcurrentCamera.setCompositionSettings` (CameraX 1.7.0), without binding anew. Costs: both cameras run during every
+  recording. Not yet checked: whether 1.7.0 builds with the current Android Gradle plugin.
