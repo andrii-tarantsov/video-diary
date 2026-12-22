@@ -39,6 +39,8 @@ class SyncEngine(
     private val api: ServerApi,
     private val uploader: ResumableUploader,
     private val memory: SyncMemory,
+    /** Called with the id of the video and the percentage of its file that is sent. */
+    private val onUploadProgress: (String, Int) -> Unit = { _, _ -> },
 ) {
     /** Sends local changes, then fetches changes made elsewhere. Throws IOException if a retry makes sense. */
     suspend fun sync(uploadsAllowed: Boolean): SyncResult {
@@ -104,12 +106,14 @@ class SyncEngine(
     }
 
     private suspend fun upload(note: VideoNoteEntity, file: File) {
+        val size = file.length().coerceAtLeast(1)
+        val progress = { sent: Long -> onUploadProgress(note.uuid, (sent * 100 / size).toInt()) }
         try {
             val saved = note.uploadUrl
-            if (saved == null || !uploader.upload(file, saved)) {
+            if (saved == null || !uploader.upload(file, saved, progress)) {
                 val url = api.startUpload(note.uuid)
                 dao.setUploadUrl(note.id, url)
-                if (!uploader.upload(file, url)) throw IOException("The new upload session is gone")
+                if (!uploader.upload(file, url, progress)) throw IOException("The new upload session is gone")
             }
             api.completeUpload(note.uuid, file.length(), Crc32c.ofFile(file))
         } catch (e: ApiException) {

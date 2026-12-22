@@ -52,6 +52,18 @@ class SyncTest {
     }
 
     @Test
+    fun progressCountsTheStoredAndTheSentBytes() {
+        server.enqueue(incomplete(chunk - 1))
+        server.enqueue(MockResponse().setResponseCode(200))
+        val sent = mutableListOf<Long>()
+        val rest = minOf(chunk, bytes.size - chunk)
+        server.enqueue(MockResponse().setResponseCode(200))
+        runBlocking { uploader.upload(file, server.url("/session").toString()) { sent += it } }
+        assertEquals((chunk + rest).toLong(), sent.last())
+        assertTrue(sent.first() > chunk)
+    }
+
+    @Test
     fun aFinishedUploadIsNotSentAgainAndAnExpiredSessionIsReported() {
         server.enqueue(MockResponse().setResponseCode(200))
         assertTrue(upload())

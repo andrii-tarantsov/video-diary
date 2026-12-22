@@ -35,6 +35,8 @@ data class SyncStatus(
     /** Text for the user, null if the last run succeeded. */
     val error: String? = null,
     val uploadsWaiting: Boolean = false,
+    /** Id and percentage of the video that is being uploaded. */
+    val upload: Pair<String, Int>? = null,
     /** Null until the server has answered. */
     val aiProcessing: Boolean? = null,
 )
@@ -46,11 +48,13 @@ class SyncController private constructor(
     private val settings: SettingsStore,
     private val auth: Auth,
 ) {
+    private val state = MutableStateFlow(SyncStatus())
     private val api = ServerApi(BuildConfig.SERVER_URL, auth::token)
-    private val engine = SyncEngine(dao, api, ResumableUploader(), settings)
+    private val engine = SyncEngine(dao, api, ResumableUploader(), settings) { uuid, percent ->
+        if (state.value.upload != uuid to percent) state.value = state.value.copy(upload = uuid to percent)
+    }
     private val http = OkHttpClient()
     private val mutex = Mutex()
-    private val state = MutableStateFlow(SyncStatus())
 
     val status: StateFlow<SyncStatus> = state
     val user: StateFlow<String?> = auth.user
@@ -157,7 +161,7 @@ class SyncController private constructor(
             )
             true
         } catch (e: CancellationException) {
-            state.value = state.value.copy(running = false)
+            state.value = state.value.copy(running = false, upload = null)
             throw e
         } catch (e: IOException) {
             fail(e, "The server cannot be reached. The next attempt is automatic.")
@@ -173,7 +177,7 @@ class SyncController private constructor(
 
     private fun fail(e: Exception, message: String) {
         Log.w(TAG, message, e)
-        state.value = state.value.copy(running = false, error = message)
+        state.value = state.value.copy(running = false, error = message, upload = null)
     }
 
     private suspend fun <T> orNull(block: suspend () -> T): T? = try {

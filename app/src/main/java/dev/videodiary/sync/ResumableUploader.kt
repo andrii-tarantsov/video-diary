@@ -31,14 +31,15 @@ class ResumableUploader(private val chunkSize: Int = 8 * 1024 * 1024) {
     }
 
     /** Returns false if the session no longer exists, so that a new one is needed. */
-    suspend fun upload(file: File, sessionUrl: String): Boolean = withContext(Dispatchers.IO) {
+    /** [onProgress] receives the number of bytes of the file that are sent so far. */
+    suspend fun upload(file: File, sessionUrl: String, onProgress: (Long) -> Unit = {}): Boolean = withContext(Dispatchers.IO) {
         val size = file.length()
         var state = put(sessionUrl, "bytes */$size", EmptyBody)
         while (state is State.Incomplete) {
             ensureActive()
             val from = state.persisted
             val length = minOf(chunkSize.toLong(), size - from)
-            state = put(sessionUrl, "bytes $from-${from + length - 1}/$size", FilePart(file, from, length))
+            state = put(sessionUrl, "bytes $from-${from + length - 1}/$size", FilePart(file, from, length, onProgress))
         }
         state == State.Complete
     }
@@ -71,7 +72,12 @@ class ResumableUploader(private val chunkSize: Int = 8 * 1024 * 1024) {
         override fun writeTo(sink: BufferedSink) = Unit
     }
 
-    private class FilePart(private val file: File, private val from: Long, private val length: Long) : RequestBody() {
+    private class FilePart(
+        private val file: File,
+        private val from: Long,
+        private val length: Long,
+        private val onProgress: (Long) -> Unit,
+    ) : RequestBody() {
         override fun contentType(): MediaType? = null
         override fun contentLength() = length
         override fun writeTo(sink: BufferedSink) {
@@ -84,6 +90,7 @@ class ResumableUploader(private val chunkSize: Int = 8 * 1024 * 1024) {
                     if (read < 0) throw IOException("The file became shorter during the upload")
                     sink.write(buffer, 0, read)
                     left -= read
+                    onProgress(from + length - left)
                 }
             }
         }

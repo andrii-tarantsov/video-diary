@@ -267,7 +267,10 @@ private fun ProcessingState(note: VideoNote, sync: SyncController, onShowTranscr
         !note.uploaded && status.aiProcessing == false -> Line(off)
         !note.uploaded && status.uploadsWaiting ->
             Line("Waiting for Wi-Fi. Automatic tags appear here after the upload.")
-        !note.uploaded -> Line("Uploading. Automatic tags appear here soon.", busy = true)
+        !note.uploaded && status.upload?.first == note.uuid ->
+            Line("Uploading ${status.upload?.second}%. Automatic tags appear here after the upload.", busy = true)
+        !note.uploaded && status.error != null -> Line("The upload is interrupted. ${status.error}")
+        !note.uploaded -> Line("Waiting to upload. Automatic tags appear here after the upload.", busy = true)
         note.transcriptStatus == "ready" -> TextButton(onClick = onShowTranscript) { Text("Read transcript") }
         note.transcriptStatus == "failed" -> {
             Line("Automatic tags and the transcript could not be created.")
