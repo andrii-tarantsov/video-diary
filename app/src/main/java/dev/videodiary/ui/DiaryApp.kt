@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.videodiary.data.ColorTheme
+import dev.videodiary.sync.SyncController
 import dev.videodiary.util.Tags
 import dev.videodiary.util.filterNotes
 import dev.videodiary.util.tagCounts
@@ -38,6 +39,7 @@ fun DiaryApp(
     videosDir: File,
     theme: ColorTheme,
     onThemeChange: (ColorTheme) -> Unit,
+    sync: SyncController?,
 ) {
     val context = LocalContext.current
     val notes by viewModel.notes.collectAsStateWithLifecycle()
@@ -74,6 +76,7 @@ fun DiaryApp(
         Screen.Library -> {
             LibraryScreen(
                 visible = visible,
+                sync = sync,
                 hasNotes = notes.isNotEmpty(),
                 tagCounts = counts,
                 selectedTags = activeTags,
@@ -117,6 +120,7 @@ fun DiaryApp(
         Screen.Settings -> SettingsScreen(
             selectedTheme = theme,
             onSelectTheme = onThemeChange,
+            sync = sync,
             onBack = { screen = Screen.Library },
         )
 
@@ -146,6 +150,7 @@ fun DiaryApp(
             } else {
                 NoteScreen(
                     note = note,
+                    sync = sync,
                     justRecorded = current.justRecorded,
                     suggestions = notes.flatMap { it.tags }
                         .distinct()

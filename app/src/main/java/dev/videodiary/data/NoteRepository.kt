@@ -15,6 +15,11 @@ data class VideoNote(
     val tags: List<String>,
     val width: Int,
     val height: Int,
+    val uuid: String,
+    /** None for a note that was recorded on another phone; the video is then played from the server. */
+    val hasLocalFile: Boolean,
+    /** Status of the transcript on the server, null if the note is not synchronised. */
+    val transcriptStatus: String?,
 )
 
 /** A recording that has not been stored yet. */
@@ -30,8 +35,7 @@ data class NewVideoNote(
 /**
  * Contract for note storage.
  *
- * Currently only [LocalNoteRepository] exists (phone, Room + files in internal storage).
- * The table already has uuid, updatedAt, deletedAt and remoteId columns for a future sync layer.
+ * The notes are kept on the phone (Room and files in internal storage). The sync package copies them to the server.
  */
 interface NoteRepository {
     fun observeNotes(): Flow<List<VideoNote>>
@@ -65,7 +69,7 @@ class LocalNoteRepository(private val dao: VideoNoteDao) : NoteRepository {
     override suspend fun delete(note: VideoNote) {
         // The row stays as a deletion marker; the video file is removed.
         dao.markDeleted(note.id, System.currentTimeMillis())
-        File(note.filePath).delete()
+        if (note.hasLocalFile) File(note.filePath).delete()
     }
 
     private fun VideoNoteEntity.toDomain() = VideoNote(
@@ -76,5 +80,8 @@ class LocalNoteRepository(private val dao: VideoNoteDao) : NoteRepository {
         tags = Tags.decode(tags),
         width = width,
         height = height,
+        uuid = uuid,
+        hasLocalFile = filePath.isNotEmpty(),
+        transcriptStatus = transcriptStatus,
     )
 }

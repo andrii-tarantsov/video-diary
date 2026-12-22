@@ -3,6 +3,8 @@
 
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
@@ -12,7 +14,8 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.VideoDiary">
+        android:theme="@style/Theme.VideoDiary"
+        android:usesCleartextTraffic="${cleartext}">
         <!--
             fullSensor: the UI follows the way the phone is held.
             configChanges: the activity is not recreated on rotation, so a recording is not interrupted.

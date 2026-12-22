@@ -42,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -58,17 +59,18 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import dev.videodiary.data.VideoNote
+import dev.videodiary.sync.SyncController
 import dev.videodiary.util.Tags
 import dev.videodiary.util.formatDateTime
 import java.io.File
 
-/** Video file player with built-in controls. Pauses when the app goes to the background. */
+/** Video player with built-in controls. Pauses when the app goes to the background. */
 @Composable
-fun VideoPlayer(filePath: String, modifier: Modifier = Modifier) {
+fun VideoPlayer(uri: Uri, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val player = remember(filePath) {
+    val player = remember(uri) {
         ExoPlayer.Builder(context).build().apply {
-            setMediaItem(MediaItem.fromUri(Uri.fromFile(File(filePath))))
+            setMediaItem(MediaItem.fromUri(uri))
             prepare()
         }
     }
@@ -102,6 +104,7 @@ fun VideoPlayer(filePath: String, modifier: Modifier = Modifier) {
 @Composable
 fun NoteScreen(
     note: VideoNote,
+    sync: SyncController?,
     justRecorded: Boolean,
     suggestions: List<String>,
     onBack: () -> Unit,
@@ -111,6 +114,14 @@ fun NoteScreen(
     var showTags by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var tagInput by remember { mutableStateOf("") }
+
+    // A note from another phone is played from the server; its address is valid for a few minutes.
+    val video by produceState(
+        if (note.hasLocalFile) Uri.fromFile(File(note.filePath)) else null,
+        note.uuid,
+    ) {
+        if (value == null) value = sync?.videoUrl(note.uuid)?.let(Uri::parse)
+    }
 
     // Adds the typed tag, so that text left in the field is not lost.
     fun commitInput() {
@@ -122,7 +133,7 @@ fun NoteScreen(
     ImmersiveMode()
 
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-        VideoPlayer(filePath = note.filePath, modifier = Modifier.fillMaxSize())
+        video?.let { VideoPlayer(uri = it, modifier = Modifier.fillMaxSize()) }
 
         Column(modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth()) {
         Row(
@@ -169,6 +180,7 @@ fun NoteScreen(
                 onInputChange = { tagInput = it },
                 onAddTyped = { commitInput() },
                 onTagsChange = onTagsChange,
+                transcript = { if (sync != null) TranscriptSection(note, sync) },
             )
         }
     }
@@ -227,6 +239,7 @@ private fun TagEditor(
     onInputChange: (String) -> Unit,
     onAddTyped: () -> Unit,
     onTagsChange: (List<String>) -> Unit,
+    transcript: @Composable () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -285,5 +298,7 @@ private fun TagEditor(
                 }
             }
         }
+
+        transcript()
     }
 }

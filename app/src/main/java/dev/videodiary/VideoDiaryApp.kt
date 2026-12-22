@@ -9,6 +9,7 @@ import dev.videodiary.data.AppDatabase
 import dev.videodiary.data.LocalNoteRepository
 import dev.videodiary.data.NoteRepository
 import dev.videodiary.data.SettingsStore
+import dev.videodiary.sync.SyncController
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,10 +27,7 @@ class VideoDiaryApp : Application(), ImageLoaderFactory {
             .build()
 }
 
-/**
- * Simple manual DI. When a server appears, a second repository will be added here
- * (or a sync layer), and the UI will not need to change.
- */
+/** Simple manual DI. */
 class AppContainer(context: Context) {
     private val database = AppDatabase.create(context)
 
@@ -39,6 +37,9 @@ class AppContainer(context: Context) {
     val notes: NoteRepository = LocalNoteRepository(database.videoNoteDao())
 
     val settings = SettingsStore(context)
+
+    /** Null if this build has no server address. */
+    val sync: SyncController? = SyncController.create(context, database.syncDao(), settings)
 
     /** Outlives any screen, so a finished recording is saved even if the activity is closing. */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)

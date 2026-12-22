@@ -23,15 +23,22 @@ class MainActivity : ComponentActivity() {
             val theme by container.settings.theme.collectAsStateWithLifecycle()
             VideoDiaryTheme(theme) {
                 val viewModel: DiaryViewModel = viewModel(
-                    factory = DiaryViewModel.Factory(container.notes, container.appScope),
+                    factory = DiaryViewModel.Factory(container.notes, container.appScope, container.sync),
                 )
                 DiaryApp(
                     viewModel = viewModel,
                     videosDir = container.videosDir,
                     theme = theme,
                     onThemeChange = container.settings::setTheme,
+                    sync = container.sync,
                 )
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Fetches changes from other phones and finished transcripts.
+        (application as VideoDiaryApp).container.sync?.request()
     }
 }

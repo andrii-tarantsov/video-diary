@@ -43,6 +43,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +59,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import dev.videodiary.data.VideoNote
+import dev.videodiary.sync.SyncController
 import dev.videodiary.util.TagCount
 import dev.videodiary.util.Tags
 import dev.videodiary.util.formatDay
@@ -71,6 +74,7 @@ private const val QUICK_TAGS = 6
 @Composable
 fun LibraryScreen(
     visible: List<VideoNote>,
+    sync: SyncController?,
     hasNotes: Boolean,
     tagCounts: List<TagCount>,
     selectedTags: List<String>,
@@ -159,7 +163,7 @@ fun LibraryScreen(
             }
 
             items(visible, key = { it.id }) { note ->
-                NoteCard(note = note, onClick = { onOpen(note) })
+                NoteCard(note = note, sync = sync, onClick = { onOpen(note) })
             }
         }
     }
@@ -231,7 +235,10 @@ private fun EmptyState(message: String) {
 
 /** A thumbnail of fixed size. Date and length are on the picture, tags are colour stripes. */
 @Composable
-private fun NoteCard(note: VideoNote, onClick: () -> Unit) {
+private fun NoteCard(note: VideoNote, sync: SyncController?, onClick: () -> Unit) {
+    val image by produceState(File(note.filePath).takeIf { note.hasLocalFile }, note.uuid) {
+        if (value == null) value = sync?.thumbnail(note.uuid)
+    }
     val label = formatShortDateTime(note.createdAt)
     val tags = note.tags.filterNot(Tags::isDefaultTag)
 
@@ -245,7 +252,7 @@ private fun NoteCard(note: VideoNote, onClick: () -> Unit) {
             .semantics(mergeDescendants = true) { contentDescription = "Note $label" },
     ) {
         AsyncImage(
-            model = File(note.filePath),
+            model = image,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),

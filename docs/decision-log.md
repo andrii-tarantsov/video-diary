@@ -180,3 +180,15 @@ The open decisions are listed in `docs/status-and-next-steps.md`.
   Ukrainian is not named on the pages read. Requests are sent with `store: false`.
 - **Alternatives:** gpt-6.1-terra ($1 / $5), Gemini 3.5 Flash-Lite (estimate in the design document; needs a second provider).
 - **Consequences:** tag quality on real recordings has to be tested.
+
+## D-023. App synchronisation choices for the MVP (2026-12-22, made by the agent, not yet reviewed)
+- **Notes stay local first:** recording works without an account; signing out keeps the videos on the phone.
+- **One account per phone:** notes synchronised with one account are not sent to another one; the app shows a message.
+- **Tags changed on both sides are merged** (three-way, against the last common state), so automatic tags do not remove
+  the user's tags.
+- **Uploads use Wi-Fi only by default;** the user can change it in the settings.
+- **Background work:** WorkManager without a foreground service. An upload that the system stops continues from the last
+  stored byte. A foreground service would need a permanent notification and is limited to 6 hours a day on Android 15.
+- **AI consent:** a dialog names OpenAI and the data that is sent. Consent applies to new recordings; an older video is
+  processed when the user taps "Create transcript".
+- **Server configuration** comes from build variables. A build without them works on the phone only.

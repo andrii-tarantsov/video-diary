@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dev.videodiary.data.NewVideoNote
 import dev.videodiary.data.NoteRepository
 import dev.videodiary.data.VideoNote
+import dev.videodiary.sync.SyncController
 import dev.videodiary.util.Tags
 import dev.videodiary.util.readVideoInfo
 import java.io.File
@@ -20,6 +21,7 @@ import kotlinx.coroutines.withContext
 class DiaryViewModel(
     private val repository: NoteRepository,
     private val appScope: CoroutineScope,
+    private val sync: SyncController?,
 ) : ViewModel() {
 
     val notes: StateFlow<List<VideoNote>> = repository.observeNotes()
@@ -49,24 +51,32 @@ class DiaryViewModel(
                     height = info.height,
                 ),
             )
+            sync?.request()
             onSaved(id)
         }
     }
 
     fun updateTags(note: VideoNote, tags: List<String>) {
-        appScope.launch { repository.updateTags(note.id, tags) }
+        appScope.launch {
+            repository.updateTags(note.id, tags)
+            sync?.request()
+        }
     }
 
     fun deleteNote(note: VideoNote) {
-        appScope.launch { repository.delete(note) }
+        appScope.launch {
+            repository.delete(note)
+            sync?.request()
+        }
     }
 
     class Factory(
         private val repository: NoteRepository,
         private val appScope: CoroutineScope,
+        private val sync: SyncController?,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            DiaryViewModel(repository, appScope) as T
+            DiaryViewModel(repository, appScope, sync) as T
     }
 }

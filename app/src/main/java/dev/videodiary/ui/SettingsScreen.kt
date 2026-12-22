@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.videodiary.data.ColorTheme
+import dev.videodiary.sync.SyncController
 import dev.videodiary.ui.theme.colorSchemeFor
 
 /** App settings. New settings are added as new sections of the column. */
@@ -44,6 +45,7 @@ import dev.videodiary.ui.theme.colorSchemeFor
 fun SettingsScreen(
     selectedTheme: ColorTheme,
     onSelectTheme: (ColorTheme) -> Unit,
+    sync: SyncController?,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -67,6 +69,7 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
+            SyncSection(sync)
             Text("Theme", style = MaterialTheme.typography.titleMedium)
 
             ColorTheme.values()
