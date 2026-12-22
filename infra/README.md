@@ -1,6 +1,6 @@
 # Deployment to Google Cloud
 
-Not run yet: it needs a project with billing and `gcloud auth login`.
+Run on 2026-12-22 for the project `design-deploy-2026-12`.
 
 1. The project owner signs in: `gcloud auth login` and `gcloud auth application-default login`.
 2. Create the APIs, the image repository and the secret first:
@@ -13,13 +13,15 @@ Not run yet: it needs a project with billing and `gcloud auth login`.
 
        gcloud secrets versions add openai-api-key --project PROJECT --data-file=-
 
-4. Build and push the image for linux/amd64, the platform of Cloud Run:
-   `us-central1-docker.pkg.dev/PROJECT/server/video-diary-server:TAG`.
+4. Build the image in Cloud Build (enable `cloudbuild.googleapis.com` once):
+
+       gcloud builds submit --project PROJECT --config infra/cloudbuild.yaml \
+         --substitutions _IMAGE=us-central1-docker.pkg.dev/PROJECT/server/video-diary-server:TAG .
 5. Create everything else: `terraform -chdir=infra apply -var project=PROJECT -var image=IMAGE`. After the key of
    step 3 exists, add `-var openai_key_added=true`; without it the worker creates no transcripts.
-6. Enable Identity Platform with the Google provider in the console and register the Android app `dev.videodiary`
-   with the SHA-1 fingerprint of the permanent signing key.
-7. Build the app with `SERVER_URL`, `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID`, `FIREBASE_API_KEY` and
+6. Enable Identity Platform in the console, add Firebase to the project, enable the Google provider and register the
+   Android app `dev.videodiary` with the SHA-1 fingerprint of the permanent signing key (the CI build prints it).
+7. Set the repository variables for the app build: `SERVER_URL`, `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID`, `FIREBASE_API_KEY` and
    `GOOGLE_WEB_CLIENT_ID`. These are identifiers, not secrets.
 
 The Terraform state contains the generated database password. It is ignored by git; a remote state bucket has to be

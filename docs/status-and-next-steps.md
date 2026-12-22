@@ -1,16 +1,17 @@
 # Status and next steps
 
 Written 2026-12-22, updated at the end of the same day. A new session starts here, then reads `decision-log.md`
-(D-001 to D-019). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md` and the memory notes.
+(D-001 to D-024). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md` and the memory notes.
 
 ## Where to start
-**Goal now: an MVP the user can test on the phone (D-020).** Open decisions 1, 2, 3, 4, 6 do not block it.
-Server, app synchronisation and Terraform are written on the branch `feature/backend-mvp`. What is left:
+**Goal now: an MVP the user can test on the phone (D-020).** It is deployed (D-024) and on the branch
+`feature/backend-mvp` (pull request 6). What is left:
 
-1. The user provides the access listed under "Needed from the user before deployment".
-2. Deploy by `infra/README.md`. Nothing there has been run against Google Cloud yet.
-3. Set the repository variables `SERVER_URL`, `FIREBASE_*` and `GOOGLE_WEB_CLIENT_ID`, and give the user the pre-release build.
-4. Test transcription and tags on real recordings (`gpt-transcribe`, `gpt-6-luna`).
+1. The user installs the pre-release APK, signs in with Google, turns on transcripts and records a video.
+2. Check the upload, transcript and tags in the service logs; judge the quality on real recordings.
+3. Check that the scheduled maintenance ran (Cloud Scheduler job `daily-maintenance`, 09:17 UTC). The manual runs
+   right after the deployment left no attempt record; a direct call of the worker succeeded.
+4. Merge pull request 6 after the user approves the build.
 5. Go through the open decisions with the user, one at a time; record each answer in `decision-log.md`.
 
 ## Open decisions
@@ -27,11 +28,10 @@ Server, app synchronisation and Terraform are written on the branch `feature/bac
 | 9 | Personal analytics (D-018) | Concept in `docs/research/personal-analytics-concept.pdf`. Open: user review; merge into the design PDF; mood emoji set; model that extracts mood, entities and topics |
 | 10 | Geolocation (D-019) | Required by the user; the design has the location fields (coarse by default). Not implemented in the app or the server; precision default not confirmed |
 
-## Needed from the user before deployment
-- `gcloud auth login`.
-- A Google Cloud project with billing.
-- An OpenAI API key, to be put into Secret Manager by the user (never pasted into chat).
-- A Google Play developer account (for subscriptions); an Apple developer account later.
+## Cloud project
+`design-deploy-2026-12` (region `us-central1`). Access on this computer: `gcloud` signed in by the user.
+The OpenAI key is in Secret Manager (`openai-api-key`). The Terraform state is local, in `infra/`.
+A Google Play developer account is needed later (subscriptions), an Apple developer account after that.
 
 ## State of the code
 - Pull request 5 (skeleton) is merged. Current work: branch `feature/backend-mvp`, decisions D-021 to D-023.
@@ -42,8 +42,8 @@ Server, app synchronisation and Terraform are written on the branch `feature/bac
 - `app/`: Google sign-in, background synchronisation, AI consent, transcript, notes from other phones,
   search in transcripts, account deletion.
   Not implemented: geolocation (D-019).
-- `infra/`: Terraform for all cloud resources; validated, not applied.
-- Not verified without cloud access: Google sign-in, Cloud Storage, Cloud Tasks, Cloud SQL and real OpenAI answers.
+- `infra/`: Terraform for all cloud resources, applied on 2026-12-22.
+- Not yet verified on the deployed system: Google sign-in, upload to Cloud Storage, Cloud Tasks, real OpenAI answers.
 
 ## Local tools (installed 2026-12-22)
 Docker CLI with Colima (`colima start` after a reboot), PostgreSQL image `postgres:17-alpine`,

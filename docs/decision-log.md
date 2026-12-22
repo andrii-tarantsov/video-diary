@@ -192,3 +192,11 @@ The open decisions are listed in `docs/status-and-next-steps.md`.
 - **AI consent:** a dialog names OpenAI and the data that is sent. Consent applies to new recordings; an older video is
   processed when the user taps "Create transcript".
 - **Server configuration** comes from build variables. A build without them works on the phone only.
+
+## D-024. Deployment of the MVP (2026-12-22)
+- **Project** `design-deploy-2026-12`, created by the user; **region** `us-central1` (agent's proposal under D-016).
+- **Sign-in:** Identity Platform with the Google provider. Firebase was added to the project (approved by the user):
+  it creates the OAuth clients for the app, so no client secret is handled by hand.
+- **Image builds:** Cloud Build (`infra/cloudbuild.yaml`), which produces linux/amd64 without an emulated build on the Mac.
+- **OpenAI key:** the user put it into Secret Manager; without it the worker processes videos but skips transcripts and tags.
+
