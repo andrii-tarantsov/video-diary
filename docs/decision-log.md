@@ -245,3 +245,9 @@ The open decisions are listed in `docs/status-and-next-steps.md`.
   failures in a row every 5 minutes.
 - **Open:** Android may stop a background task after 10 minutes; a foreground upload with a notification removes this.
 
+## D-030. One-tap recording (2026-12-22, requested by the user)
+- A 1x1 home screen widget and an app shortcut open the record screen; the recording starts by itself (user: it must
+  be a single tap). Settings has a button that adds the widget.
+- Alternative not taken for now: a Quick Settings tile.
+- The new Claude feature for quick widgets makes widgets of the Claude app, so it is not used here.
+

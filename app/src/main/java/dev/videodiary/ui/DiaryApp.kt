@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -45,10 +46,16 @@ fun DiaryApp(
     theme: ColorTheme,
     onThemeChange: (ColorTheme) -> Unit,
     sync: SyncController?,
+    recordRequests: Int,
 ) {
     val context = LocalContext.current
     val notes by viewModel.notes.collectAsStateWithLifecycle()
     var screen by remember { mutableStateOf<Screen>(Screen.Library) }
+
+    // The widget or the shortcut was tapped. On the record screen nothing changes.
+    LaunchedEffect(recordRequests) {
+        if (recordRequests > 0) screen = Screen.Record
+    }
 
     // Filters are held here so that they and the scroll position survive opening a note.
     var selectedTags by rememberSaveable(

@@ -1,5 +1,6 @@
 package dev.videodiary
 
+import android.content.Intent
 import android.Manifest
 import android.os.SystemClock
 import androidx.test.core.app.ActivityScenario
@@ -114,6 +115,20 @@ class SmokeTest {
             )
             waitFor(By.text("Saved"))
             screenshot("8-saved-after-interruption")
+        }
+    }
+
+    /** The widget and the app shortcut send this intent: the recording starts without a further tap. */
+    @Test
+    fun recordActionStartsRecording() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val intent = Intent(context, MainActivity::class.java).setAction(ACTION_RECORD)
+        ActivityScenario.launch<MainActivity>(intent).use {
+            waitFor(By.desc("Stop recording")).click()
+            // The recording is removed again, so that the other test still starts with an empty list.
+            waitFor(By.desc("Delete")).click()
+            waitFor(By.text("Delete")).click()
+            waitFor(By.desc("Record"))
         }
     }
 

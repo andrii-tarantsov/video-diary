@@ -40,6 +40,8 @@ private val helpSections = listOf(
         "upload progress and errors. They contain no video, text or tags and are deleted after 30 days.",
     "Cloud marks" to "When you are signed in, a cloud with a check mark means that the video is on the server. " +
         "A cloud with an arrow means that it is not there yet; a line around the picture shows the upload.",
+    "One-tap recording" to "Add the record button to the home screen in Settings, or hold the app icon and choose " +
+        "Record. The recording starts at once.",
     "Find" to "On the main screen, tap a tag to show only the videos with that tag. " +
         "Tap several tags to narrow the list: you see the videos that have all of them. " +
         "All tags opens every tag as a cloud, where more used tags are bigger, with a search field. " +

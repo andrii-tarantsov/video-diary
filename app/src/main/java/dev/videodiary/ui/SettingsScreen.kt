@@ -2,6 +2,9 @@
 
 package dev.videodiary.ui
 
+import dev.videodiary.RecordWidget
+import androidx.compose.material3.TextButton
+import android.widget.Toast
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -70,6 +73,12 @@ fun SettingsScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
             SyncSection(sync)
+            Text("Quick recording", style = MaterialTheme.typography.titleMedium)
+            TextButton(onClick = {
+                if (!RecordWidget.pin(context)) {
+                    Toast.makeText(context, "Add the widget from the home screen", Toast.LENGTH_LONG).show()
+                }
+            }) { Text("Add record button to home screen") }
             Text("Theme", style = MaterialTheme.typography.titleMedium)
 
             ColorTheme.values()
