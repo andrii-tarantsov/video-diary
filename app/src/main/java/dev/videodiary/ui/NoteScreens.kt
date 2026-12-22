@@ -163,6 +163,7 @@ fun NoteScreen(
         if (justRecorded) {
             SavedBanner(onDelete = { confirmDelete = true })
         }
+        TagPanel(note, sync, onEditTags = { showTags = true })
         }
     }
 

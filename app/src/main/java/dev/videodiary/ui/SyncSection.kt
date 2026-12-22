@@ -3,14 +3,21 @@ package dev.videodiary.ui
 import android.app.Activity
 import android.util.Log
 import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -23,6 +30,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -206,3 +214,71 @@ private fun rememberAction(): (suspend () -> Unit) -> Unit {
         }
     }
 }
+
+/**
+ * The tags of a video, shown over it, and what is still to come: the upload, then the automatic tags and the
+ * transcript. Without a server it shows the tags only.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun TagPanel(note: VideoNote, sync: SyncController?, onEditTags: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color.Black.copy(alpha = 0.6f))
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Text("Tags", color = Color.White, style = MaterialTheme.typography.titleSmall)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            note.tags.forEach { tag ->
+                SuggestionChip(
+                    onClick = onEditTags,
+                    label = { Text(tag) },
+                    colors = SuggestionChipDefaults.suggestionChipColors(labelColor = Color.White),
+                )
+            }
+            TextButton(onClick = onEditTags) { Text("Edit tags") }
+        }
+        if (sync != null) ProcessingState(note, sync, onEditTags)
+    }
+}
+
+@Composable
+private fun ProcessingState(note: VideoNote, sync: SyncController, onShowTranscript: () -> Unit) {
+    val user by sync.user.collectAsStateWithLifecycle()
+    val status by sync.status.collectAsStateWithLifecycle()
+    val run = rememberAction()
+
+    @Composable
+    fun Line(text: String, busy: Boolean = false) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (busy) CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+            Text(text, color = Color.White, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+
+    val off = "Automatic tags and transcripts are off. You can turn them on in Settings."
+    when {
+        user == null -> Line("Sign in in Settings to get automatic tags and a transcript.")
+        !note.uploaded && note.syncError != null -> Line("This video was not uploaded: ${note.syncError}")
+        !note.uploaded && status.aiProcessing == false -> Line(off)
+        !note.uploaded && status.uploadsWaiting ->
+            Line("Waiting for Wi-Fi. Automatic tags appear here after the upload.")
+        !note.uploaded -> Line("Uploading. Automatic tags appear here soon.", busy = true)
+        note.transcriptStatus == "ready" -> TextButton(onClick = onShowTranscript) { Text("Read transcript") }
+        note.transcriptStatus == "failed" -> {
+            Line("Automatic tags and the transcript could not be created.")
+            TextButton(onClick = { run { sync.reprocess(note.uuid) } }) { Text("Try again") }
+        }
+        note.transcriptStatus == "disabled" && status.aiProcessing == true -> {
+            Line("This video has no transcript.")
+            TextButton(onClick = { run { sync.reprocess(note.uuid) } }) { Text("Create transcript and tags") }
+        }
+        note.transcriptStatus == "disabled" || status.aiProcessing == false -> Line(off)
+        else -> Line("Creating tags and transcript. They appear here in about a minute.", busy = true)
+    }
+}
+

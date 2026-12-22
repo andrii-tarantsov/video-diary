@@ -200,3 +200,9 @@ The open decisions are listed in `docs/status-and-next-steps.md`.
 - **Image builds:** Cloud Build (`infra/cloudbuild.yaml`), which produces linux/amd64 without an emulated build on the Mac.
 - **OpenAI key:** the user put it into Secret Manager; without it the worker processes videos but skips transcripts and tags.
 
+## D-025. Monitoring and visible processing state (2026-12-22, requested by the user)
+- **Alerts by email** (user's request after the first transcription failed on an empty OpenAI balance): log match on
+  OpenAI errors, log match on 5xx answers, uptime check of the API. Cloud Monitoring, defined in Terraform.
+- **Video screen:** tags are shown over the video with the state of upload and processing, so that the user sees where
+  automatic tags appear and that they are on the way (the user found neither obvious).
+

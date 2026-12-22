@@ -24,5 +24,8 @@ Run on 2026-12-22 for the project `design-deploy-2026-12`.
 7. Set the repository variables for the app build: `SERVER_URL`, `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID`, `FIREBASE_API_KEY` and
    `GOOGLE_WEB_CLIENT_ID`. These are identifiers, not secrets.
 
+Alerts (`monitoring.tf`) go to `alert_email`, set in `terraform.tfvars` (ignored by git): OpenAI errors, 5xx answers and
+an unreachable API. The OpenAI account needs a positive credit balance; transcription fails without it.
+
 The Terraform state contains the generated database password. It is ignored by git; a remote state bucket has to be
 set up before a second person or CI deploys.

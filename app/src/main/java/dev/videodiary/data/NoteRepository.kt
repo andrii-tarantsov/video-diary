@@ -20,6 +20,10 @@ data class VideoNote(
     val hasLocalFile: Boolean,
     /** Status of the transcript on the server, null if the note is not synchronised. */
     val transcriptStatus: String?,
+    /** True when the server has the video file. */
+    val uploaded: Boolean,
+    /** Why the server did not accept the note; null if there was no error. */
+    val syncError: String?,
 )
 
 /** A recording that has not been stored yet. */
@@ -83,5 +87,7 @@ class LocalNoteRepository(private val dao: VideoNoteDao) : NoteRepository {
         uuid = uuid,
         hasLocalFile = filePath.isNotEmpty(),
         transcriptStatus = transcriptStatus,
+        uploaded = uploaded,
+        syncError = syncError,
     )
 }

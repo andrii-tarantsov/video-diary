@@ -62,9 +62,10 @@ class SyncFlowTest {
             Thread.sleep(3_000)
             waitFor(By.desc("Stop recording")).click()
             waitFor(By.text("Saved"))
-            waitFor(By.desc("Tags")).click()
-            // The follow-up run brings the result of the processing.
+            // The follow-up run brings the result of the processing to the panel over the video.
             waitFor(By.text("auto tag"), timeout = 90_000)
+            screenshot("s2-panel")
+            waitFor(By.text("Read transcript")).click()
             waitFor(By.text("This is a fixed transcript of the dev server."))
             screenshot("s2-transcript")
 

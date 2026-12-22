@@ -34,7 +34,7 @@ fun interface Tagger {
     fun suggest(text: String, placeName: String?, existing: List<String>): List<SuggestedTag>
 }
 
-/** HTTP access to the OpenAI API. Errors contain the status only, never diary content. */
+/** HTTP access to the OpenAI API. Errors contain the status and the error code only, never diary content. */
 class OpenAiClient(
     private val apiKey: String,
     private val baseUrl: String = "https://api.openai.com/v1",
@@ -48,7 +48,13 @@ class OpenAiClient(
             .POST(body)
             .build()
         val response = http.send(request, HttpResponse.BodyHandlers.ofString())
-        check(response.statusCode() == 200) { "OpenAI returned ${response.statusCode()} for $path" }
+        check(response.statusCode() == 200) {
+            // The code distinguishes, for example, a rate limit from an exhausted credit balance. The message is left out.
+            val code = runCatching {
+                Json.parseToJsonElement(response.body()).jsonObject["error"]?.jsonObject?.get("code")?.jsonPrimitive?.content
+            }.getOrNull()
+            "OpenAI returned ${response.statusCode()} ($code) for $path"
+        }
         return Json.parseToJsonElement(response.body()).jsonObject
     }
 }
