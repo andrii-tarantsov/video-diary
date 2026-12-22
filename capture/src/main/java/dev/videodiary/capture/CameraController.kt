@@ -3,6 +3,7 @@ package dev.videodiary.capture
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.util.Log
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.CompositionSettings
 import androidx.camera.core.ConcurrentCamera.SingleCameraConfig
@@ -59,6 +60,8 @@ private val SMALL_WINDOW = CompositionSettings.Builder()
     .setScale(0.3f, 0.3f)
     .setOffset(0.45f, -0.2f)
     .build()
+
+private const val TAG = "CameraController"
 
 /** Records video notes with the camera. The screen only shows the preview and the state. */
 class CameraController(private val context: Context, private val folder: File) {
@@ -163,6 +166,7 @@ class CameraController(private val context: Context, private val folder: File) {
             }
             true
         } catch (e: Exception) {
+            Log.w(TAG, "Cameras could not be bound, second camera: $dual", e)
             false
         }
     }
