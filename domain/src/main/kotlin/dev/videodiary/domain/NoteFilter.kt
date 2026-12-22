@@ -1,6 +1,5 @@
-package dev.videodiary.util
+package dev.videodiary.domain
 
-import dev.videodiary.data.VideoNote
 import java.time.Instant
 import java.time.ZoneId
 

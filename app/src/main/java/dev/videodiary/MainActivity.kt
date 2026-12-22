@@ -12,7 +12,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.videodiary.ui.DiaryApp
 import dev.videodiary.ui.DiaryViewModel
-import dev.videodiary.ui.theme.VideoDiaryTheme
+import dev.videodiary.design.Background
+import dev.videodiary.design.ColorTheme
+import dev.videodiary.design.VideoDiaryTheme
 
 class MainActivity : ComponentActivity() {
 
@@ -28,8 +30,10 @@ class MainActivity : ComponentActivity() {
         val container = (application as VideoDiaryApp).container
 
         setContent {
-            val theme by container.settings.theme.collectAsStateWithLifecycle()
-            val background by container.settings.background.collectAsStateWithLifecycle()
+            val themeName by container.settings.theme.collectAsStateWithLifecycle()
+            val backgroundName by container.settings.background.collectAsStateWithLifecycle()
+            val theme = ColorTheme.of(themeName)
+            val background = Background.of(backgroundName)
             VideoDiaryTheme(theme, background) {
                 val viewModel: DiaryViewModel = viewModel(
                     factory = DiaryViewModel.Factory(container.notes, container.appScope, container.sync),
@@ -38,9 +42,9 @@ class MainActivity : ComponentActivity() {
                     viewModel = viewModel,
                     videosDir = container.videosDir,
                     theme = theme,
-                    onThemeChange = container.settings::setTheme,
+                    onThemeChange = { container.settings.setTheme(it.name) },
                     background = background,
-                    onBackgroundChange = container.settings::setBackground,
+                    onBackgroundChange = { container.settings.setBackground(it.name) },
                     sync = container.sync,
                     recordRequests = recordRequests,
                 )

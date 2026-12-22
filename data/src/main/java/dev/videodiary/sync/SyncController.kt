@@ -10,6 +10,7 @@ import android.net.Network
 import android.content.Context
 import android.net.ConnectivityManager
 import android.util.Log
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -19,8 +20,11 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import dev.videodiary.BuildConfig
-import dev.videodiary.VideoDiaryApp
+import dev.videodiary.data.BuildConfig
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import dev.videodiary.domain.SignInCancelled
+import dev.videodiary.domain.SyncService
+import dev.videodiary.domain.SyncStatus
 import dev.videodiary.data.SettingsStore
 import dev.videodiary.data.SyncDao
 import java.io.File
@@ -36,17 +40,10 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
-data class SyncStatus(
-    val running: Boolean = false,
-    val lastSuccess: Long? = null,
-    /** Text for the user, null if the last run succeeded. */
-    val error: String? = null,
-    val uploadsWaiting: Boolean = false,
-    /** Id and percentage of the video that is being uploaded. */
-    val upload: Pair<String, Int>? = null,
-    /** Null until the server has answered. */
-    val aiProcessing: Boolean? = null,
-)
+/** Implemented by the Application, so that the background worker finds the running controller. */
+interface SyncHost {
+    val syncController: SyncController?
+}
 
 /** Entry point of the synchronisation for the UI and for background work. */
 class SyncController private constructor(
@@ -54,10 +51,10 @@ class SyncController private constructor(
     private val dao: SyncDao,
     private val settings: SettingsStore,
     private val auth: Auth,
-) {
+) : SyncService {
     private val state = MutableStateFlow(SyncStatus())
     private val api = ServerApi(BuildConfig.SERVER_URL, auth::token)
-    private val telemetry = Telemetry(File(context.filesDir, "client-events.log"), api)
+    private val telemetry = Telemetry(File(context.filesDir, "client-events.log"), api, appBuild(context))
     private val engine = SyncEngine(
         dao,
         api,
@@ -71,23 +68,27 @@ class SyncController private constructor(
     private val http = OkHttpClient()
     private val mutex = Mutex()
 
-    val status: StateFlow<SyncStatus> = state
-    val user: StateFlow<String?> = auth.user
-    val wifiOnly: StateFlow<Boolean> = settings.wifiOnly
+    override val status: StateFlow<SyncStatus> = state
+    override val user: StateFlow<String?> = auth.user
+    override val wifiOnly: StateFlow<Boolean> = settings.wifiOnly
 
-    suspend fun signIn(activity: Activity) {
-        auth.signIn(activity)
+    override suspend fun signIn(host: Any) {
+        try {
+            auth.signIn(host as Activity)
+        } catch (_: GetCredentialCancellationException) {
+            throw SignInCancelled()
+        }
         request()
     }
 
     /** The notes stay on the phone. */
-    suspend fun signOut() {
+    override suspend fun signOut() {
         auth.signOut()
         state.value = SyncStatus()
     }
 
     /** Deletes the account with everything on the server. Recordings made on this phone stay here. */
-    suspend fun deleteAccount() = mutex.withLock {
+    override suspend fun deleteAccount(): Unit = mutex.withLock {
         api.deleteAccount()
         dao.removeWithoutFile()
         dao.resetAll()
@@ -96,31 +97,33 @@ class SyncController private constructor(
         signOut()
     }
 
-    fun setWifiOnly(value: Boolean) {
+    override fun syncNow() = request()
+
+    override fun setWifiOnly(value: Boolean) {
         settings.setWifiOnly(value)
         request()
     }
 
-    suspend fun setAiProcessing(enabled: Boolean) {
+    override suspend fun setAiProcessing(enabled: Boolean) {
         val account = api.setAiProcessing(enabled)
         state.value = state.value.copy(aiProcessing = account.aiProcessingEnabled)
     }
 
-    suspend fun videoUrl(uuid: String): String? = orNull { api.playback(uuid).videoUrl }
+    override suspend fun videoUrl(uuid: String): String? = orNull { api.playback(uuid).videoUrl }
 
-    suspend fun transcript(uuid: String): String? = orNull { api.transcript(uuid).text }
+    override suspend fun transcript(uuid: String): String? = orNull { api.transcript(uuid).text }
 
     /** Ids of the notes in which the words are said or written, null if the server did not answer. */
-    suspend fun search(text: String): Set<String>? = orNull { api.search(text).items.map { it.videoId }.toSet() }
+    override suspend fun search(text: String): Set<String>? = orNull { api.search(text).items.map { it.videoId }.toSet() }
 
     /** Asks the server to repeat the steps that are not done, for example after AI processing was turned on. */
-    suspend fun reprocess(uuid: String) {
+    override suspend fun reprocess(uuid: String) {
         orNull { api.reprocess(uuid) }
         request(attempt = 1)
     }
 
     /** Preview image of a note that was recorded on another phone. It is downloaded once. */
-    suspend fun thumbnail(uuid: String): File? {
+    override suspend fun thumbnail(uuid: String): File? {
         val file = File(context.cacheDir, "thumbnails/$uuid.jpg")
         if (file.exists()) return file
         return orNull {
@@ -167,7 +170,7 @@ class SyncController private constructor(
     }
 
     /** Technical events of this phone, for sharing with the developer. */
-    fun technicalLog(): String = telemetry.history()
+    override fun technicalLog(): String = telemetry.history()
 
     /**
      * Repeats a failed run as soon as there is a network. The pause does not grow with every failure, because
@@ -278,6 +281,9 @@ class SyncController private constructor(
     }
 
     companion object {
+        private fun appBuild(context: Context): Int =
+            PackageInfoCompat.getLongVersionCode(context.packageManager.getPackageInfo(context.packageName, 0)).toInt()
+
         private const val TAG = "SyncController"
         private const val FOLLOW_UP_SECONDS = 20L
         private const val MAX_FOLLOW_UPS = 15
@@ -305,7 +311,7 @@ class SyncController private constructor(
  */
 class SyncWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
     override suspend fun doWork(): Result {
-        val sync = (applicationContext as VideoDiaryApp).container.sync ?: return Result.success()
+        val sync = (applicationContext as SyncHost).syncController ?: return Result.success()
         val failures = inputData.getInt(FAILURES, 0)
         return try {
             if (!sync.run(inputData.getInt(ATTEMPT, 0), failures)) sync.retryAfterFailure(failures)

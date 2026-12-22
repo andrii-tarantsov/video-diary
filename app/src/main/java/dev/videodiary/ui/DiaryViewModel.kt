@@ -3,20 +3,16 @@ package dev.videodiary.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import dev.videodiary.data.NewVideoNote
-import dev.videodiary.data.NoteRepository
-import dev.videodiary.data.VideoNote
+import dev.videodiary.domain.NoteRepository
+import dev.videodiary.domain.VideoNote
 import dev.videodiary.sync.SyncController
-import dev.videodiary.util.Tags
-import dev.videodiary.util.readVideoInfo
+import dev.videodiary.domain.Tags
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class DiaryViewModel(
     private val repository: NoteRepository,
@@ -35,23 +31,12 @@ class DiaryViewModel(
         onFailed: () -> Unit,
     ) {
         appScope.launch {
-            val info = withContext(Dispatchers.IO) { readVideoInfo(file) }
-            if (info == null) {
-                file.delete()
+            val id = repository.addRecording(file, createdAt)
+            if (id == null) {
                 onFailed()
                 return@launch
             }
-            val id = repository.add(
-                NewVideoNote(
-                    filePath = file.absolutePath,
-                    createdAt = createdAt,
-                    durationMs = info.durationMs,
-                    tags = listOf(Tags.defaultTag(createdAt)),
-                    width = info.width,
-                    height = info.height,
-                ),
-            )
-            sync?.request()
+            sync?.syncNow()
             onSaved(id)
         }
     }
@@ -59,21 +44,21 @@ class DiaryViewModel(
     fun updateTags(note: VideoNote, tags: List<String>) {
         appScope.launch {
             repository.updateTags(note.id, tags)
-            sync?.request()
+            sync?.syncNow()
         }
     }
 
     fun updateMood(note: VideoNote, mood: String?) {
         appScope.launch {
             repository.updateMood(note.id, mood)
-            sync?.request()
+            sync?.syncNow()
         }
     }
 
     fun deleteNote(note: VideoNote) {
         appScope.launch {
             repository.delete(note)
-            sync?.request()
+            sync?.syncNow()
         }
     }
 

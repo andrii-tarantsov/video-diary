@@ -1,4 +1,4 @@
-package dev.videodiary.util
+package dev.videodiary.design
 
 import androidx.compose.ui.graphics.Color
 

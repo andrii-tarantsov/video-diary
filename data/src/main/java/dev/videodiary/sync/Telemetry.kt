@@ -5,7 +5,6 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
 import android.util.Log
-import dev.videodiary.BuildConfig
 import java.io.File
 import java.time.Instant
 import kotlin.coroutines.cancellation.CancellationException
@@ -34,7 +33,7 @@ data class ClientEventBatch(
  * Technical events of the synchronisation. They are kept in a file until the server has them, so that
  * events without a network are not lost. They never hold diary content.
  */
-class Telemetry(private val file: File, private val api: ServerApi) {
+class Telemetry(private val file: File, private val api: ServerApi, private val build: Int) {
     private val sending = Mutex()
     /** A copy that stays on the phone after sending, so that the user can share it. */
     private val history = File(file.path + ".history")
@@ -62,7 +61,7 @@ class Telemetry(private val file: File, private val api: ServerApi) {
                 api.sendEvents(
                     ClientEventBatch(
                         device = "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}",
-                        appBuild = BuildConfig.VERSION_CODE,
+                        appBuild = build,
                         events = lines.mapNotNull {
                             runCatching { Json.decodeFromString(ClientEvent.serializer(), it) }.getOrNull()
                         },

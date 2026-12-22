@@ -1,12 +1,12 @@
-package dev.videodiary.util
+package dev.videodiary.data
 
 import android.media.MediaMetadataRetriever
 import java.io.File
 
-data class VideoInfo(val durationMs: Long, val width: Int, val height: Int)
+internal data class VideoInfo(val durationMs: Long, val width: Int, val height: Int)
 
 /** Returns null if the file is not a playable video. Blocking; call it off the main thread. */
-fun readVideoInfo(file: File): VideoInfo? {
+internal fun readVideoInfo(file: File): VideoInfo? {
     if (!file.exists() || file.length() == 0L) return null
     val retriever = MediaMetadataRetriever()
     return try {

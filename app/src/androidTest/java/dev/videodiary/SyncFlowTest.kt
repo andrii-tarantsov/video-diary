@@ -3,6 +3,7 @@ package dev.videodiary
 import android.os.SystemClock
 import android.os.Build
 import android.Manifest
+import dev.videodiary.data.BuildConfig
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry

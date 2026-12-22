@@ -1,6 +1,6 @@
 package dev.videodiary.ui
 
-import dev.videodiary.data.Background
+import dev.videodiary.design.Background
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.fadeOut
@@ -28,11 +28,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.videodiary.data.ColorTheme
+import dev.videodiary.design.ColorTheme
 import dev.videodiary.sync.SyncController
-import dev.videodiary.util.Tags
-import dev.videodiary.util.filterNotes
-import dev.videodiary.util.tagCounts
+import dev.videodiary.domain.Tags
+import dev.videodiary.domain.filterNotes
+import dev.videodiary.domain.tagCounts
 import java.io.File
 import kotlinx.coroutines.delay
 

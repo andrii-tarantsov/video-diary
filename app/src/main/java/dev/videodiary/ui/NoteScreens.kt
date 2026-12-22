@@ -2,6 +2,7 @@
 
 package dev.videodiary.ui
 
+import dev.videodiary.design.PopIn
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
@@ -66,9 +67,9 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
-import dev.videodiary.data.VideoNote
+import dev.videodiary.domain.VideoNote
 import dev.videodiary.sync.SyncController
-import dev.videodiary.util.Tags
+import dev.videodiary.domain.Tags
 import dev.videodiary.util.formatDateTime
 import java.io.File
 

@@ -39,7 +39,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import dev.videodiary.util.TagCount
+import dev.videodiary.domain.TagCount
 import dev.videodiary.util.spherePoints
 import kotlin.math.cos
 import kotlin.math.sin

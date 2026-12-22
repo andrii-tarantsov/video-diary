@@ -27,7 +27,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.videodiary.data.VideoNote
+import dev.videodiary.domain.VideoNote
 
 /** The server values of a mood with the face and the name that are shown for them. */
 private val MOODS = listOf(

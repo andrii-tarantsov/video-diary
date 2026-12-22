@@ -51,8 +51,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import dev.videodiary.util.TagCount
-import dev.videodiary.util.tagColor
+import dev.videodiary.domain.TagCount
+import dev.videodiary.design.tagColor
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset

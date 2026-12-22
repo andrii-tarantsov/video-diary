@@ -9,7 +9,7 @@ import androidx.compose.foundation.border
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import dev.videodiary.data.Background
+import dev.videodiary.design.Background
 import dev.videodiary.RecordWidget
 import androidx.compose.material3.TextButton
 import android.widget.Toast
@@ -47,9 +47,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import dev.videodiary.data.ColorTheme
+import dev.videodiary.design.ColorTheme
 import dev.videodiary.sync.SyncController
-import dev.videodiary.ui.theme.colorSchemeFor
+import dev.videodiary.design.colorSchemeFor
 
 /** App settings. New settings are added as new sections of the column. */
 @Composable

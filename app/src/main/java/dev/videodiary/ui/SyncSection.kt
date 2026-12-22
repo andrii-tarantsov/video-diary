@@ -1,5 +1,6 @@
 package dev.videodiary.ui
 
+import dev.videodiary.design.PopIn
 import dev.videodiary.BuildConfig
 import android.content.Intent
 import android.content.Context
@@ -39,11 +40,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.credentials.exceptions.GetCredentialCancellationException
+import dev.videodiary.domain.SignInCancelled
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.videodiary.data.VideoNote
+import dev.videodiary.domain.VideoNote
 import dev.videodiary.sync.SyncController
-import dev.videodiary.sync.SyncStatus
+import dev.videodiary.domain.SyncStatus
 import dev.videodiary.util.formatDateTime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -82,7 +83,7 @@ fun SyncSection(sync: SyncController?) {
         SwitchRow("Upload videos on Wi-Fi only", wifiOnly, onChange = sync::setWifiOnly)
         AiSwitch(status.aiProcessing) { enabled -> run { sync.setAiProcessing(enabled) } }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { sync.request() }, enabled = !status.running) { Text("Sync now") }
+            TextButton(onClick = { sync.syncNow() }, enabled = !status.running) { Text("Sync now") }
             TextButton(onClick = { run { sync.signOut() } }) { Text("Sign out") }
         }
         val context = LocalContext.current
@@ -170,12 +171,16 @@ private fun SwitchRow(label: String, checked: Boolean, enabled: Boolean = true, 
     }
 }
 
-private fun describe(status: SyncStatus): String = when {
-    status.running -> "Synchronising…"
-    status.error != null -> status.error
-    status.uploadsWaiting -> "Videos are waiting for Wi-Fi"
-    status.lastSuccess != null -> "Synchronised ${formatDateTime(status.lastSuccess)}"
-    else -> "Waiting for the network"
+private fun describe(status: SyncStatus): String {
+    val error = status.error
+    val lastSuccess = status.lastSuccess
+    return when {
+        status.running -> "Synchronising…"
+        error != null -> error
+        status.uploadsWaiting -> "Videos are waiting for Wi-Fi"
+        lastSuccess != null -> "Synchronised ${formatDateTime(lastSuccess)}"
+        else -> "Waiting for the network"
+    }
 }
 
 /** Transcript of a note, or its state. Shows nothing for a note that is not on the server yet. */
@@ -220,7 +225,7 @@ private fun rememberAction(): (suspend () -> Unit) -> Unit {
                 action()
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: GetCredentialCancellationException) {
+            } catch (_: SignInCancelled) {
             } catch (e: Exception) {
                 Log.w("SyncSection", "Action failed", e)
                 Toast.makeText(context, "That did not work. Try again later.", Toast.LENGTH_LONG).show()

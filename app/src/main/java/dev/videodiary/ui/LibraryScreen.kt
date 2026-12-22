@@ -2,6 +2,7 @@
 
 package dev.videodiary.ui
 
+import dev.videodiary.design.PopIn
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
@@ -82,14 +83,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import dev.videodiary.data.VideoNote
+import dev.videodiary.domain.VideoNote
 import dev.videodiary.sync.SyncController
-import dev.videodiary.util.TagCount
-import dev.videodiary.util.Tags
+import dev.videodiary.domain.TagCount
+import dev.videodiary.domain.Tags
 import dev.videodiary.util.formatDay
 import dev.videodiary.util.formatDuration
 import dev.videodiary.util.formatShortDateTime
-import dev.videodiary.util.tagColor
+import dev.videodiary.design.tagColor
 import java.io.File
 
 /** How many of the most used tags are always shown above the grid. */

@@ -1,4 +1,4 @@
-package dev.videodiary.ui.theme
+package dev.videodiary.design
 
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -6,7 +6,6 @@ import androidx.compose.material3.Shapes
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.animateColorAsState
-import dev.videodiary.data.Background
 import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -19,7 +18,6 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import dev.videodiary.data.ColorTheme
 
 private val VioletLight = lightColorScheme(
     primary = Color(0xFF5B3FD9), onPrimary = Color.White,

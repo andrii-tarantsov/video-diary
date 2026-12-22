@@ -1,0 +1,57 @@
+package dev.videodiary.domain
+
+import java.io.File
+import kotlinx.coroutines.flow.StateFlow
+
+data class SyncStatus(
+    val running: Boolean = false,
+    val lastSuccess: Long? = null,
+    /** Text for the user, null if the last run succeeded. */
+    val error: String? = null,
+    val uploadsWaiting: Boolean = false,
+    /** Id and percentage of the video that is being uploaded. */
+    val upload: Pair<String, Int>? = null,
+    /** Null until the server has answered. */
+    val aiProcessing: Boolean? = null,
+)
+
+/** The user closed the sign-in dialog. */
+class SignInCancelled : Exception()
+
+/** The account and the copy of the diary on the server, as the rest of the app sees them. */
+interface SyncService {
+    val status: StateFlow<SyncStatus>
+
+    /** E-mail address or name of the signed-in user, null if nobody is signed in. */
+    val user: StateFlow<String?>
+    val wifiOnly: StateFlow<Boolean>
+
+    /** [host] is the screen of the platform that can show the sign-in dialog (an Activity on Android). */
+    suspend fun signIn(host: Any)
+
+    /** The notes stay on the phone. */
+    suspend fun signOut()
+
+    /** Deletes the account with everything on the server. Recordings made on this phone stay here. */
+    suspend fun deleteAccount()
+
+    /** Sends local changes and fetches changes as soon as there is a network. */
+    fun syncNow()
+    fun setWifiOnly(value: Boolean)
+    suspend fun setAiProcessing(enabled: Boolean)
+
+    suspend fun videoUrl(uuid: String): String?
+    suspend fun transcript(uuid: String): String?
+
+    /** Ids of the notes in which the words are said or written, null if the server did not answer. */
+    suspend fun search(text: String): Set<String>?
+
+    /** Asks the server to repeat the steps that are not done. */
+    suspend fun reprocess(uuid: String)
+
+    /** Preview image of a note that was recorded on another phone. */
+    suspend fun thumbnail(uuid: String): File?
+
+    /** Technical events of this phone, for sharing with the developer. */
+    fun technicalLog(): String
+}

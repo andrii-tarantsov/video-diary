@@ -1,4 +1,4 @@
-package dev.videodiary.ui
+package dev.videodiary.design
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring

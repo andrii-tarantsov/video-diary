@@ -3,7 +3,7 @@ package dev.videodiary.sync
 import android.util.Log
 import dev.videodiary.data.SyncDao
 import dev.videodiary.data.VideoNoteEntity
-import dev.videodiary.util.Tags
+import dev.videodiary.domain.Tags
 import kotlin.coroutines.cancellation.CancellationException
 import java.io.File
 import java.io.IOException
