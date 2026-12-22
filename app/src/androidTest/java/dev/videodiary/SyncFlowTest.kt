@@ -20,6 +20,7 @@ import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Assert.assertNotNull
 import org.junit.Assume.assumeTrue
@@ -69,6 +70,8 @@ class SyncFlowTest {
             // The suggestion of the model is shown until the user chooses another mood.
             waitFor(By.text("Mood: good (suggested)"))
             screenshot("s2-panel")
+            val play = waitFor(By.desc("Play")).visibleBounds
+            assertTrue("A panel covers Play", waitFor(By.text("Read transcript")).visibleBounds.top >= play.bottom)
             waitFor(By.desc("Mood: very bad")).click()
             waitFor(By.text("Mood: very bad (your choice)"))
             waitFor(By.desc("Mood: very bad")).click()

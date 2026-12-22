@@ -3,6 +3,9 @@
 package dev.videodiary.ui
 
 import android.net.Uri
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -133,39 +136,50 @@ fun NoteScreen(
 
     ImmersiveMode()
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-        video?.let { VideoPlayer(uri = it, modifier = Modifier.fillMaxSize()) }
-
-        Column(modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color.Black.copy(alpha = 0.4f))
-                .safeDrawingPadding()
-                .padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White)
+    // The panels are below the player and never cover its controls.
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+        val panelsMaxHeight = maxHeight * 0.45f
+        Column(modifier = Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color.Black.copy(alpha = 0.4f))
+                    .safeDrawingPadding()
+                    .padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White)
+                }
+                Text(
+                    text = if (justRecorded) "Saved" else formatDateTime(note.createdAt),
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = { showTags = true }) {
+                    Icon(Icons.Filled.Sell, "Tags", tint = Color.White)
+                }
+                IconButton(onClick = { confirmDelete = true }) {
+                    Icon(Icons.Filled.Delete, "Delete", tint = Color.White)
+                }
             }
-            Text(
-                text = if (justRecorded) "Saved" else formatDateTime(note.createdAt),
-                color = Color.White,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(onClick = { showTags = true }) {
-                Icon(Icons.Filled.Sell, "Tags", tint = Color.White)
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                video?.let { VideoPlayer(uri = it, modifier = Modifier.fillMaxSize()) }
             }
-            IconButton(onClick = { confirmDelete = true }) {
-                Icon(Icons.Filled.Delete, "Delete", tint = Color.White)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = panelsMaxHeight)
+                    .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding(),
+            ) {
+                if (justRecorded) {
+                    SavedBanner(onDelete = { confirmDelete = true })
+                }
+                MoodPanel(note, onMoodChange)
+                TagPanel(note, sync, onEditTags = { showTags = true })
             }
-        }
-        if (justRecorded) {
-            SavedBanner(onDelete = { confirmDelete = true })
-        }
-        MoodPanel(note, onMoodChange)
-        TagPanel(note, sync, onEditTags = { showTags = true })
         }
     }
 
