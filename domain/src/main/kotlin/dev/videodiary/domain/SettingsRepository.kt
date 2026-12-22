@@ -9,4 +9,11 @@ interface SettingsRepository {
     val background: StateFlow<String?>
     fun setTheme(name: String)
     fun setBackground(name: String)
+
+    /** Save the exact coordinates of a recording instead of approximate ones. */
+    val exactLocation: StateFlow<Boolean>
+    fun setExactLocation(value: Boolean)
+
+    /** The permission for the location is asked for once without the user's request. */
+    var locationAsked: Boolean
 }

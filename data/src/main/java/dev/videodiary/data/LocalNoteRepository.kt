@@ -1,5 +1,6 @@
 package dev.videodiary.data
 
+import dev.videodiary.domain.GeoPoint
 import dev.videodiary.domain.NoteRepository
 import dev.videodiary.domain.Tags
 import dev.videodiary.domain.VideoNote
@@ -16,7 +17,7 @@ class LocalNoteRepository(private val dao: VideoNoteDao) : NoteRepository {
     override fun observeNotes(): Flow<List<VideoNote>> =
         dao.observeAll().map { entities -> entities.map { it.toDomain() } }
 
-    override suspend fun addRecording(file: File, createdAt: Long): Long? {
+    override suspend fun addRecording(file: File, createdAt: Long, location: GeoPoint?): Long? {
         val info = withContext(Dispatchers.IO) { readVideoInfo(file) }
         if (info == null) {
             file.delete()
@@ -32,6 +33,10 @@ class LocalNoteRepository(private val dao: VideoNoteDao) : NoteRepository {
                 updatedAt = System.currentTimeMillis(),
                 width = info.width,
                 height = info.height,
+                lat = location?.lat,
+                lon = location?.lon,
+                locationExact = location?.exact ?: false,
+                placeName = location?.placeName,
             ),
         )
     }
@@ -65,5 +70,6 @@ class LocalNoteRepository(private val dao: VideoNoteDao) : NoteRepository {
         syncError = syncError,
         moodModel = moodModel,
         moodUser = moodUser,
+        location = if (lat != null && lon != null) GeoPoint(lat, lon, locationExact, placeName) else null,
     )
 }

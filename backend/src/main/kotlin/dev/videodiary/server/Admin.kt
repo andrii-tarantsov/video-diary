@@ -59,6 +59,7 @@ data class AdminVideo(
     @SerialName("recorded_at") val recordedAt: String,
     @SerialName("duration_ms") val durationMs: Long,
     val status: String,
+    val location: Location?,
     val language: String?,
     val mood: Mood,
     @SerialName("mood_edits") val moodEdits: List<AdminMoodEdit>,
@@ -81,7 +82,8 @@ class AdminRepository(private val db: DataSource) {
         }
         c.prepareStatement(
             """
-            SELECT v.id, v.recorded_at, v.duration_ms, v.status, t.language, t.text, v.mood_model, v.mood_user
+            SELECT v.id, v.recorded_at, v.duration_ms, v.status, t.language, t.text, v.mood_model, v.mood_user,
+                   v.lat, v.lon, v.location_precision, v.place_name
             FROM videos v LEFT JOIN transcripts t ON t.video_id = v.id
             WHERE v.account_id = ? AND v.deleted_at IS NULL AND v.status NOT IN ('created', 'uploading', 'upload_expired')
             ORDER BY v.recorded_at DESC LIMIT ?
@@ -98,6 +100,12 @@ class AdminRepository(private val db: DataSource) {
                                 recordedAt = rs.getTimestamp("recorded_at").toInstant().toString(),
                                 durationMs = rs.getLong("duration_ms"),
                                 status = rs.getString("status"),
+                                location = (rs.getObject("lat") as Double?)?.let {
+                                    Location(
+                                        it, rs.getDouble("lon"), rs.getString("location_precision"),
+                                        rs.getString("place_name"),
+                                    )
+                                },
                                 language = rs.getString("language"),
                                 transcript = rs.getString("text"),
                                 mood = Mood(rs.getString("mood_model"), rs.getString("mood_user")),

@@ -357,6 +357,7 @@ private fun validate(video: NewVideo) {
     video.location?.let {
         if (it.lat !in -90.0..90.0 || it.lon !in -180.0..180.0) invalid("location is out of range")
         if (it.precision !in PRECISIONS) invalid("location.precision must be coarse or exact")
+        if ((it.placeName?.length ?: 0) > MAX_TAG_LENGTH * 4) invalid("location.place_name is too long")
     }
     validateTags(video.tags)
 }

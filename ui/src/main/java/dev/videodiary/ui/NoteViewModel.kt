@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dev.videodiary.domain.NoteRepository
 import dev.videodiary.domain.SyncService
 import dev.videodiary.domain.VideoNote
+import dev.videodiary.domain.GeoPoint
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
@@ -24,9 +25,9 @@ class NoteViewModel(
     val notes: StateFlow<List<VideoNote>> = repository.observeNotes()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    fun saveRecording(file: File, createdAt: Long, onSaved: (Long) -> Unit, onFailed: () -> Unit) {
+    fun saveRecording(file: File, createdAt: Long, location: GeoPoint?, onSaved: (Long) -> Unit, onFailed: () -> Unit) {
         appScope.launch {
-            val id = repository.addRecording(file, createdAt)
+            val id = repository.addRecording(file, createdAt, location)
             if (id == null) {
                 onFailed()
                 return@launch

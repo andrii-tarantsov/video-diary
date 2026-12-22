@@ -13,6 +13,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.view.PreviewView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.videodiary.capture.CameraController
+import dev.videodiary.capture.LocationReader
+import dev.videodiary.domain.GeoPoint
+import dev.videodiary.domain.geoPoint
 import dev.videodiary.capture.hasPermission
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
@@ -79,8 +82,9 @@ private val PERMISSIONS = arrayOf(Manifest.permission.CAMERA, Manifest.permissio
 @Composable
 fun RecordScreen(
     camera: (Context) -> CameraController,
+    location: LocationSettings,
     onClose: () -> Unit,
-    onRecorded: (File, Long) -> Unit,
+    onRecorded: (File, Long, GeoPoint?) -> Unit,
 ) {
     val context = LocalContext.current
     var cameraGranted by remember {
@@ -90,15 +94,26 @@ fun RecordScreen(
         mutableStateOf(hasPermission(context, Manifest.permission.RECORD_AUDIO))
     }
 
+    // The recording does not start behind a permission dialog.
+    var asking by remember { mutableStateOf(false) }
+
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) {
         cameraGranted = hasPermission(context, Manifest.permission.CAMERA)
         audioGranted = hasPermission(context, Manifest.permission.RECORD_AUDIO)
+        asking = false
     }
 
     LaunchedEffect(Unit) {
-        if (!cameraGranted || !audioGranted) permissionLauncher.launch(PERMISSIONS)
+        val askLocation = !locationGranted(context) && !location.asked()
+        if (!cameraGranted || !audioGranted || askLocation) {
+            if (askLocation) location.onAsked()
+            asking = true
+            permissionLauncher.launch(
+                if (askLocation) PERMISSIONS + locationPermissions(location.exact) else PERMISSIONS,
+            )
+        }
     }
 
     // Permissions may have been changed in the system settings.
@@ -112,6 +127,8 @@ fun RecordScreen(
         CameraView(
             camera = camera,
             audioGranted = audioGranted,
+            mayStart = !asking,
+            exactLocation = location.exact,
             onClose = onClose,
             onRecorded = onRecorded,
         )
@@ -160,8 +177,10 @@ private fun PermissionRequest(
 private fun CameraView(
     camera: (Context) -> CameraController,
     audioGranted: Boolean,
+    mayStart: Boolean,
+    exactLocation: Boolean,
     onClose: () -> Unit,
-    onRecorded: (File, Long) -> Unit,
+    onRecorded: (File, Long, GeoPoint?) -> Unit,
 ) {
     val context = LocalContext.current
     val view = LocalView.current
@@ -173,6 +192,15 @@ private fun CameraView(
     var elapsedMs by remember { mutableLongStateOf(0L) }
 
     ImmersiveMode()
+
+    // Read while the user is recording, so that stopping does not wait for it.
+    var place by remember { mutableStateOf<GeoPoint?>(null) }
+    LaunchedEffect(mayStart) {
+        if (mayStart) {
+            LocationReader(context.applicationContext).read()
+                .collect { place = geoPoint(it.lat, it.lon, exactLocation, it.placeName) }
+        }
+    }
 
     LaunchedEffect(Unit) { controller.open(lifecycleOwner, previewView.surfaceProvider) }
 
@@ -203,15 +231,15 @@ private fun CameraView(
             if (finished.storageFull) {
                 Toast.makeText(context, "Not enough storage", Toast.LENGTH_LONG).show()
             }
-            onRecorded(finished.file, finished.createdAt)
+            onRecorded(finished.file, finished.createdAt, place)
         }
     }
 
     fun stopRecording() = controller.stop()
 
     // One tap: the recording starts as soon as the camera is ready.
-    LaunchedEffect(state.ready) {
-        if (state.ready && !isRecording) startRecording()
+    LaunchedEffect(state.ready, mayStart) {
+        if (state.ready && mayStart && !isRecording) startRecording()
     }
 
     // System Back: while recording, stop the recording first.

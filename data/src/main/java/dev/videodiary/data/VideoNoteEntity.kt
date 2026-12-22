@@ -51,6 +51,11 @@ data class VideoNoteEntity(
     val moodUser: String? = null,
     /** The user's mood as the server knows it. A difference from [moodUser] is a local change to be sent. */
     val syncedMoodUser: String? = null,
+    /** Where the note was recorded, see [dev.videodiary.domain.GeoPoint]. */
+    val lat: Double? = null,
+    val lon: Double? = null,
+    @ColumnInfo(defaultValue = "0") val locationExact: Boolean = false,
+    val placeName: String? = null,
 )
 
 @Dao
@@ -173,7 +178,16 @@ private val MIGRATION_3_4 = object : Migration(3, 4) {
     }
 }
 
-@Database(entities = [VideoNoteEntity::class], version = 4, exportSchema = false)
+private val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE video_notes ADD COLUMN lat REAL")
+        db.execSQL("ALTER TABLE video_notes ADD COLUMN lon REAL")
+        db.execSQL("ALTER TABLE video_notes ADD COLUMN locationExact INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE video_notes ADD COLUMN placeName TEXT")
+    }
+}
+
+@Database(entities = [VideoNoteEntity::class], version = 5, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun videoNoteDao(): VideoNoteDao
@@ -182,7 +196,7 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "video_diary.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .build()
     }
 }

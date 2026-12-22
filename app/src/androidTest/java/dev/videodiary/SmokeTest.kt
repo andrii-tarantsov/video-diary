@@ -27,6 +27,7 @@ class SmokeTest {
     val permissions: GrantPermissionRule = GrantPermissionRule.grant(
         Manifest.permission.CAMERA,
         Manifest.permission.RECORD_AUDIO,
+        Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION,
     )
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()

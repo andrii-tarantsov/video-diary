@@ -26,6 +26,18 @@ class SettingsStore(context: Context) : SyncMemory, SettingsRepository {
         backgroundState.value = name
     }
 
+    private val exactLocationState = MutableStateFlow(prefs.getBoolean(KEY_EXACT_LOCATION, false))
+    override val exactLocation: StateFlow<Boolean> = exactLocationState
+
+    override fun setExactLocation(value: Boolean) {
+        prefs.edit().putBoolean(KEY_EXACT_LOCATION, value).apply()
+        exactLocationState.value = value
+    }
+
+    override var locationAsked: Boolean
+        get() = prefs.getBoolean(KEY_LOCATION_ASKED, false)
+        set(value) = prefs.edit().putBoolean(KEY_LOCATION_ASKED, value).apply()
+
     private val wifiOnlyState = MutableStateFlow(prefs.getBoolean(KEY_WIFI_ONLY, true))
 
     /** Videos are uploaded on unmetered networks only. */
@@ -47,6 +59,8 @@ class SettingsStore(context: Context) : SyncMemory, SettingsRepository {
     private companion object {
         const val KEY_THEME = "theme"
         const val KEY_BACKGROUND = "background"
+        const val KEY_EXACT_LOCATION = "exact_location"
+        const val KEY_LOCATION_ASKED = "location_asked"
         const val KEY_WIFI_ONLY = "wifi_only"
         const val KEY_ACCOUNT = "sync_account"
         const val KEY_CURSOR = "sync_cursor"

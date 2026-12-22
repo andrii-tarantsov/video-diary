@@ -52,6 +52,7 @@ fun DiaryApp(
     onBackgroundChange: (Background) -> Unit,
     onAddWidget: () -> Boolean,
     recordRequests: Int,
+    location: LocationSettings,
 ) {
     val context = LocalContext.current
     val notes by notesModel.notes.collectAsStateWithLifecycle()
@@ -135,6 +136,7 @@ fun DiaryApp(
             account = accountState,
             actions = account,
             onAddWidget = onAddWidget,
+            location = location,
             onBack = { screen = Screen.Library },
         )
 
@@ -142,11 +144,13 @@ fun DiaryApp(
 
         Screen.Record -> RecordScreen(
             camera = camera,
+            location = location,
             onClose = { screen = Screen.Library },
-            onRecorded = { file, createdAt ->
+            onRecorded = { file, createdAt, place ->
                 notesModel.saveRecording(
                     file = file,
                     createdAt = createdAt,
+                    location = place,
                     onSaved = { id -> screen = Screen.Note(id, justRecorded = true) },
                     onFailed = {
                         Toast.makeText(context, "Could not save the video", Toast.LENGTH_LONG).show()

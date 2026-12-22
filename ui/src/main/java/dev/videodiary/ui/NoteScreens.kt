@@ -68,6 +68,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import dev.videodiary.domain.VideoNote
 import dev.videodiary.domain.Tags
+import java.util.Locale
 import java.io.File
 
 /** Video player with built-in controls. Pauses when the app goes to the background. */
@@ -156,12 +157,20 @@ fun NoteScreen(
                 IconButton(onClick = onBack) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White)
                 }
-                Text(
-                    text = if (justRecorded) "Saved" else formatDateTime(note.createdAt),
-                    color = Color.White,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f),
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = if (justRecorded) "Saved" else formatDateTime(note.createdAt),
+                        color = Color.White,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    note.location?.let {
+                        Text(
+                            text = it.placeName ?: String.format(Locale.getDefault(), "%.4f, %.4f", it.lat, it.lon),
+                            color = Color.White.copy(alpha = 0.8f),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
                 IconButton(onClick = { showTags = true }) {
                     Icon(Icons.Filled.Sell, "Tags", tint = Color.White)
                 }

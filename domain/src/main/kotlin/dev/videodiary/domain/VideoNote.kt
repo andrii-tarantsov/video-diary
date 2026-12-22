@@ -20,4 +20,6 @@ data class VideoNote(
     val syncError: String?,
     val moodModel: String?,
     val moodUser: String?,
+    /** Null if the place was not known when the note was recorded. */
+    val location: GeoPoint? = null,
 )

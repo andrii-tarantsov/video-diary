@@ -15,6 +15,14 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
 @Serializable
+data class RemoteLocation(
+    val lat: Double,
+    val lon: Double,
+    val precision: String,
+    @SerialName("place_name") val placeName: String? = null,
+)
+
+@Serializable
 data class RemoteNewVideo(
     val id: String,
     @SerialName("recorded_at") val recordedAt: String,
@@ -22,6 +30,7 @@ data class RemoteNewVideo(
     @SerialName("size_bytes") val sizeBytes: Long,
     @SerialName("content_type") val contentType: String,
     val tags: List<String>,
+    val location: RemoteLocation? = null,
 )
 
 @Serializable
@@ -43,6 +52,7 @@ data class RemoteVideo(
     val tags: List<RemoteTag> = emptyList(),
     val transcript: RemoteTranscriptState = RemoteTranscriptState("none"),
     val mood: RemoteMood = RemoteMood(),
+    val location: RemoteLocation? = null,
 )
 
 @Serializable

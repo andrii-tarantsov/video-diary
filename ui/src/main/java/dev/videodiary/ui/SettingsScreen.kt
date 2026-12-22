@@ -12,6 +12,14 @@ import androidx.compose.foundation.layout.FlowRow
 import dev.videodiary.design.Background
 import androidx.compose.material3.TextButton
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -60,6 +68,7 @@ fun SettingsScreen(
     actions: AccountActions,
     /** Returns false if the home screen cannot add a widget on request. */
     onAddWidget: () -> Boolean,
+    location: LocationSettings,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -84,6 +93,7 @@ fun SettingsScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
             SyncSection(account, actions)
+            LocationSection(location)
             Text("Quick recording", style = MaterialTheme.typography.titleMedium)
             TextButton(onClick = {
                 if (!onAddWidget()) {
@@ -143,6 +153,42 @@ fun SettingsScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun LocationSection(location: LocationSettings) {
+    val context = LocalContext.current
+    var granted by remember { mutableStateOf(locationGranted(context)) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        granted = locationGranted(context)
+        if (!granted) Toast.makeText(context, "Allow location in the app settings", Toast.LENGTH_LONG).show()
+    }
+    // The permission may have been changed in the system settings.
+    LifecycleResumeEffect(Unit) {
+        granted = locationGranted(context)
+        onPauseOrDispose { }
+    }
+
+    Text("Location", style = MaterialTheme.typography.titleMedium)
+    if (!granted) {
+        TextButton(onClick = { launcher.launch(locationPermissions(location.exact)) }) { Text("Allow location") }
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = location.exact, role = Role.Switch) { exact ->
+                location.onExactChange(exact)
+                if (exact) launcher.launch(locationPermissions(true))
+            }
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text("Exact location", style = MaterialTheme.typography.bodyLarge)
+            Text("Off: rounded to about 1 km", style = MaterialTheme.typography.bodySmall)
+        }
+        Switch(checked = location.exact, onCheckedChange = null)
     }
 }
 

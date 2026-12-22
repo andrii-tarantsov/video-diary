@@ -30,6 +30,9 @@ private val helpSections = listOf(
     "Saving" to "A recording is saved as soon as it stops, and the saved video opens. " +
         "Press Play to watch it, or delete it. If you leave the app " +
         "in the middle of a recording, the part recorded so far is kept.",
+    "Location" to "With your permission the app saves where each video was recorded and shows the place above the " +
+        "video. By default the position is rounded to about 1 km; Settings has a switch for the exact one. " +
+        "The place goes to your account with the video.",
     "Tags" to "Every video gets a tag with its date and time. Open a video and tap the tag icon " +
         "to add your own tags, remove tags, or pick tags you used before.",
     "Mood" to "Open a video and tap a face to say how you felt. With transcripts turned on, the app also suggests " +

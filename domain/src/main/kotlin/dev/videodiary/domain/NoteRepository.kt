@@ -8,7 +8,7 @@ interface NoteRepository {
     fun observeNotes(): Flow<List<VideoNote>>
 
     /** Stores a finished recording with the default date tag. Null if the file is not a video; it is then deleted. */
-    suspend fun addRecording(file: File, createdAt: Long): Long?
+    suspend fun addRecording(file: File, createdAt: Long, location: GeoPoint?): Long?
 
     suspend fun updateTags(id: Long, tags: List<String>)
 

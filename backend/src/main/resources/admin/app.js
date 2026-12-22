@@ -42,6 +42,11 @@ function card(video) {
   right.append(element('h2', new Date(video.recorded_at).toLocaleString()));
   right.append(element('div',
     `${Math.round(video.duration_ms / 1000)} s · ${video.status} · language: ${video.language ?? 'not detected'}`, 'meta'));
+  const place = video.location;
+  if (place) {
+    right.append(element('div',
+      `${place.place_name ?? ''} ${place.lat}, ${place.lon} (${place.precision === 'exact' ? 'exact' : 'approximate'})`, 'meta'));
+  }
   if (video.transcript === null) right.append(element('p', 'No transcript.', 'note'));
   else right.append(element('div', video.transcript || 'No speech was recognised.', 'transcript'));
 

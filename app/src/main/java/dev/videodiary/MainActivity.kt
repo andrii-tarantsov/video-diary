@@ -13,6 +13,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.videodiary.ui.DiaryApp
 import dev.videodiary.ui.AccountViewModel
 import dev.videodiary.ui.LibraryViewModel
+import dev.videodiary.ui.LocationSettings
 import dev.videodiary.ui.NoteViewModel
 import dev.videodiary.capture.CameraController
 import androidx.lifecycle.viewmodel.initializer
@@ -38,6 +39,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val themeName by container.settings.theme.collectAsStateWithLifecycle()
             val backgroundName by container.settings.background.collectAsStateWithLifecycle()
+            val exactLocation by container.settings.exactLocation.collectAsStateWithLifecycle()
             val theme = ColorTheme.of(themeName)
             val background = Background.of(backgroundName)
             VideoDiaryTheme(theme, background) {
@@ -65,6 +67,12 @@ class MainActivity : ComponentActivity() {
                     onBackgroundChange = { container.settings.setBackground(it.name) },
                     onAddWidget = { RecordWidget.pin(this@MainActivity) },
                     recordRequests = recordRequests,
+                    location = LocationSettings(
+                        exact = exactLocation,
+                        onExactChange = container.settings::setExactLocation,
+                        asked = { container.settings.locationAsked },
+                        onAsked = { container.settings.locationAsked = true },
+                    ),
                 )
             }
         }

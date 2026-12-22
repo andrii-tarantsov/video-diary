@@ -110,6 +110,12 @@ class SyncEngine(
                 sizeBytes = file.length(),
                 contentType = "video/mp4",
                 tags = Tags.decode(note.tags),
+                location = if (note.lat != null && note.lon != null) {
+                    val precision = if (note.locationExact) "exact" else "coarse"
+                    RemoteLocation(note.lat, note.lon, precision, note.placeName)
+                } else {
+                    null
+                },
             ),
         )
     } catch (e: ApiException) {
@@ -226,6 +232,10 @@ class SyncEngine(
                     moodModel = video.mood.detected,
                     moodUser = video.mood.user,
                     syncedMoodUser = video.mood.user,
+                    lat = video.location?.lat,
+                    lon = video.location?.lon,
+                    locationExact = video.location?.precision == "exact",
+                    placeName = video.location?.placeName,
                 ),
             )
         }
