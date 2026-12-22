@@ -1,5 +1,8 @@
 package dev.videodiary.ui
 
+import dev.videodiary.design.Skin
+import dev.videodiary.design.Scene
+import dev.videodiary.design.SkinScreen
 import dev.videodiary.design.Background
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.scaleIn
@@ -46,6 +49,8 @@ fun DiaryApp(
     notesModel: NoteViewModel,
     account: AccountViewModel,
     camera: (Context) -> CameraController,
+    skin: Skin,
+    onSkinChange: (Skin) -> Unit,
     theme: ColorTheme,
     onThemeChange: (ColorTheme) -> Unit,
     background: Background,
@@ -130,7 +135,10 @@ fun DiaryApp(
             }
         }
 
-        Screen.Settings -> SettingsScreen(
+        Screen.Settings -> SkinScreen(Scene.Hyperspace, shade = 0.65f) {
+            SettingsScreen(
+            selectedSkin = skin,
+            onSelectSkin = onSkinChange,
             selectedTheme = theme,
             onSelectTheme = onThemeChange,
             selectedBackground = background,
@@ -141,8 +149,9 @@ fun DiaryApp(
             location = location,
             onBack = { screen = Screen.Library },
         )
+        }
 
-        Screen.Help -> HelpScreen(onBack = { screen = Screen.Library })
+        Screen.Help -> SkinScreen(Scene.Planet, shade = 0.65f) { HelpScreen(onBack = { screen = Screen.Library }) }
 
         Screen.Record -> RecordScreen(
             camera = camera,

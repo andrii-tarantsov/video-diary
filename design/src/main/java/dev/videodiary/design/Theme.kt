@@ -1,5 +1,6 @@
 package dev.videodiary.design
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
@@ -115,7 +116,14 @@ fun colorSchemeFor(theme: ColorTheme, dark: Boolean, context: Context): ColorSch
 }
 
 @Composable
-fun VideoDiaryTheme(theme: ColorTheme, background: Background, content: @Composable () -> Unit) {
+fun VideoDiaryTheme(theme: ColorTheme, background: Background, skin: Skin, content: @Composable () -> Unit) {
+    if (skin == Skin.Cockpit) {
+        // A skin brings its own colours; the theme and the background belong to Classic.
+        CompositionLocalProvider(LocalSkin provides skin) {
+            MaterialTheme(colorScheme = CockpitColors, shapes = CockpitShapes, typography = CockpitTypography, content = content)
+        }
+        return
+    }
     val dark = isSystemInDarkTheme()
     val scheme = colorSchemeFor(theme, dark, LocalContext.current)
     val chosen = (if (dark) background.dark else background.light)?.let { Color(it) } ?: scheme.background

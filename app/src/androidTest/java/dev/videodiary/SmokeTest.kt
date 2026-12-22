@@ -151,6 +151,31 @@ class SmokeTest {
             )
             waitFor(By.text("Saved"))
             screenshot("8-saved-after-interruption")
+
+            // The other look: every main screen, then back to Classic.
+            waitFor(By.desc("Back")).click()
+            chooseLook("Cockpit")
+            waitFor(By.desc("Tags view")).click()
+            waitFor(By.text("Search tags"))
+            SystemClock.sleep(1_500)
+            screenshot("9a-cockpit-tags")
+            waitFor(By.desc("Calendar view")).click()
+            waitFor(By.descStartsWith("Note "))
+            screenshot("9b-cockpit-calendar")
+            waitFor(By.desc("By tag view")).click()
+            waitFor(By.descStartsWith("Folder smoke"))
+            // The folder stayed open from the Classic look.
+            waitFor(By.descStartsWith("Note "))
+            screenshot("9c-cockpit-folders")
+            waitFor(By.desc("Record")).click()
+            waitFor(By.desc("Stop recording"))
+            SystemClock.sleep(3_000)
+            screenshot("9d-cockpit-record")
+            waitFor(By.desc("Stop recording")).click()
+            waitFor(By.text("Saved"))
+            waitFor(By.desc("Back")).click()
+            chooseLook("Classic")
+            waitFor(By.desc("Record"))
         }
     }
 
@@ -169,6 +194,23 @@ class SmokeTest {
             waitFor(By.text("Delete")).click()
             waitFor(By.desc("Record"))
         }
+    }
+
+    /** Picks a look in the settings and returns to the list. */
+    private fun chooseLook(name: String) {
+        waitFor(By.desc("Settings")).click()
+        waitFor(By.text("Quick recording"))
+        // The looks are below the account and location sections.
+        repeat(3) {
+            if (!device.hasObject(By.desc("Look $name"))) {
+                device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4, device.displayWidth / 2, device.displayHeight / 4, 20)
+                SystemClock.sleep(1_000)
+            }
+        }
+        waitFor(By.desc("Look $name")).click()
+        SystemClock.sleep(1_000)
+        screenshot("9-settings-$name")
+        waitFor(By.desc("Back")).click()
     }
 
     private fun startRecording() {

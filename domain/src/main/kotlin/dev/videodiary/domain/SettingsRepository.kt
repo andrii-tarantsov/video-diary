@@ -10,6 +10,10 @@ interface SettingsRepository {
     fun setTheme(name: String)
     fun setBackground(name: String)
 
+    /** The whole look of the app; null if the user has not chosen one. */
+    val skin: StateFlow<String?>
+    fun setSkin(name: String)
+
     /** Save the exact coordinates of a recording instead of approximate ones. */
     val exactLocation: StateFlow<Boolean>
     fun setExactLocation(value: Boolean)

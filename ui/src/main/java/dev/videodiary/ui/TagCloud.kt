@@ -2,6 +2,8 @@
 
 package dev.videodiary.ui
 
+import dev.videodiary.design.skinShape
+import dev.videodiary.design.skinPanelColor
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.exponentialDecay
@@ -59,8 +61,9 @@ fun TagCloud(
 
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = skinShape(RoundedCornerShape(28.dp)),
+        color = skinPanelColor(MaterialTheme.colorScheme.surfaceContainerHigh),
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

@@ -26,6 +26,14 @@ class SettingsStore(context: Context) : SyncMemory, SettingsRepository {
         backgroundState.value = name
     }
 
+    private val skinState = MutableStateFlow(prefs.getString(KEY_SKIN, null))
+    override val skin: StateFlow<String?> = skinState
+
+    override fun setSkin(name: String) {
+        prefs.edit().putString(KEY_SKIN, name).apply()
+        skinState.value = name
+    }
+
     private val exactLocationState = MutableStateFlow(prefs.getBoolean(KEY_EXACT_LOCATION, false))
     override val exactLocation: StateFlow<Boolean> = exactLocationState
 
@@ -58,6 +66,7 @@ class SettingsStore(context: Context) : SyncMemory, SettingsRepository {
 
     private companion object {
         const val KEY_THEME = "theme"
+        const val KEY_SKIN = "skin"
         const val KEY_BACKGROUND = "background"
         const val KEY_EXACT_LOCATION = "exact_location"
         const val KEY_LOCATION_ASKED = "location_asked"

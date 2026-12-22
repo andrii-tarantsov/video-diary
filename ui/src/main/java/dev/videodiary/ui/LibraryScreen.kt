@@ -2,6 +2,16 @@
 
 package dev.videodiary.ui
 
+import dev.videodiary.design.LocalSkin
+import dev.videodiary.design.Skin
+import dev.videodiary.design.SkinScreen
+import dev.videodiary.design.Scene
+import dev.videodiary.design.skinShape
+import dev.videodiary.design.skinScreenColor
+import dev.videodiary.design.skinTopBarColors
+import dev.videodiary.design.CockpitConsole
+import dev.videodiary.design.ConsoleKey
+import androidx.compose.foundation.BorderStroke
 import dev.videodiary.design.PopIn
 import dev.videodiary.domain.TagGroup
 import dev.videodiary.domain.TagOrder
@@ -147,9 +157,14 @@ fun LibraryScreen(
         selectedTags + tagCounts.map { it.tag }.filter { it !in selectedTags }.take(QUICK_TAGS)
     }
 
+    val cockpit = LocalSkin.current == Skin.Cockpit
+    SkinScreen(if (view == LibraryView.CALENDAR) Scene.Planet else Scene.Hyperspace) {
     Scaffold(
+        containerColor = skinScreenColor(),
+        contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = {
             TopAppBar(
+                colors = skinTopBarColors(),
                 title = { Text("Video Diary", fontWeight = FontWeight.SemiBold) },
                 actions = {
                     IconButton(onClick = onOpenCalendar) {
@@ -165,7 +180,15 @@ fun LibraryScreen(
             )
         },
         bottomBar = {
-            NavigationBar {
+            if (cockpit) {
+                CockpitConsole(
+                    keys = LibraryView.entries.map { entry ->
+                        ConsoleKey(entry.label.uppercase(), "${entry.label} view", view == entry) { onViewChange(entry) }
+                    },
+                    recordDescription = "Record",
+                    onRecord = onRecord,
+                )
+            } else NavigationBar {
                 LibraryView.entries.forEach { entry ->
                     NavigationBarItem(
                         selected = view == entry,
@@ -179,7 +202,8 @@ fun LibraryScreen(
             }
         },
         floatingActionButton = {
-            PopIn(delayMillis = 150) {
+            // The cockpit has its record button on the console.
+            if (!cockpit) PopIn(delayMillis = 150) {
                 ExtendedFloatingActionButton(
                     onClick = onRecord,
                     icon = { Icon(Icons.Filled.Videocam, contentDescription = "Record") },
@@ -266,7 +290,8 @@ fun LibraryScreen(
                             month = week.month
                             item(key = "month ${week.month}", span = { GridItemSpan(maxLineSpan) }) {
                                 Text(
-                                    text = formatMonth(week.month),
+                                    text = if (cockpit) "[ ${formatMonth(week.month)} ]" else formatMonth(week.month),
+                                    color = if (cockpit) MaterialTheme.colorScheme.primary else Color.Unspecified,
                                     style = MaterialTheme.typography.titleLarge,
                                     modifier = Modifier.animateItem().padding(top = 8.dp),
                                 )
@@ -288,17 +313,18 @@ fun LibraryScreen(
                             OrderChips(state.tagOrder, onTagOrder, Modifier.animateItem())
                         }
                     }
-                    state.tagGroups.forEach { group ->
+                    state.tagGroups.forEachIndexed { index, group ->
                         val folder = group.tag ?: UNTAGGED
                         val open = folder in state.openFolders
                         item(key = "folder $folder", span = { GridItemSpan(maxLineSpan) }) {
-                            TagFolder(group, open, onClick = { onToggleFolder(folder) }, Modifier.animateItem())
+                            TagFolder(index, group, open, onClick = { onToggleFolder(folder) }, Modifier.animateItem())
                         }
                         if (open) items(group.notes, key = { "$folder/${it.id}" }) { Card(it) }
                     }
                 }
             }
         }
+    }
     }
 }
 
@@ -354,8 +380,9 @@ private fun OrderChips(order: TagOrder, onChange: (TagOrder) -> Unit, modifier: 
 
 /** One tag with the number of its videos. A tap opens and closes it. */
 @Composable
-private fun TagFolder(group: TagGroup, open: Boolean, onClick: () -> Unit, modifier: Modifier) {
+private fun TagFolder(index: Int, group: TagGroup, open: Boolean, onClick: () -> Unit, modifier: Modifier) {
     val name = group.tag ?: "No tags"
+    val cockpit = LocalSkin.current == Skin.Cockpit
     val turn by animateTurn(if (open) 180f else 0f, label = "folder")
     Surface(
         onClick = onClick,
@@ -363,8 +390,18 @@ private fun TagFolder(group: TagGroup, open: Boolean, onClick: () -> Unit, modif
             contentDescription = "Folder $name, ${group.notes.size}"
             stateDescription = if (open) "Open" else "Closed"
         },
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = skinShape(RoundedCornerShape(16.dp)),
+        color = when {
+            !cockpit -> MaterialTheme.colorScheme.surfaceVariant
+            open -> MaterialTheme.colorScheme.primary
+            else -> MaterialTheme.colorScheme.surface.copy(alpha = 0.75f)
+        },
+        contentColor = when {
+            !cockpit -> MaterialTheme.colorScheme.onSurfaceVariant
+            open -> MaterialTheme.colorScheme.onPrimary
+            else -> MaterialTheme.colorScheme.onSurface
+        },
+        border = if (cockpit) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
@@ -372,6 +409,13 @@ private fun TagFolder(group: TagGroup, open: Boolean, onClick: () -> Unit, modif
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             val color = group.tag?.let { tagColor(it) } ?: MaterialTheme.colorScheme.outline
+            if (cockpit) {
+                Text(
+                    "[$index]",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (open) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.tertiary,
+                )
+            }
             Box(Modifier.size(12.dp).background(color, CircleShape))
             Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Text(group.notes.size.toString(), style = MaterialTheme.typography.titleMedium)
@@ -437,7 +481,7 @@ private fun DateChip(range: Pair<Long, Long>, onClear: () -> Unit) {
 private fun AllTagsChip(onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
+            .clip(skinShape(RoundedCornerShape(50)))
             .background(MaterialTheme.colorScheme.primaryContainer)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 7.dp),
@@ -487,12 +531,17 @@ private fun NoteCard(
     val tags = note.tags.filterNot(Tags::isDefaultTag)
     val percent = state.upload?.takeIf { it.first == note.uuid && !note.uploaded }?.second
 
+    val cockpit = LocalSkin.current == Skin.Cockpit
+    val cardShape = skinShape(RoundedCornerShape(14.dp))
     Box(
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(3f / 4f)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(cardShape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
+            .then(
+                if (cockpit) Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, cardShape) else Modifier,
+            )
             .clickable(onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = "Note $label" },
     ) {

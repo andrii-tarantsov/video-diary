@@ -1,5 +1,9 @@
 package dev.videodiary
 
+import android.graphics.Color
+import androidx.activity.SystemBarStyle
+import androidx.compose.runtime.LaunchedEffect
+import dev.videodiary.design.Skin
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -41,8 +45,19 @@ class MainActivity : ComponentActivity() {
             val backgroundName by container.settings.background.collectAsStateWithLifecycle()
             val exactLocation by container.settings.exactLocation.collectAsStateWithLifecycle()
             val theme = ColorTheme.of(themeName)
+            val skinName by container.settings.skin.collectAsStateWithLifecycle()
+            val skin = Skin.of(skinName)
+            // The cockpit is dark, so its status bar icons are light whatever the mode of the phone.
+            LaunchedEffect(skin) {
+                if (skin == Skin.Cockpit) {
+                    val bars = SystemBarStyle.dark(Color.TRANSPARENT)
+                    enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+                } else {
+                    enableEdgeToEdge()
+                }
+            }
             val background = Background.of(backgroundName)
-            VideoDiaryTheme(theme, background) {
+            VideoDiaryTheme(theme, background, skin) {
                 val library: LibraryViewModel = viewModel(
                     factory = viewModelFactory {
                         initializer { LibraryViewModel(container.notes, container.sync, createSavedStateHandle()) }
@@ -61,6 +76,8 @@ class MainActivity : ComponentActivity() {
                     notesModel = notes,
                     account = account,
                     camera = { context -> CameraController(context, container.videosDir) },
+                    skin = skin,
+                    onSkinChange = { container.settings.setSkin(it.name) },
                     theme = theme,
                     onThemeChange = { container.settings.setTheme(it.name) },
                     background = background,

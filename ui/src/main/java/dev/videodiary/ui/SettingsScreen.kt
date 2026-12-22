@@ -2,6 +2,9 @@
 
 package dev.videodiary.ui
 
+import dev.videodiary.design.Skin
+import dev.videodiary.design.skinScreenColor
+import dev.videodiary.design.skinTopBarColors
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -60,6 +63,8 @@ import dev.videodiary.design.colorSchemeFor
 /** App settings. New settings are added as new sections of the column. */
 @Composable
 fun SettingsScreen(
+    selectedSkin: Skin,
+    onSelectSkin: (Skin) -> Unit,
     selectedTheme: ColorTheme,
     onSelectTheme: (ColorTheme) -> Unit,
     selectedBackground: Background,
@@ -75,8 +80,11 @@ fun SettingsScreen(
     val dark = isSystemInDarkTheme()
 
     Scaffold(
+        containerColor = skinScreenColor(),
+        contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = {
             TopAppBar(
+                colors = skinTopBarColors(),
                 title = { Text("Settings", fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -100,6 +108,23 @@ fun SettingsScreen(
                     Toast.makeText(context, "Add the widget from the home screen", Toast.LENGTH_LONG).show()
                 }
             }) { Text("Add record button to home screen") }
+            Text("Look", style = MaterialTheme.typography.titleMedium)
+            Skin.values().forEach { skin ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(role = Role.RadioButton) { onSelectSkin(skin) }
+                        .semantics(mergeDescendants = true) { contentDescription = "Look ${skin.label}" }
+                        .padding(vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(selected = skin == selectedSkin, onClick = null)
+                    Spacer(Modifier.width(16.dp))
+                    Text(skin.label, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+            // Theme and background are choices of the Classic look.
+            if (selectedSkin != Skin.Classic) return@Column
             Text("Theme", style = MaterialTheme.typography.titleMedium)
 
             ColorTheme.values()

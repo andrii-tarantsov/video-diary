@@ -2,6 +2,8 @@
 
 package dev.videodiary.ui
 
+import dev.videodiary.design.skinScreenColor
+import dev.videodiary.design.skinTopBarColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -52,6 +54,8 @@ private val helpSections = listOf(
         "changes the view.",
     "Find" to "With several tags chosen you see the videos that have at least one of them. Tap a chosen tag again " +
         "to remove it. The background colour is chosen in Settings.",
+    "Look" to "Settings has two looks: Classic, with a colour theme and a background of your choice, and Cockpit, " +
+        "the bridge of a spaceship.",
     "Dates" to "The calendar icon at the top selects one day or a range of days. " +
         "Dates and tags work together. The cross on the date chip clears the dates.",
     "Settings" to "The gear icon opens the settings: your account, synchronisation and the colour theme.",
@@ -72,8 +76,11 @@ fun HelpScreen(onBack: () -> Unit) {
     val version = remember(context) { context.appVersion() }
 
     Scaffold(
+        containerColor = skinScreenColor(),
+        contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = {
             TopAppBar(
+                colors = skinTopBarColors(),
                 title = { Text("How to use", fontWeight = FontWeight.SemiBold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {

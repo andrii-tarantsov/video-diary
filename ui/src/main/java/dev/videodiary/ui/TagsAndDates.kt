@@ -2,6 +2,7 @@
 
 package dev.videodiary.ui
 
+import dev.videodiary.design.skinShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -76,7 +77,7 @@ fun TagChip(
     val fill = if (selected) color else MaterialTheme.colorScheme.surface.faded()
     val content = (if (selected) Color.White else MaterialTheme.colorScheme.onSurface).faded()
     val countColor = (if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant).faded()
-    val shape = RoundedCornerShape(50)
+    val shape = skinShape(RoundedCornerShape(50))
     Row(
         modifier = modifier
             .clip(shape)

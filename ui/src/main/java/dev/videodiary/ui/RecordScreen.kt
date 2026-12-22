@@ -1,5 +1,7 @@
 package dev.videodiary.ui
 
+import dev.videodiary.design.SkinCameraFrame
+import dev.videodiary.design.skinShape
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -248,6 +250,7 @@ private fun CameraView(
 
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
+        SkinCameraFrame()
 
         Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
             // Top bar: back, camera switch and timer.
@@ -267,7 +270,7 @@ private fun CameraView(
                 Spacer(Modifier.weight(1f))
                 if (isRecording) {
                     Surface(
-                        shape = RoundedCornerShape(50),
+                        shape = skinShape(RoundedCornerShape(50)),
                         color = Color.Black.copy(alpha = 0.5f),
                     ) {
                         Row(
