@@ -109,6 +109,17 @@ interface SyncDao {
     @Query("UPDATE video_notes SET uploaded = 1, uploadUrl = NULL WHERE id = :id")
     suspend fun setUploaded(id: Long)
 
+    /** Forgets the server: notes with a file on this phone become local notes again. */
+    @Query(
+        "UPDATE video_notes SET remoteId = NULL, remoteVersion = 0, syncedTags = '', uploadUrl = NULL, uploaded = 0, " +
+            "remoteStatus = NULL, transcriptStatus = NULL, syncError = NULL",
+    )
+    suspend fun resetAll()
+
+    /** Notes that exist on the server only, and markers of deletions. */
+    @Query("DELETE FROM video_notes WHERE filePath = '' OR deletedAt IS NOT NULL")
+    suspend fun removeWithoutFile()
+
     @Query("UPDATE video_notes SET syncError = :error WHERE id = :id")
     suspend fun setError(id: Long, error: String)
 }

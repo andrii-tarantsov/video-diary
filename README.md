@@ -16,16 +16,17 @@ A simple Android proof of concept: record a short video and save it to a diary w
 - A blinking REC indicator while recording.
 - Full-screen playback and deletion.
 - Storage on the phone (Room for metadata, video files in the app's internal storage).
+- Optional account: upload, synchronisation between phones, transcripts, automatic tags and search in transcripts.
 
-## Architecture for a future server
+## Architecture
 
-All data access goes through the `NoteRepository` interface
-(`app/src/main/java/dev/videodiary/data/NoteRepository.kt`). Right now it is implemented by
-`LocalNoteRepository`. To add a server:
+- `app/`: notes are stored on the phone first (`NoteRepository`, Room). The `sync` package copies them to the server:
+  notes are identified by `uuid`, tags changed on both sides are merged, deletions are propagated.
+- `backend/`: API and worker, see `backend/README.md`.
+- `infra/`: Terraform for Google Cloud, see `infra/README.md`.
+- `docs/decision-log.md`: decisions and their reasons.
 
-1. Add a sync layer around `NoteRepository` and swap it in `AppContainer`.
-2. Identify notes by `uuid`, link them to server records with `remoteId`.
-3. Resolve changes with `updatedAt`; propagate deletions using `deletedAt`.
+The app builds without a server configuration and then works on the phone only.
 
 ## Stack
 

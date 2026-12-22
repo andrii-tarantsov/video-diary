@@ -23,6 +23,7 @@ import java.sql.DriverManager
 import java.time.Duration
 import java.util.Base64
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.zip.CRC32C
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -52,6 +53,8 @@ fun main() {
         openAi?.let(::OpenAiTagger) ?: Tagger { _, _, _ -> listOf(SuggestedTag("auto tag", 0.9f)) },
     )
     val worker = Executors.newSingleThreadExecutor()
+    val maintenance = Maintenance(db, store)
+    Executors.newSingleThreadScheduledExecutor().scheduleWithFixedDelay({ maintenance.run() }, 2, 2, TimeUnit.SECONDS)
     val services = Services(
         AccountRepository(db, "dev"), VideoRepository(db),
         { token -> token.takeIf { it.startsWith("user-") }?.let { Identity("dev", it, "$it@example.com") } },

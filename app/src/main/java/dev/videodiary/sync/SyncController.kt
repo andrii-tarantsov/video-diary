@@ -42,7 +42,7 @@ data class SyncStatus(
 /** Entry point of the synchronisation for the UI and for background work. */
 class SyncController private constructor(
     private val context: Context,
-    dao: SyncDao,
+    private val dao: SyncDao,
     private val settings: SettingsStore,
     private val auth: Auth,
 ) {
@@ -65,6 +65,16 @@ class SyncController private constructor(
     suspend fun signOut() {
         auth.signOut()
         state.value = SyncStatus()
+    }
+
+    /** Deletes the account with everything on the server. Recordings made on this phone stay here. */
+    suspend fun deleteAccount() = mutex.withLock {
+        api.deleteAccount()
+        dao.removeWithoutFile()
+        dao.resetAll()
+        settings.accountId = null
+        settings.cursor = null
+        signOut()
     }
 
     fun setWifiOnly(value: Boolean) {

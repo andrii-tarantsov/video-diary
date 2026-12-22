@@ -39,11 +39,16 @@ private val helpSections = listOf(
         "Tap a selected tag again to remove it from the filter.",
     "Dates" to "The calendar icon selects one day or a range of days. " +
         "Dates and tags work together. The cross on the date chip clears the dates.",
-    "Settings" to "The gear icon opens the settings, where you choose the colour theme.",
+    "Settings" to "The gear icon opens the settings: your account, synchronisation and the colour theme.",
+    "Account and sync" to "Sign in with Google in the settings to back up your videos and see them on your other devices. " +
+        "Videos are uploaded on Wi-Fi only, unless you change it. Without an account the app works on this phone only.",
+    "Transcripts and search" to "If you turn on transcripts in the settings, the app writes down what you say in new " +
+        "recordings and suggests tags. Open the tags of a video to read the transcript. The search field on the main " +
+        "screen finds videos by the words you said.",
     "Play and delete" to "Tap a video to play it full screen. " +
-        "The bin icon deletes the video permanently after you confirm.",
-    "Storage" to "Videos stay on this phone, inside the app. " +
-        "Uninstalling the app deletes all recordings.",
+        "The bin icon deletes the video after you confirm, also from your account.",
+    "Storage" to "Videos are kept inside the app. Uninstalling the app deletes every recording " +
+        "that has not been uploaded to your account.",
 )
 
 @Composable

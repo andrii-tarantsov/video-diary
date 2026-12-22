@@ -83,6 +83,10 @@ class ServerApi(baseUrl: String, private val token: suspend () -> String) {
     suspend fun setAiProcessing(enabled: Boolean): RemoteAccount =
         call("PATCH", "v1/me", """{"ai_processing_enabled":$enabled}""")
 
+    suspend fun deleteAccount() {
+        request("DELETE", "v1/me")
+    }
+
     suspend fun create(video: RemoteNewVideo): RemoteVideo = call("POST", "v1/videos", json.encodeToString(video))
 
     suspend fun video(id: String): RemoteVideo = call("GET", "v1/videos/$id")

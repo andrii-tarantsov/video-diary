@@ -18,6 +18,7 @@ import java.io.File
 import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -42,9 +43,15 @@ class SyncFlowTest {
             waitFor(By.desc("Settings")).click()
             waitFor(By.text("Sign in with Google")).click()
             waitFor(By.text("Signed in as ${BuildConfig.DEV_TOKEN}"))
-            waitFor(By.desc("Upload videos on Wi-Fi only")).click()
-            waitFor(By.desc("Transcripts and automatic tags").enabled(true)).click()
-            waitFor(By.text("Turn on")).click()
+            // An earlier run may have left the switches in the wanted position.
+            val wifiOnly = waitFor(By.desc("Upload videos on Wi-Fi only"))
+            if (wifiOnly.isChecked) wifiOnly.click()
+            waitFor(By.textStartsWith("Synchronised "))
+            val transcripts = waitFor(By.desc("Transcripts and automatic tags").enabled(true))
+            if (!transcripts.isChecked) {
+                transcripts.click()
+                waitFor(By.text("Turn on")).click()
+            }
             waitFor(By.desc("Transcripts and automatic tags").checked(true))
             waitFor(By.textStartsWith("Synchronised "))
             screenshot("s1-settings")
@@ -91,6 +98,19 @@ class SyncFlowTest {
             waitFor(By.desc("Delete"))
             Thread.sleep(3_000)
             screenshot("s5-remote-player")
+            waitFor(By.desc("Back")).click()
+
+            // After the deletion of the account the videos of this phone stay, the others are gone.
+            waitFor(By.desc("Settings")).click()
+            waitFor(By.text("Delete account")).click()
+            waitFor(By.text("Delete")).click()
+            waitFor(By.text("Sign in with Google"))
+            waitFor(By.desc("Back")).click()
+            waitFor(By.text("All tags")).click()
+            waitFor(By.text("Search tags"))
+            Thread.sleep(1_000)
+            screenshot("s6-account-deleted")
+            assertFalse("A video of the other phone is still shown", device.hasObject(By.text(tag)))
         }
     }
 

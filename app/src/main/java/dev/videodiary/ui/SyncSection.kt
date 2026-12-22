@@ -73,6 +73,34 @@ fun SyncSection(sync: SyncController?) {
             TextButton(onClick = { sync.request() }, enabled = !status.running) { Text("Sync now") }
             TextButton(onClick = { run { sync.signOut() } }) { Text("Sign out") }
         }
+        DeleteAccountButton { run { sync.deleteAccount() } }
+    }
+}
+
+@Composable
+private fun DeleteAccountButton(onConfirm: () -> Unit) {
+    var ask by remember { mutableStateOf(false) }
+    TextButton(onClick = { ask = true }) {
+        Text("Delete account", color = MaterialTheme.colorScheme.error)
+    }
+    if (ask) {
+        AlertDialog(
+            onDismissRequest = { ask = false },
+            title = { Text("Delete your account?") },
+            text = {
+                Text(
+                    "All videos, transcripts and tags on the server are deleted. This cannot be undone. " +
+                        "Videos recorded on this phone stay on it. Videos from your other devices disappear from this phone.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    ask = false
+                    onConfirm()
+                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { ask = false }) { Text("Cancel") } },
+        )
     }
 }
 
