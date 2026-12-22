@@ -22,7 +22,7 @@ data class VideoNoteEntity(
     val durationMs: Long,
     /** Tags joined by a separator (see util/Tags). */
     val tags: String,
-    /** Note id on the server. Null until the note is synced. */
+    /** Note id on the server (equal to uuid). Null until the server has a record of the note. */
     val remoteId: String? = null,
     /** Globally unique id, assigned on the device. */
     @ColumnInfo(defaultValue = "''") val uuid: String,
@@ -33,6 +33,19 @@ data class VideoNoteEntity(
     /** Video size as displayed (rotation applied). 0 means unknown. */
     @ColumnInfo(defaultValue = "0") val width: Int = 0,
     @ColumnInfo(defaultValue = "0") val height: Int = 0,
+    /** Version of the server record that was applied last. */
+    @ColumnInfo(defaultValue = "0") val remoteVersion: Int = 0,
+    /** Tags as the server knows them. A difference from [tags] is a local change to be sent. */
+    @ColumnInfo(defaultValue = "''") val syncedTags: String = "",
+    /** Address of the open upload session, kept so that an interrupted upload continues. */
+    val uploadUrl: String? = null,
+    /** True when the server has the video file. */
+    @ColumnInfo(defaultValue = "0") val uploaded: Boolean = false,
+    /** Processing status and transcript status reported by the server. */
+    val remoteStatus: String? = null,
+    val transcriptStatus: String? = null,
+    /** Why the server did not accept the note; null if there was no error. */
+    val syncError: String? = null,
 )
 
 @Dao
@@ -52,6 +65,54 @@ interface VideoNoteDao {
     suspend fun markDeleted(id: Long, now: Long)
 }
 
+/** Queries of the sync engine. Updates are targeted, so that a concurrent change by the user is not lost. */
+@Dao
+interface SyncDao {
+
+    @Query("SELECT * FROM video_notes WHERE deletedAt IS NOT NULL")
+    suspend fun deleted(): List<VideoNoteEntity>
+
+    @Query(
+        "SELECT * FROM video_notes WHERE deletedAt IS NULL AND (remoteId IS NULL OR uploaded = 0 OR tags != syncedTags) " +
+            "ORDER BY createdAt",
+    )
+    suspend fun unsynced(): List<VideoNoteEntity>
+
+    @Query("SELECT * FROM video_notes WHERE uuid = :uuid")
+    suspend fun find(uuid: String): VideoNoteEntity?
+
+    @Insert
+    suspend fun insert(entity: VideoNoteEntity): Long
+
+    @Query("DELETE FROM video_notes WHERE id = :id")
+    suspend fun remove(id: Long)
+
+    /** Stores the state of the server record. Does nothing and returns 0 if the user has changed the tags meanwhile. */
+    @Query(
+        "UPDATE video_notes SET remoteId = uuid, remoteVersion = :version, remoteStatus = :status, " +
+            "transcriptStatus = :transcriptStatus, tags = :tags, syncedTags = :syncedTags, syncError = NULL " +
+            "WHERE id = :id AND tags = :expectedTags",
+    )
+    suspend fun applyRemote(
+        id: Long,
+        version: Int,
+        status: String,
+        transcriptStatus: String,
+        tags: String,
+        syncedTags: String,
+        expectedTags: String,
+    ): Int
+
+    @Query("UPDATE video_notes SET uploadUrl = :url WHERE id = :id")
+    suspend fun setUploadUrl(id: Long, url: String?)
+
+    @Query("UPDATE video_notes SET uploaded = 1, uploadUrl = NULL WHERE id = :id")
+    suspend fun setUploaded(id: Long)
+
+    @Query("UPDATE video_notes SET syncError = :error WHERE id = :id")
+    suspend fun setError(id: Long, error: String)
+}
+
 private val MIGRATION_1_2 = object : Migration(1, 2) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE video_notes ADD COLUMN uuid TEXT NOT NULL DEFAULT ''")
@@ -63,15 +124,33 @@ private val MIGRATION_1_2 = object : Migration(1, 2) {
     }
 }
 
-@Database(entities = [VideoNoteEntity::class], version = 2, exportSchema = false)
+private val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE video_notes ADD COLUMN remoteVersion INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE video_notes ADD COLUMN syncedTags TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE video_notes ADD COLUMN uploadUrl TEXT")
+        db.execSQL("ALTER TABLE video_notes ADD COLUMN uploaded INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE video_notes ADD COLUMN remoteStatus TEXT")
+        db.execSQL("ALTER TABLE video_notes ADD COLUMN transcriptStatus TEXT")
+        db.execSQL("ALTER TABLE video_notes ADD COLUMN syncError TEXT")
+        // Migration 1 to 2 wrote ids without hyphens; the server accepts the standard UUID form only.
+        db.execSQL(
+            "UPDATE video_notes SET uuid = substr(uuid, 1, 8) || '-' || substr(uuid, 9, 4) || '-' || " +
+                "substr(uuid, 13, 4) || '-' || substr(uuid, 17, 4) || '-' || substr(uuid, 21) WHERE length(uuid) = 32",
+        )
+    }
+}
+
+@Database(entities = [VideoNoteEntity::class], version = 3, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun videoNoteDao(): VideoNoteDao
+    abstract fun syncDao(): SyncDao
 
     companion object {
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "video_diary.db")
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
     }
 }

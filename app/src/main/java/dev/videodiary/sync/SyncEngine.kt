@@ -1,0 +1,218 @@
+package dev.videodiary.sync
+
+import android.util.Log
+import dev.videodiary.data.SyncDao
+import dev.videodiary.data.VideoNoteEntity
+import dev.videodiary.util.Tags
+import java.io.File
+import java.io.IOException
+import java.time.Duration
+import java.time.Instant
+import java.util.UUID
+
+/** What the engine remembers between runs. */
+interface SyncMemory {
+    /** Server account whose notes are on this phone. */
+    var accountId: String?
+    var cursor: String?
+}
+
+/** The notes on the phone belong to another account than the one that is signed in. */
+class OtherAccountException : Exception("This diary was synchronised with another account")
+
+data class SyncResult(
+    /** Videos wait for an unmetered network. */
+    val uploadsWaiting: Boolean,
+    /** The server is still working on videos that this phone knows. */
+    val processing: Boolean,
+)
+
+/**
+ * Combines tags changed on both sides. [base] is the last state known to both: what was added on either side stays,
+ * what was removed on either side goes.
+ */
+fun mergeTags(base: List<String>, local: List<String>, remote: List<String>): List<String> =
+    remote.filter { it in local || it !in base } + local.filter { it !in base && it !in remote }
+
+class SyncEngine(
+    private val dao: SyncDao,
+    private val api: ServerApi,
+    private val uploader: ResumableUploader,
+    private val memory: SyncMemory,
+) {
+    /** Sends local changes, then fetches changes made elsewhere. Throws IOException if a retry makes sense. */
+    suspend fun sync(uploadsAllowed: Boolean): SyncResult {
+        val account = api.account().id
+        if (memory.accountId != null && memory.accountId != account) throw OtherAccountException()
+        memory.accountId = account
+
+        for (note in dao.deleted()) {
+            try {
+                api.delete(note.uuid)
+            } catch (e: ApiException) {
+                // 404: the server never had the note, or it is already deleted there.
+                if (e.status != 404) throw e
+            }
+            dao.remove(note.id)
+        }
+
+        var waiting = false
+        for (note in dao.unsynced()) {
+            try {
+                if (!push(note, uploadsAllowed)) waiting = true
+            } catch (e: ApiException) {
+                if (e.status == 401) throw e
+                // One refused note does not stop the others.
+                Log.w(TAG, "Note ${note.uuid} was refused", e)
+                dao.setError(note.id, e.code)
+            }
+        }
+        return SyncResult(uploadsWaiting = waiting, processing = pull())
+    }
+
+    /** Returns false if the video file still has to be uploaded. */
+    private suspend fun push(note: VideoNoteEntity, uploadsAllowed: Boolean): Boolean {
+        val file = File(note.filePath)
+        if (note.remoteId == null) {
+            adopt(note, create(note, file), base = Tags.decode(note.tags))
+        }
+        var uploaded = note.uploaded
+        if (!uploaded && uploadsAllowed) {
+            upload(note, file)
+            uploaded = true
+        }
+        pushTags(note.uuid)
+        return uploaded
+    }
+
+    private suspend fun create(note: VideoNoteEntity, file: File): RemoteVideo = try {
+        api.create(
+            RemoteNewVideo(
+                id = note.uuid,
+                recordedAt = Instant.ofEpochMilli(note.createdAt).toString(),
+                durationMs = note.durationMs,
+                sizeBytes = file.length(),
+                contentType = "video/mp4",
+                tags = Tags.decode(note.tags),
+            ),
+        )
+    } catch (e: ApiException) {
+        // An earlier request was stored, but its answer was lost and the tags have changed since.
+        if (e.code != "id_taken") throw e
+        api.video(note.uuid)
+    }
+
+    private suspend fun upload(note: VideoNoteEntity, file: File) {
+        try {
+            val saved = note.uploadUrl
+            if (saved == null || !uploader.upload(file, saved)) {
+                val url = api.startUpload(note.uuid)
+                dao.setUploadUrl(note.id, url)
+                if (!uploader.upload(file, url)) throw IOException("The new upload session is gone")
+            }
+            api.completeUpload(note.uuid, file.length(), Crc32c.ofFile(file))
+        } catch (e: ApiException) {
+            // The session is of no use after a refusal; the next run starts a new one.
+            dao.setUploadUrl(note.id, null)
+            if (e.code != "already_uploaded") throw e
+        }
+        dao.setUploaded(note.id)
+    }
+
+    private suspend fun pushTags(uuid: String) {
+        repeat(MAX_CONFLICTS) {
+            val note = dao.find(uuid) ?: return
+            if (note.deletedAt != null || note.tags == note.syncedTags) return
+            try {
+                val sent = Tags.decode(note.tags)
+                adopt(note, api.setTags(uuid, note.remoteVersion, sent), base = sent)
+            } catch (e: ApiException) {
+                if (e.status != 412) throw e
+                adopt(note, api.video(uuid), base = Tags.decode(note.syncedTags))
+            }
+        }
+    }
+
+    /** Returns true if the server is still processing one of the changed videos. */
+    private suspend fun pull(): Boolean {
+        // Rows can become visible slightly out of order, so the last minutes are read again.
+        var cursor = memory.cursor?.let {
+            val at = Instant.parse(it.substringBefore(',')).minus(OVERLAP)
+            "$at,${UUID(0, 0)}"
+        }
+        var processing = false
+        while (true) {
+            val page = api.changes(cursor)
+            page.items.forEach { if (applyChange(it)) processing = true }
+            val next = page.nextCursor
+            if (next == null || page.items.isEmpty()) break
+            cursor = next
+            memory.cursor = next
+        }
+        return processing
+    }
+
+    private suspend fun applyChange(change: RemoteChange): Boolean {
+        val note = dao.find(change.id)
+        if (change.op == "delete") {
+            if (note != null) {
+                dao.remove(note.id)
+                if (note.filePath.isNotEmpty()) File(note.filePath).delete()
+            }
+            return false
+        }
+        if (note?.deletedAt != null) return false
+        if (note != null && note.remoteVersion >= change.version) return note.remoteStatus in PROCESSING
+        val video = try {
+            api.video(change.id)
+        } catch (e: ApiException) {
+            // Deleted since the page was read; the deletion follows in the feed.
+            if (e.status == 404) return false
+            throw e
+        }
+        if (note != null) {
+            adopt(note, video, base = Tags.decode(note.syncedTags))
+        } else if (video.status !in WITHOUT_FILE) {
+            val tags = Tags.encode(video.tags.map { it.name })
+            dao.insert(
+                VideoNoteEntity(
+                    filePath = "",
+                    createdAt = Instant.parse(video.recordedAt).toEpochMilli(),
+                    durationMs = video.durationMs,
+                    tags = tags,
+                    remoteId = video.id,
+                    uuid = video.id,
+                    updatedAt = System.currentTimeMillis(),
+                    remoteVersion = video.version,
+                    syncedTags = tags,
+                    uploaded = true,
+                    remoteStatus = video.status,
+                    transcriptStatus = video.transcript.status,
+                ),
+            )
+        }
+        return video.status in PROCESSING
+    }
+
+    /** Takes over the server record. If the user changes the tags at this moment, the next run repeats it. */
+    private suspend fun adopt(note: VideoNoteEntity, video: RemoteVideo, base: List<String>) {
+        val remote = video.tags.map { it.name }
+        dao.applyRemote(
+            id = note.id,
+            version = video.version,
+            status = video.status,
+            transcriptStatus = video.transcript.status,
+            tags = Tags.encode(mergeTags(base, Tags.decode(note.tags), remote)),
+            syncedTags = Tags.encode(remote),
+            expectedTags = note.tags,
+        )
+    }
+
+    private companion object {
+        const val TAG = "SyncEngine"
+        const val MAX_CONFLICTS = 3
+        val OVERLAP: Duration = Duration.ofMinutes(5)
+        val PROCESSING = setOf("uploaded", "processing")
+        val WITHOUT_FILE = setOf("created", "uploading", "upload_expired")
+    }
+}

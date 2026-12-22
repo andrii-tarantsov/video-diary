@@ -1,0 +1,144 @@
+package dev.videodiary.sync
+
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+
+@Serializable
+data class RemoteNewVideo(
+    val id: String,
+    @SerialName("recorded_at") val recordedAt: String,
+    @SerialName("duration_ms") val durationMs: Long,
+    @SerialName("size_bytes") val sizeBytes: Long,
+    @SerialName("content_type") val contentType: String,
+    val tags: List<String>,
+)
+
+@Serializable
+data class RemoteTag(val name: String, val source: String)
+
+@Serializable
+data class RemoteTranscriptState(val status: String)
+
+@Serializable
+data class RemoteVideo(
+    val id: String,
+    val status: String,
+    val version: Int,
+    @SerialName("recorded_at") val recordedAt: String,
+    @SerialName("duration_ms") val durationMs: Long,
+    val tags: List<RemoteTag> = emptyList(),
+    val transcript: RemoteTranscriptState = RemoteTranscriptState("none"),
+)
+
+@Serializable
+data class RemoteAccount(
+    val id: String,
+    val email: String? = null,
+    @SerialName("ai_processing_enabled") val aiProcessingEnabled: Boolean,
+)
+
+@Serializable
+data class RemoteChange(val id: String, val op: String, val version: Int)
+
+@Serializable
+data class RemoteChanges(val items: List<RemoteChange>, @SerialName("next_cursor") val nextCursor: String? = null)
+
+@Serializable
+data class RemotePlayback(
+    @SerialName("video_url") val videoUrl: String,
+    @SerialName("thumbnail_url") val thumbnailUrl: String? = null,
+)
+
+@Serializable
+data class RemoteTranscript(val status: String, val text: String? = null)
+
+/** The server refused the request (4xx). [code] is the machine-readable code of the problem document. */
+class ApiException(val status: Int, val code: String) : Exception("Server returned $status ($code)")
+
+/** Client of the REST API. A network failure or a 5xx response is an IOException, which is worth retrying. */
+class ServerApi(baseUrl: String, private val token: suspend () -> String) {
+    private val base = baseUrl.toHttpUrl()
+    private val json = Json { ignoreUnknownKeys = true }
+    private val http = OkHttpClient.Builder().readTimeout(60, TimeUnit.SECONDS).build()
+
+    suspend fun account(): RemoteAccount = call("GET", "v1/me")
+
+    suspend fun setAiProcessing(enabled: Boolean): RemoteAccount =
+        call("PATCH", "v1/me", """{"ai_processing_enabled":$enabled}""")
+
+    suspend fun create(video: RemoteNewVideo): RemoteVideo = call("POST", "v1/videos", json.encodeToString(video))
+
+    suspend fun video(id: String): RemoteVideo = call("GET", "v1/videos/$id")
+
+    suspend fun setTags(id: String, version: Int, tags: List<String>): RemoteVideo =
+        call("PATCH", "v1/videos/$id", """{"tags":${json.encodeToString(tags)}}""", ifMatch = version)
+
+    suspend fun delete(id: String) {
+        request("DELETE", "v1/videos/$id")
+    }
+
+    suspend fun startUpload(id: String): String = call<UploadSession>("POST", "v1/videos/$id/upload-session", "").uploadUrl
+
+    suspend fun completeUpload(id: String, sizeBytes: Long, crc32c: String): RemoteVideo =
+        call("POST", "v1/videos/$id/complete", """{"size_bytes":$sizeBytes,"crc32c":"$crc32c"}""")
+
+    suspend fun reprocess(id: String): RemoteVideo = call("POST", "v1/videos/$id/reprocess", "")
+
+    suspend fun playback(id: String): RemotePlayback = call("GET", "v1/videos/$id/playback")
+
+    suspend fun transcript(id: String): RemoteTranscript = call("GET", "v1/videos/$id/transcript")
+
+    suspend fun changes(since: String?): RemoteChanges =
+        call("GET", "v1/changes", query = mapOf("limit" to "200", "since" to since))
+
+    @Serializable
+    private data class UploadSession(@SerialName("upload_url") val uploadUrl: String)
+
+    @Serializable
+    private data class Problem(val code: String)
+
+    private suspend inline fun <reified T> call(
+        method: String,
+        path: String,
+        body: String? = null,
+        ifMatch: Int? = null,
+        query: Map<String, String?> = emptyMap(),
+    ): T = json.decodeFromString(request(method, path, body, ifMatch, query))
+
+    private suspend fun request(
+        method: String,
+        path: String,
+        body: String? = null,
+        ifMatch: Int? = null,
+        query: Map<String, String?> = emptyMap(),
+    ): String {
+        val url = base.newBuilder().addPathSegments(path)
+        query.forEach { (name, value) -> if (value != null) url.addQueryParameter(name, value) }
+        val request = Request.Builder().url(url.build())
+            .header("Authorization", "Bearer ${token()}")
+            .method(method, body?.toRequestBody("application/json".toMediaType()))
+        if (ifMatch != null) request.header("If-Match", "\"$ifMatch\"")
+        return withContext(Dispatchers.IO) {
+            http.newCall(request.build()).execute().use { response ->
+                val text = response.body?.string().orEmpty()
+                if (response.code >= 500 || response.code == 429) throw IOException("Server returned ${response.code}")
+                if (!response.isSuccessful) {
+                    val code = runCatching { json.decodeFromString<Problem>(text).code }.getOrDefault("unknown")
+                    throw ApiException(response.code, code)
+                }
+                text
+            }
+        }
+    }
+}
