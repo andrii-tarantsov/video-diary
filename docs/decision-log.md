@@ -351,3 +351,11 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
 ## D-041. Only chosen tags are pinned above the lists (2026-12-22, requested by the user)
 - Calendar and By tag show the tags that filter the list, and the date chip. The row of most used tags is removed;
   "All tags" stays at the right edge.
+
+## D-042. The cockpit's recording screen is an instrument (2026-12-22, accepted by the user)
+- **Decision:** see-through panels and a sight over the live camera picture, drawn by the app: the controls and data
+  of sketch C, the sight of sketch A (`docs/design/cockpit/record-hud/`). Shown: status and timer, video number,
+  date and time, battery, camera, coordinates and place, compass heading (rotation vector sensor), a voice wave and
+  level meters from the microphone amplitude. Nothing of it is written into the video.
+- **Instead of:** the frame picture of D-039, which looked like a wallpaper. The picture is removed from the app.
+- **Left out of the sketches:** small text windows, charts and the radar, which would show no real data.

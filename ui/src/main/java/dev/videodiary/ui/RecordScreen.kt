@@ -1,6 +1,7 @@
 package dev.videodiary.ui
 
-import dev.videodiary.design.SkinCameraFrame
+import dev.videodiary.design.LocalSkin
+import dev.videodiary.design.Skin
 import dev.videodiary.design.skinShape
 import android.Manifest
 import android.content.Context
@@ -87,6 +88,8 @@ private val PERMISSIONS = arrayOf(Manifest.permission.CAMERA, Manifest.permissio
 fun RecordScreen(
     camera: (Context) -> CameraController,
     location: LocationSettings,
+    /** The number of the video being recorded. */
+    logNumber: Int,
     onClose: () -> Unit,
     onRecorded: (File, Long, GeoPoint?, Flow<GeoPoint>) -> Unit,
 ) {
@@ -133,6 +136,7 @@ fun RecordScreen(
             audioGranted = audioGranted,
             mayStart = !asking,
             exactLocation = location.exact,
+            logNumber = logNumber,
             onClose = onClose,
             onRecorded = onRecorded,
         )
@@ -183,6 +187,7 @@ private fun CameraView(
     audioGranted: Boolean,
     mayStart: Boolean,
     exactLocation: Boolean,
+    logNumber: Int,
     onClose: () -> Unit,
     onRecorded: (File, Long, GeoPoint?, Flow<GeoPoint>) -> Unit,
 ) {
@@ -250,11 +255,22 @@ private fun CameraView(
 
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
-        SkinCameraFrame()
+        val cockpit = LocalSkin.current == Skin.Cockpit
+        if (cockpit) {
+            Instruments(
+                state = state,
+                place = place,
+                logNumber = logNumber,
+                onBack = { if (isRecording) stopRecording() else onClose() },
+                onRecord = { if (isRecording) stopRecording() else startRecording() },
+                onPause = { if (state.paused) controller.resume() else controller.pause() },
+                onSwitch = { controller.switchCamera(lifecycleOwner) },
+            )
+        }
 
         Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-            // Top bar: back, camera switch and timer.
-            Row(
+            // The top bar and the buttons of the Classic skin; the cockpit draws its own.
+            if (!cockpit) Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(12.dp),
@@ -317,7 +333,7 @@ private fun CameraView(
                 Surface(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(start = 16.dp, end = 16.dp, bottom = 152.dp),
+                        .padding(start = 16.dp, end = 16.dp, bottom = if (cockpit) 210.dp else 152.dp),
                     shape = RoundedCornerShape(16.dp),
                     color = Color.Black.copy(alpha = 0.7f),
                 ) {
@@ -337,7 +353,7 @@ private fun CameraView(
                 }
             }
 
-            if (isRecording) {
+            if (isRecording && !cockpit) {
                 RoundControl(
                     icon = if (state.paused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
                     description = if (state.paused) "Resume recording" else "Pause recording",
@@ -345,7 +361,7 @@ private fun CameraView(
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 64.dp, end = 208.dp),
                 )
             }
-            if (state.canSwitch) {
+            if (state.canSwitch && !cockpit) {
                 RoundControl(
                     icon = Icons.Filled.Cameraswitch,
                     description = "Switch camera",
@@ -355,7 +371,7 @@ private fun CameraView(
             }
 
             // Record button: a ring with a red square/circle inside.
-            Box(
+            if (!cockpit) Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 48.dp)

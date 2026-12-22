@@ -34,6 +34,9 @@ data class CaptureState(
     val recordedMs: Long = 0,
     /** The phone has both a front and a back camera. */
     val canSwitch: Boolean = false,
+    val frontCamera: Boolean = true,
+    /** Current loudness of the microphone while recording, from 0 to 1. */
+    val amplitude: Float = 0f,
 )
 
 data class FinishedRecording(val file: File, val createdAt: Long, val storageFull: Boolean)
@@ -79,7 +82,9 @@ class CameraController(private val context: Context, private val folder: File) {
             capture = videoCapture
             val both = provider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) &&
                 provider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)
-            mutableState.update { it.copy(ready = true, canSwitch = both) }
+            mutableState.update {
+                it.copy(ready = true, canSwitch = both, frontCamera = selector == CameraSelector.DEFAULT_FRONT_CAMERA)
+            }
         } catch (e: Exception) {
             mutableState.update { it.copy(failed = true) }
         }
@@ -99,6 +104,7 @@ class CameraController(private val context: Context, private val folder: File) {
         try {
             provider.bindToLifecycle(owner, other, preview, capture)
             selector = other
+            mutableState.update { it.copy(frontCamera = other == CameraSelector.DEFAULT_FRONT_CAMERA) }
         } catch (e: Exception) {
             // The other camera cannot do this combination; the one in use stays.
             provider.bindToLifecycle(owner, selector, preview, capture)
@@ -127,12 +133,13 @@ class CameraController(private val context: Context, private val folder: File) {
 
         recording = pending.start(ContextCompat.getMainExecutor(context)) { event ->
             val recordedMs = event.recordingStats.recordedDurationNanos / 1_000_000
-            mutableState.update { it.copy(recordedMs = recordedMs) }
+            val amplitude = event.recordingStats.audioStats.audioAmplitude.toFloat()
+            mutableState.update { it.copy(recordedMs = recordedMs, amplitude = amplitude) }
             if (event is VideoRecordEvent.Pause) mutableState.update { it.copy(paused = true) }
             if (event is VideoRecordEvent.Resume) mutableState.update { it.copy(paused = false) }
             if (event is VideoRecordEvent.Finalize) {
                 recording = null
-                mutableState.update { it.copy(recording = false, paused = false) }
+                mutableState.update { it.copy(recording = false, paused = false, amplitude = 0f) }
                 // A call, the Home button or full storage end the recording with an error,
                 // but the file is usually playable. It is checked before being saved.
                 val full = event.error == VideoRecordEvent.Finalize.ERROR_INSUFFICIENT_STORAGE

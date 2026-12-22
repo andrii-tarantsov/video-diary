@@ -158,6 +158,7 @@ fun DiaryApp(
         Screen.Record -> RecordScreen(
             camera = camera,
             location = location,
+            logNumber = notes.size + 1,
             onClose = { screen = Screen.Library },
             onRecorded = { file, createdAt, place, later ->
                 notesModel.saveRecording(

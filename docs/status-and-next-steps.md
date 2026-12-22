@@ -1,7 +1,7 @@
 # Status and next steps
 
 Written 2026-12-22, updated at the end of the same day. A new session starts here, then reads `decision-log.md`
-(D-001 to D-041). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md` and the memory notes.
+(D-001 to D-042). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md` and the memory notes.
 
 ## Where to start
 **Goal now: an MVP the user can test on the phone (D-020).** It is deployed (D-024) and on the branch

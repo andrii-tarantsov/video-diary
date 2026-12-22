@@ -149,12 +149,6 @@ fun SkinScreen(scene: Scene, shade: Float = 0f, content: @Composable () -> Unit)
     }
 }
 
-/** The window frame and the console over the camera preview. */
-@Composable
-fun SkinCameraFrame() {
-    if (LocalSkin.current == Skin.Cockpit) CockpitPicture(R.drawable.cockpit_frame)
-}
-
 // Parts of the source picture, as fractions of its height, that keep their proportions on a tall screen.
 private const val TOP = 0.17f
 private const val BOTTOM = 0.74f
