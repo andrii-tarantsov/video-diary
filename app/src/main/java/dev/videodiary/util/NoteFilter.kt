@@ -19,9 +19,9 @@ fun tagCounts(notes: List<VideoNote>): List<TagCount> =
 fun noteDay(createdAt: Long): Long =
     Instant.ofEpochMilli(createdAt).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
 
-/** Notes that have all [tags] and were created within [startDay]..[endDay] (epoch days, inclusive). */
+/** Notes that have at least one of [tags] (all notes if it is empty) and were created within [startDay]..[endDay] (epoch days, inclusive). */
 fun filterNotes(notes: List<VideoNote>, tags: List<String>, startDay: Long?, endDay: Long?): List<VideoNote> =
     notes.filter { note ->
-        tags.all { it in note.tags } &&
+        (tags.isEmpty() || tags.any { it in note.tags }) &&
             (startDay == null || noteDay(note.createdAt) in startDay..(endDay ?: startDay))
     }

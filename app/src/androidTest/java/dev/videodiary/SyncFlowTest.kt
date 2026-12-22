@@ -1,5 +1,6 @@
 package dev.videodiary
 
+import android.os.SystemClock
 import android.os.Build
 import android.Manifest
 import androidx.test.core.app.ActivityScenario
@@ -157,7 +158,11 @@ class SyncFlowTest {
                 }
             }
         }
-        waitFor(By.text("All tags")).click()
+        // A tap during the transition between screens can be lost.
+        repeat(5) {
+            waitFor(By.text("All tags")).click()
+            if (device.wait(Until.hasObject(By.text("Search tags")), 3_000)) return
+        }
     }
 
     /** Types [tag] into the search field of the open list of tags and returns its chip, if there is one. */
@@ -199,7 +204,13 @@ class SyncFlowTest {
     }
 
     private fun waitFor(selector: BySelector, timeout: Long = 30_000): UiObject2 {
-        val found = device.wait(Until.findObject(selector), timeout)
+        // The accessibility cache can keep the previous screen after an animated change of screens.
+        val end = SystemClock.uptimeMillis() + timeout
+        var found = device.wait(Until.findObject(selector), 3_000)
+        while (found == null && SystemClock.uptimeMillis() < end) {
+            if (Build.VERSION.SDK_INT >= 34) InstrumentationRegistry.getInstrumentation().uiAutomation.clearCache()
+            found = device.wait(Until.findObject(selector), 2_000)
+        }
         if (found == null) screenshot("s-failure")
         assertNotNull("Not found on screen: $selector", found)
         return found!!

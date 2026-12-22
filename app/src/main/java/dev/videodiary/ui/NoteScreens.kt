@@ -2,6 +2,11 @@
 
 package dev.videodiary.ui
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import dev.videodiary.R
+import android.view.LayoutInflater
 import android.net.Uri
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.heightIn
@@ -78,7 +83,7 @@ fun VideoPlayer(uri: Uri, modifier: Modifier = Modifier) {
         }
     }
     val playerView = remember(player) {
-        PlayerView(context).apply {
+        (LayoutInflater.from(context).inflate(R.layout.player, null) as PlayerView).apply {
             this.player = player
             useController = true
         }
@@ -165,7 +170,9 @@ fun NoteScreen(
                 }
             }
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                video?.let { VideoPlayer(uri = it, modifier = Modifier.fillMaxSize()) }
+                video?.let {
+                    VideoPlayer(uri = it, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(24.dp)))
+                }
             }
             Column(
                 modifier = Modifier
@@ -174,11 +181,14 @@ fun NoteScreen(
                     .verticalScroll(rememberScrollState())
                     .navigationBarsPadding(),
             ) {
+                // The panels pop up one after another.
                 if (justRecorded) {
-                    SavedBanner(onDelete = { confirmDelete = true })
+                    PopIn(delayMillis = 100) { Rounded { SavedBanner(onDelete = { confirmDelete = true }) } }
                 }
-                MoodPanel(note, onMoodChange)
-                TagPanel(note, sync, onEditTags = { showTags = true })
+                PopIn(delayMillis = 200) { Rounded { MoodPanel(note, onMoodChange) } }
+                PopIn(delayMillis = 300) {
+                    Rounded(Modifier.animateContentSize()) { TagPanel(note, sync, onEditTags = { showTags = true }) }
+                }
             }
         }
     }
@@ -219,6 +229,14 @@ fun NoteScreen(
                 TextButton(onClick = { confirmDelete = false }) { Text("Cancel") }
             },
         )
+    }
+}
+
+/** A panel with rounded corners and a gap to its neighbours. */
+@Composable
+private fun Rounded(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Box(Modifier.padding(horizontal = 8.dp, vertical = 3.dp).clip(RoundedCornerShape(20.dp)).then(modifier)) {
+        content()
     }
 }
 

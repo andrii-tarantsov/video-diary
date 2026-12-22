@@ -251,3 +251,11 @@ The open decisions are listed in `docs/status-and-next-steps.md`.
 - Alternative not taken for now: a Quick Settings tile.
 - The new Claude feature for quick widgets makes widgets of the Claude app, so it is not used here.
 
+## D-031. Tag ball, filter by any tag, background colours (2026-12-22, requested by the user)
+- "All tags" stays at the right edge of the tag row. It opens a ball of all tags over the upper part of the gallery;
+  the videos move below it. The most used tags are bigger and start in the middle; a finger turns the ball.
+- The filter shows videos that have at least one of the selected tags (before: all of them).
+- Six background colours besides the theme's own, with a variant for the dark mode.
+- No sharp corners; screens, panels and lists appear with animations. The video is drawn on a texture view, so that
+  it can have rounded corners.
+

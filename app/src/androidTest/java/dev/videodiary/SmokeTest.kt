@@ -1,5 +1,6 @@
 package dev.videodiary
 
+import android.os.Build
 import android.content.Intent
 import android.Manifest
 import android.os.SystemClock
@@ -82,6 +83,18 @@ class SmokeTest {
             waitFor(By.text("Search tags"))
             screenshot("6b-all-tags")
             device.pressBack()
+            device.wait(Until.gone(By.text("Search tags")), 5_000)
+
+            // Another background colour.
+            waitFor(By.desc("Settings")).click()
+            waitFor(By.text("Theme"))
+            // The colours are at the end of the screen.
+            device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4, device.displayWidth / 2, device.displayHeight / 4, 20)
+            SystemClock.sleep(1_000)
+            waitFor(By.desc("Background Mint")).click()
+            SystemClock.sleep(800)
+            screenshot("6b2-background")
+            waitFor(By.desc("Back")).click()
             waitFor(By.text("All tags"))
 
             // Calendar: pick today, the notes stay, clear the dates.
@@ -140,7 +153,13 @@ class SmokeTest {
     }
 
     private fun waitFor(selector: BySelector): UiObject2 {
-        val found = device.wait(Until.findObject(selector), 30_000)
+        // The accessibility cache can keep the previous screen after an animated change of screens.
+        val end = SystemClock.uptimeMillis() + 30_000L
+        var found = device.wait(Until.findObject(selector), 3_000)
+        while (found == null && SystemClock.uptimeMillis() < end) {
+            if (Build.VERSION.SDK_INT >= 34) InstrumentationRegistry.getInstrumentation().uiAutomation.clearCache()
+            found = device.wait(Until.findObject(selector), 2_000)
+        }
         if (found == null) screenshot("failure")
         assertNotNull("Not found on screen: $selector", found)
         return found!!

@@ -29,7 +29,8 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val theme by container.settings.theme.collectAsStateWithLifecycle()
-            VideoDiaryTheme(theme) {
+            val background by container.settings.background.collectAsStateWithLifecycle()
+            VideoDiaryTheme(theme, background) {
                 val viewModel: DiaryViewModel = viewModel(
                     factory = DiaryViewModel.Factory(container.notes, container.appScope, container.sync),
                 )
@@ -38,6 +39,8 @@ class MainActivity : ComponentActivity() {
                     videosDir = container.videosDir,
                     theme = theme,
                     onThemeChange = container.settings::setTheme,
+                    background = background,
+                    onBackgroundChange = container.settings::setBackground,
                     sync = container.sync,
                     recordRequests = recordRequests,
                 )

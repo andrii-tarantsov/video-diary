@@ -1,5 +1,12 @@
 package dev.videodiary.ui.theme
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.animateColorAsState
+import dev.videodiary.data.Background
 import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -110,7 +117,14 @@ fun colorSchemeFor(theme: ColorTheme, dark: Boolean, context: Context): ColorSch
 }
 
 @Composable
-fun VideoDiaryTheme(theme: ColorTheme, content: @Composable () -> Unit) {
-    val colors = colorSchemeFor(theme, isSystemInDarkTheme(), LocalContext.current)
-    MaterialTheme(colorScheme = colors, content = content)
+fun VideoDiaryTheme(theme: ColorTheme, background: Background, content: @Composable () -> Unit) {
+    val dark = isSystemInDarkTheme()
+    val scheme = colorSchemeFor(theme, dark, LocalContext.current)
+    val chosen = (if (dark) background.dark else background.light)?.let { Color(it) } ?: scheme.background
+    // The colour changes smoothly.
+    val color by animateColorAsState(chosen, tween(400), label = "background")
+    val colors = scheme.copy(background = color, surface = color)
+    // No sharp corners: text fields and menus use the two smallest shapes, 4 and 8 dp by default.
+    val shapes = Shapes(extraSmall = RoundedCornerShape(16.dp), small = RoundedCornerShape(16.dp))
+    MaterialTheme(colorScheme = colors, shapes = shapes, content = content)
 }

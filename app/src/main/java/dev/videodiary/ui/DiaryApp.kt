@@ -1,5 +1,14 @@
 package dev.videodiary.ui
 
+import dev.videodiary.data.Background
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.AnimatedContent
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -45,6 +54,8 @@ fun DiaryApp(
     videosDir: File,
     theme: ColorTheme,
     onThemeChange: (ColorTheme) -> Unit,
+    background: Background,
+    onBackgroundChange: (Background) -> Unit,
     sync: SyncController?,
     recordRequests: Int,
 ) {
@@ -94,7 +105,18 @@ fun DiaryApp(
         screen = Screen.Library
     }
 
-    when (val current = screen) {
+    // Every screen grows into place while the previous one fades away.
+    AnimatedContent(
+        targetState = screen,
+        transitionSpec = {
+            (fadeIn(tween(220)) + scaleIn(spring(Spring.DampingRatioLowBouncy), initialScale = 0.9f)) togetherWith
+                fadeOut(tween(150))
+        },
+        // A saved recording and the same note opened later are one screen.
+        contentKey = { if (it is Screen.Note) "note ${it.noteId}" else it.toString() },
+        label = "screen",
+    ) { current ->
+    when (current) {
         Screen.Library -> {
             LibraryScreen(
                 visible = visible,
@@ -106,7 +128,10 @@ fun DiaryApp(
                 tagCounts = counts,
                 selectedTags = activeTags,
                 onToggleTag = ::toggleTag,
-                onShowAllTags = { showAllTags = true },
+                onShowAllTags = { showAllTags = !showAllTags },
+                showCloud = showAllTags,
+                onClearTags = { selectedTags = emptyList() },
+                onCloseCloud = { showAllTags = false },
                 dayRange = startDay?.let { it to (endDay ?: it) },
                 onOpenCalendar = { showCalendar = true },
                 onClearDates = {
@@ -119,15 +144,6 @@ fun DiaryApp(
                 onSettings = { screen = Screen.Settings },
                 onOpen = { note -> screen = Screen.Note(note.id, justRecorded = false) },
             )
-            if (showAllTags) {
-                AllTagsSheet(
-                    counts = counts,
-                    selected = activeTags,
-                    onToggle = ::toggleTag,
-                    onClear = { selectedTags = emptyList() },
-                    onDismiss = { showAllTags = false },
-                )
-            }
             if (showCalendar) {
                 DateRangeDialog(
                     startDay = startDay,
@@ -145,6 +161,8 @@ fun DiaryApp(
         Screen.Settings -> SettingsScreen(
             selectedTheme = theme,
             onSelectTheme = onThemeChange,
+            selectedBackground = background,
+            onSelectBackground = onBackgroundChange,
             sync = sync,
             onBack = { screen = Screen.Library },
         )
@@ -190,5 +208,6 @@ fun DiaryApp(
                 )
             }
         }
+    }
     }
 }

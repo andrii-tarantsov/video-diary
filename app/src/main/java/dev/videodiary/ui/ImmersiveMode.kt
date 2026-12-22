@@ -8,6 +8,9 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
+/** Screens that currently ask for hidden bars; only touched on the main thread. */
+private var immersiveScreens = 0
+
 /** Hides the system bars while the calling screen is shown. A swipe brings them back briefly. */
 @Composable
 fun ImmersiveMode() {
@@ -17,7 +20,10 @@ fun ImmersiveMode() {
         val controller = WindowCompat.getInsetsController(window, view)
         controller.systemBarsBehavior =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        immersiveScreens++
         controller.hide(WindowInsetsCompat.Type.systemBars())
-        onDispose { controller.show(WindowInsetsCompat.Type.systemBars()) }
+        onDispose {
+            if (--immersiveScreens == 0) controller.show(WindowInsetsCompat.Type.systemBars())
+        }
     }
 }

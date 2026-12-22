@@ -2,6 +2,16 @@
 
 package dev.videodiary.ui
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.PathMeasure
@@ -97,6 +107,10 @@ fun LibraryScreen(
     selectedTags: List<String>,
     onToggleTag: (String) -> Unit,
     onShowAllTags: () -> Unit,
+    /** The cloud of all tags is shown over the upper part of the gallery. */
+    showCloud: Boolean,
+    onClearTags: () -> Unit,
+    onCloseCloud: () -> Unit,
     dayRange: Pair<Long, Long>?,
     onOpenCalendar: () -> Unit,
     onClearDates: () -> Unit,
@@ -129,60 +143,77 @@ fun LibraryScreen(
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = onRecord,
-                icon = { Icon(Icons.Filled.Videocam, contentDescription = "Record") },
-                text = { Text("Record") },
-            )
+            PopIn(delayMillis = 150) {
+                ExtendedFloatingActionButton(
+                    onClick = onRecord,
+                    icon = { Icon(Icons.Filled.Videocam, contentDescription = "Record") },
+                    text = { Text("Record") },
+                )
+            }
         },
     ) { padding ->
+        BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(padding)) {
+        val cloudHeight = maxHeight * 0.6f
+        // The open cloud pushes the videos down, so they stay visible below it.
+        val gridTop by animateDpAsState(if (showCloud) cloudHeight else 0.dp, label = "gridTop")
         LazyVerticalGrid(
             columns = GridCells.Adaptive(104.dp),
             state = gridState,
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.fillMaxSize().padding(top = gridTop),
             contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 96.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (sync != null) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
+            if (sync != null && !showCloud) {
+                item(key = "search", span = { GridItemSpan(maxLineSpan) }) {
                     val user by sync.user.collectAsStateWithLifecycle()
-                    if (user != null) SearchField(query, onQueryChange, searchFailed)
+                    if (user != null) {
+                        Box(Modifier.animateItem()) { SearchField(query, onQueryChange, searchFailed) }
+                    }
                 }
             }
 
-            if (dayRange != null || quickTags.isNotEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    LazyRow(
+            if (!showCloud && (dayRange != null || quickTags.isNotEmpty())) {
+                item(key = "tags", span = { GridItemSpan(maxLineSpan) }) {
+                    // "All tags" stays at the right edge; only the tags before it scroll.
+                    Row(
+                        modifier = Modifier.animateItem().padding(bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.padding(bottom = 4.dp),
                     ) {
-                        if (dayRange != null) {
-                            item { DateChip(dayRange, onClear = onClearDates) }
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            if (dayRange != null) {
+                                item { DateChip(dayRange, onClear = onClearDates) }
+                            }
+                            itemsIndexed(quickTags, key = { _, tag -> tag }) { index, tag ->
+                                PopIn(delayMillis = index * 60, modifier = Modifier.animateItem()) {
+                                    TagChip(
+                                        tag = tag,
+                                        selected = tag in selectedTags,
+                                        onClick = { onToggleTag(tag) },
+                                    )
+                                }
+                            }
                         }
-                        items(quickTags) { tag ->
-                            TagChip(
-                                tag = tag,
-                                selected = tag in selectedTags,
-                                onClick = { onToggleTag(tag) },
-                            )
-                        }
-                        if (tagCounts.isNotEmpty()) {
-                            item { AllTagsChip(onClick = onShowAllTags) }
-                        }
+                        if (tagCounts.isNotEmpty()) PopIn { AllTagsChip(onClick = onShowAllTags) }
                     }
                 }
             }
 
             if (visible.isEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    EmptyState(
-                        if (hasNotes) {
-                            "No videos match the search, tags and dates."
-                        } else {
-                            "Nothing here yet. Tap Record to save your first video."
-                        },
-                    )
+                    PopIn {
+                        EmptyState(
+                            if (hasNotes) {
+                                "No videos match the search, tags and dates."
+                            } else {
+                                "Nothing here yet. Tap Record to save your first video."
+                            },
+                        )
+                    }
                 }
             }
 
@@ -190,6 +221,22 @@ fun LibraryScreen(
                 // Cards glide to their new places and fade in and out when the list changes.
                 NoteCard(note = note, sync = sync, onClick = { onOpen(note) }, modifier = Modifier.animateItem())
             }
+        }
+        AnimatedVisibility(
+            visible = showCloud,
+            modifier = Modifier.align(Alignment.TopCenter),
+            enter = fadeIn() + scaleIn(spring(dampingRatio = Spring.DampingRatioLowBouncy), initialScale = 0.6f),
+            exit = fadeOut() + scaleOut(targetScale = 0.8f),
+        ) {
+            TagCloud(
+                counts = tagCounts,
+                selected = selectedTags,
+                onToggle = onToggleTag,
+                onClear = onClearTags,
+                onDismiss = onCloseCloud,
+                modifier = Modifier.padding(horizontal = 8.dp).fillMaxWidth().height(cloudHeight),
+            )
+        }
         }
     }
 }
@@ -201,6 +248,7 @@ private fun SearchField(query: String, onChange: (String) -> Unit, failed: Boole
         value = query,
         onValueChange = { onChange(it.take(200)) },
         modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(50),
         label = { Text("Search what you said") },
         singleLine = true,
         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
@@ -353,9 +401,13 @@ private fun NoteCard(note: VideoNote, sync: SyncController?, onClick: () -> Unit
             )
         }
         if (tags.isNotEmpty()) {
-            Row(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(4.dp)) {
+            Row(
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 3.dp).height(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
                 tags.take(4).forEach { tag ->
-                    Box(Modifier.weight(1f).fillMaxHeight().background(tagColor(tag)))
+                    Box(Modifier.weight(1f).fillMaxHeight().background(tagColor(tag), RoundedCornerShape(50)))
                 }
             }
         }

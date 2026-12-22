@@ -13,6 +13,17 @@ enum class ColorTheme(val label: String) {
     Sunset("Sunset"),
 }
 
+/** Background of the screens, with one colour for the light and one for the dark mode. */
+enum class Background(val label: String, val light: Long?, val dark: Long?) {
+    Theme("Theme", null, null),
+    Cream("Cream", 0xFFFFF3D6, 0xFF29210F),
+    Peach("Peach", 0xFFFFE4D9, 0xFF2D1A14),
+    Rose("Rose", 0xFFFDE2EC, 0xFF2C1520),
+    Lavender("Lavender", 0xFFEBE3FF, 0xFF1E1830),
+    Sky("Sky", 0xFFDDEEFF, 0xFF0F1F2E),
+    Mint("Mint", 0xFFDBF5E8, 0xFF0F261C),
+}
+
 /** App settings kept on the phone. New settings are added here as properties. */
 class SettingsStore(context: Context) : SyncMemory {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -23,6 +34,16 @@ class SettingsStore(context: Context) : SyncMemory {
     fun setTheme(theme: ColorTheme) {
         prefs.edit().putString(KEY_THEME, theme.name).apply()
         themeState.value = theme
+    }
+
+    private val backgroundState = MutableStateFlow(
+        Background.values().firstOrNull { it.name == prefs.getString(KEY_BACKGROUND, null) } ?: Background.Theme,
+    )
+    val background: StateFlow<Background> = backgroundState
+
+    fun setBackground(background: Background) {
+        prefs.edit().putString(KEY_BACKGROUND, background.name).apply()
+        backgroundState.value = background
     }
 
     private val wifiOnlyState = MutableStateFlow(prefs.getBoolean(KEY_WIFI_ONLY, true))
@@ -50,6 +71,7 @@ class SettingsStore(context: Context) : SyncMemory {
 
     private companion object {
         const val KEY_THEME = "theme"
+        const val KEY_BACKGROUND = "background"
         const val KEY_WIFI_ONLY = "wifi_only"
         const val KEY_ACCOUNT = "sync_account"
         const val KEY_CURSOR = "sync_cursor"

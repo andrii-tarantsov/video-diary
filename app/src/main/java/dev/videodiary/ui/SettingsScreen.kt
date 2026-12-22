@@ -1,7 +1,15 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 
 package dev.videodiary.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.border
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import dev.videodiary.data.Background
 import dev.videodiary.RecordWidget
 import androidx.compose.material3.TextButton
 import android.widget.Toast
@@ -48,6 +56,8 @@ import dev.videodiary.ui.theme.colorSchemeFor
 fun SettingsScreen(
     selectedTheme: ColorTheme,
     onSelectTheme: (ColorTheme) -> Unit,
+    selectedBackground: Background,
+    onSelectBackground: (Background) -> Unit,
     sync: SyncController?,
     onBack: () -> Unit,
 ) {
@@ -106,6 +116,31 @@ fun SettingsScreen(
                         }
                     }
                 }
+            Text("Background", style = MaterialTheme.typography.titleMedium)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(vertical = 12.dp),
+            ) {
+                Background.values().forEach { option ->
+                    val color = (if (dark) option.dark else option.light)?.let { Color(it) }
+                        ?: colorSchemeFor(selectedTheme, dark, context).background
+                    val selected = option == selectedBackground
+                    val size by animateDpAsState(if (selected) 52.dp else 44.dp, label = "swatch")
+                    Box(
+                        modifier = Modifier
+                            .size(size)
+                            .background(color, CircleShape)
+                            .border(
+                                width = if (selected) 3.dp else 1.dp,
+                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                                shape = CircleShape,
+                            )
+                            .clickable(role = Role.RadioButton) { onSelectBackground(option) }
+                            .semantics { contentDescription = "Background ${option.label}" },
+                    )
+                }
+            }
         }
     }
 }
