@@ -21,5 +21,16 @@ private val dayFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getD
 fun formatShortDateTime(millis: Long): String =
     Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).format(shortDateTimeFormatter)
 
+private val monthFormatter = DateTimeFormatter.ofPattern("LLLL yyyy", Locale.getDefault())
+private val dayOfMonthFormatter = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
+
+fun formatMonth(month: java.time.YearMonth): String = month.format(monthFormatter)
+
+/** Days of one month, e.g. "14 Dec – 20 Dec". */
+fun formatDays(first: Long, last: Long): String {
+    fun day(epochDay: Long) = java.time.LocalDate.ofEpochDay(epochDay).format(dayOfMonthFormatter)
+    return if (first == last) day(first) else "${day(first)} – ${day(last)}"
+}
+
 fun formatDay(epochDay: Long): String =
     java.time.LocalDate.ofEpochDay(epochDay).format(dayFormatter)

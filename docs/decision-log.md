@@ -293,3 +293,15 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
 - **Decided by:** user.
 - **Decision:** a recording is stored on the phone, and its synchronisation is a WorkManager job that requires a
   network. The app shows that it has no network. Covered by a UI test that records with Wi-Fi and mobile data off.
+
+## D-035. Three views: tags, calendar, by tag (2026-12-22, accepted)
+- **Decided by:** user (tags first, tiles grouped by month and week, a separate view grouped by tags); layout by the
+  agent. Replaces the cloud that lay over the gallery.
+- **Decision:** the app opens with the ball of tags. A bar at the bottom changes between Tags, Calendar and By tag.
+  On Tags a button leads to the videos of the selected tags. The first day of a week follows the region of the phone;
+  a week that spans two months is split. Grouping rules are in `domain` with unit tests.
+
+## Ideas, not decided: voice control
+- Speech to text, then a language model that picks one command from a fixed list, then the app runs it through
+  `domain`, as a button does. Start with search and filters; changes can be undone; deletion needs a confirmation on
+  the screen. It is a plan feature and needs a network.

@@ -65,7 +65,7 @@ jobs:
           FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}
           GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
-        run: gradle :app:assembleDebug testDebugUnitTest --no-daemon --stacktrace
+        run: gradle :app:assembleDebug testDebugUnitTest :domain:test --no-daemon --stacktrace
 
       - name: Show signing certificate
         run: '"$ANDROID_HOME"/build-tools/35.0.0/apksigner verify --print-certs app/build/outputs/apk/debug/app-debug.apk | grep -E "SHA-(1|256)"'

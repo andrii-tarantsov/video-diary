@@ -10,6 +10,12 @@ import androidx.lifecycle.viewModelScope
 import dev.videodiary.domain.NoteRepository
 import dev.videodiary.domain.SyncService
 import dev.videodiary.domain.TagCount
+import dev.videodiary.domain.TagGroup
+import dev.videodiary.domain.WeekGroup
+import dev.videodiary.domain.groupByTag
+import dev.videodiary.domain.groupByWeek
+import java.time.temporal.WeekFields
+import java.util.Locale
 import dev.videodiary.domain.VideoNote
 import dev.videodiary.domain.filterNotes
 import dev.videodiary.domain.tagCounts
@@ -29,6 +35,9 @@ import kotlinx.coroutines.flow.stateIn
 data class LibraryState(
     /** Notes that pass the filters. */
     val visible: List<VideoNote> = emptyList(),
+    /** [visible] grouped for the calendar and for the view by tag. */
+    val weeks: List<WeekGroup> = emptyList(),
+    val tagGroups: List<TagGroup> = emptyList(),
     val hasNotes: Boolean = false,
     val tagCounts: List<TagCount> = emptyList(),
     val selectedTags: List<String> = emptyList(),
@@ -87,8 +96,11 @@ class LibraryViewModel(
         // A tag that no note has any more (after a deletion) is dropped from the selection.
         val active = tags.filter { tag -> counts.any { it.tag == tag } }
         val ids = found?.ids
+        val visible = filterNotes(notes, active, days?.first, days?.second).filter { ids == null || it.uuid in ids }
         LibraryState(
-            visible = filterNotes(notes, active, days?.first, days?.second).filter { ids == null || it.uuid in ids },
+            visible = visible,
+            weeks = groupByWeek(visible, WeekFields.of(Locale.getDefault()).firstDayOfWeek),
+            tagGroups = groupByTag(visible, active),
             hasNotes = notes.isNotEmpty(),
             tagCounts = counts,
             selectedTags = active,

@@ -97,6 +97,7 @@ class SyncFlowTest {
                     Thread.sleep(1_000)
                 }
             }
+            waitFor(By.desc("Calendar view")).click()
             // Videos processed before the consent have no transcript, so the list must become shorter, but not empty.
             val notes = By.descStartsWith("Note ")
             waitFor(notes)
@@ -139,7 +140,7 @@ class SyncFlowTest {
             openAllTags()
             assertNotNull("The tag of the other phone is not listed", searchTags(tag))
             clickTag(tag)
-            device.pressBack()
+            waitFor(By.textStartsWith("Show ")).click()
             waitFor(By.text(tag))
             Thread.sleep(2_000)
             screenshot("s4-other-phone")
@@ -168,22 +169,10 @@ class SyncFlowTest {
         device.executeShellCommand("svc data $state")
     }
 
-    /** "All tags" ends the row of tags below the search field and can be outside the screen. */
     private fun openAllTags() {
-        // Without an account there is no search field; the few tags of this phone then fit on the screen.
-        if (!device.wait(Until.hasObject(By.text("All tags")), 2_000)) {
-            val field = waitFor(By.clazz("android.widget.EditText")).visibleBounds
-            val y = field.bottom + field.height() * 3 / 4
-            repeat(10) {
-                if (!device.hasObject(By.text("All tags"))) {
-                    device.swipe(device.displayWidth * 9 / 10, y, device.displayWidth / 10, y, 10)
-                    Thread.sleep(500)
-                }
-            }
-        }
         // A tap during the transition between screens can be lost.
         repeat(5) {
-            waitFor(By.text("All tags")).click()
+            waitFor(By.desc("Tags view")).click()
             if (device.wait(Until.hasObject(By.text("Search tags")), 3_000)) return
         }
     }

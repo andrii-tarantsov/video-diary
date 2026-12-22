@@ -2,7 +2,6 @@
 
 package dev.videodiary.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.exponentialDecay
@@ -46,7 +45,6 @@ import kotlinx.coroutines.launch
 
 /**
  * Every tag on a ball that is turned with a finger. The most used tags start in the middle and are bigger.
- * It lies over the upper part of the gallery, so the videos below show the effect of a selection at once.
  */
 @Composable
 fun TagCloud(
@@ -54,18 +52,15 @@ fun TagCloud(
     selected: List<String>,
     onToggle: (String) -> Unit,
     onClear: () -> Unit,
-    onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var query by remember { mutableStateOf("") }
     val shown = remember(counts, query) { counts.filter { it.tag.contains(query.trim(), ignoreCase = true) } }
-    BackHandler(onBack = onDismiss)
 
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shadowElevation = 8.dp,
     ) {
         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -75,7 +70,6 @@ fun TagCloud(
                     modifier = Modifier.weight(1f).padding(start = 8.dp),
                 )
                 if (selected.isNotEmpty()) TextButton(onClick = onClear) { Text("Clear") }
-                TextButton(onClick = onDismiss) { Text("Done") }
             }
             OutlinedTextField(
                 value = query,

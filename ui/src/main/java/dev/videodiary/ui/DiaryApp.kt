@@ -22,6 +22,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -66,14 +67,19 @@ fun DiaryApp(
         account.failures.collect { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
     }
 
-    var showAllTags by remember { mutableStateOf(false) }
+    var view by rememberSaveable { mutableStateOf(LibraryView.TAGS) }
     var showCalendar by remember { mutableStateOf(false) }
     // The scroll position survives opening a note.
-    val gridState = rememberLazyGridState()
+    val calendarState = rememberLazyGridState()
+    val byTagState = rememberLazyGridState()
 
     // System Back returns to the list. Screens that need their own logic intercept it themselves.
     BackHandler(enabled = screen != Screen.Library) {
         screen = Screen.Library
+    }
+    // From the other views it returns to the first one.
+    BackHandler(enabled = screen == Screen.Library && view != LibraryView.TAGS) {
+        view = LibraryView.TAGS
     }
 
     // Every screen grows into place while the previous one fades away.
@@ -96,13 +102,13 @@ fun DiaryApp(
                 hasServer = accountState != null,
                 thumbnail = library::thumbnail,
                 onToggleTag = library::toggleTag,
-                onShowAllTags = { showAllTags = !showAllTags },
-                showCloud = showAllTags,
+                view = view,
+                onViewChange = { view = it },
                 onClearTags = library::clearTags,
-                onCloseCloud = { showAllTags = false },
                 onOpenCalendar = { showCalendar = true },
                 onClearDates = { library.setDays(null, null) },
-                gridState = gridState,
+                calendarState = calendarState,
+                byTagState = byTagState,
                 onRecord = { screen = Screen.Record },
                 onHelp = { screen = Screen.Help },
                 onSettings = { screen = Screen.Settings },

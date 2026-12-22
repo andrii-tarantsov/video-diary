@@ -75,15 +75,19 @@ class SmokeTest {
             }
 
             waitFor(By.desc("Back")).click()
+            // The first view is the ball of tags.
+            waitFor(By.text("Search tags"))
             waitFor(By.text("smoke"))
-            screenshot("6-list")
+            screenshot("6-tags-home")
 
-            // The cloud of all tags opens and closes.
+            waitFor(By.desc("By tag view")).click()
+            waitFor(By.descStartsWith("Note "))
+            screenshot("6a-by-tag")
+            waitFor(By.desc("Calendar view")).click()
+            waitFor(By.descStartsWith("Note "))
+            screenshot("6b-calendar-view")
             waitFor(By.text("All tags")).click()
             waitFor(By.text("Search tags"))
-            screenshot("6b-all-tags")
-            device.pressBack()
-            device.wait(Until.gone(By.text("Search tags")), 5_000)
 
             // Another background colour.
             waitFor(By.desc("Settings")).click()
@@ -95,10 +99,11 @@ class SmokeTest {
             SystemClock.sleep(800)
             screenshot("6b2-background")
             waitFor(By.desc("Back")).click()
+            waitFor(By.desc("Calendar view")).click()
             waitFor(By.text("All tags"))
 
             // Calendar: pick today, the notes stay, clear the dates.
-            waitFor(By.desc("Calendar")).click()
+            waitFor(By.desc("Filter by date")).click()
             waitFor(By.text("Apply"))
             waitFor(By.textStartsWith("Today,")).click()
             screenshot("6c-calendar")

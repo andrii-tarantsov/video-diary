@@ -3,16 +3,12 @@
 package dev.videodiary.ui
 
 import dev.videodiary.design.PopIn
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.PathMeasure
@@ -64,6 +60,19 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material.icons.outlined.Collections
+import androidx.compose.material.icons.outlined.CalendarViewMonth
+import androidx.compose.material.icons.automirrored.outlined.Label
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.grid.LazyGridItemScope
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -82,11 +91,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import java.time.YearMonth
 import dev.videodiary.domain.VideoNote
 import dev.videodiary.domain.TagCount
 import dev.videodiary.domain.Tags
 import dev.videodiary.design.tagColor
 import java.io.File
+
+/** The three ways to look at the diary. */
+enum class LibraryView(val label: String, val icon: ImageVector) {
+    TAGS("Tags", Icons.AutoMirrored.Outlined.Label),
+    CALENDAR("Calendar", Icons.Outlined.CalendarViewMonth),
+    BY_TAG("By tag", Icons.Outlined.Collections),
+}
 
 /** How many of the most used tags are always shown above the grid. */
 private const val QUICK_TAGS = 6
@@ -100,14 +117,13 @@ fun LibraryScreen(
     hasServer: Boolean,
     thumbnail: suspend (VideoNote) -> File?,
     onToggleTag: (String) -> Unit,
-    onShowAllTags: () -> Unit,
-    /** The cloud of all tags is shown over the upper part of the gallery. */
-    showCloud: Boolean,
+    view: LibraryView,
+    onViewChange: (LibraryView) -> Unit,
     onClearTags: () -> Unit,
-    onCloseCloud: () -> Unit,
     onOpenCalendar: () -> Unit,
     onClearDates: () -> Unit,
-    gridState: LazyGridState,
+    calendarState: LazyGridState,
+    byTagState: LazyGridState,
     onRecord: () -> Unit,
     onHelp: () -> Unit,
     onSettings: () -> Unit,
@@ -128,7 +144,7 @@ fun LibraryScreen(
                 title = { Text("Video Diary", fontWeight = FontWeight.SemiBold) },
                 actions = {
                     IconButton(onClick = onOpenCalendar) {
-                        Icon(Icons.Outlined.CalendarMonth, contentDescription = "Calendar")
+                        Icon(Icons.Outlined.CalendarMonth, contentDescription = "Filter by date")
                     }
                     IconButton(onClick = onSettings) {
                         Icon(Icons.Filled.Settings, contentDescription = "Settings")
@@ -138,6 +154,20 @@ fun LibraryScreen(
                     }
                 },
             )
+        },
+        bottomBar = {
+            NavigationBar {
+                LibraryView.entries.forEach { entry ->
+                    NavigationBarItem(
+                        selected = view == entry,
+                        onClick = { onViewChange(entry) },
+                        icon = { Icon(entry.icon, contentDescription = null) },
+                        label = { Text(entry.label) },
+                        // Material drops the description of the icon when there is a label.
+                        modifier = Modifier.semantics { contentDescription = "${entry.label} view" },
+                    )
+                }
+            }
         },
         floatingActionButton = {
             PopIn(delayMillis = 150) {
@@ -149,90 +179,159 @@ fun LibraryScreen(
             }
         },
     ) { padding ->
-        BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(padding)) {
-        val cloudHeight = maxHeight * 0.6f
-        // The open cloud pushes the videos down, so they stay visible below it.
-        val gridTop by animateDpAsState(if (showCloud) cloudHeight else 0.dp, label = "gridTop")
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(104.dp),
-            state = gridState,
-            modifier = Modifier.fillMaxSize().padding(top = gridTop),
-            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 96.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            if (hasServer && !showCloud) {
-                item(key = "search", span = { GridItemSpan(maxLineSpan) }) {
-                    if (state.signedIn) {
-                        Box(Modifier.animateItem()) { SearchField(query, onQueryChange, state.searchFailed) }
+        AnimatedContent(
+            targetState = view,
+            transitionSpec = {
+                (fadeIn(tween(220)) + scaleIn(spring(Spring.DampingRatioLowBouncy), initialScale = 0.92f)) togetherWith
+                    fadeOut(tween(150))
+            },
+            modifier = Modifier.fillMaxSize().padding(padding),
+            label = "view",
+        ) { current ->
+            if (current == LibraryView.TAGS) {
+                TagsView(state, onToggleTag, onClearTags, onClearDates, onShow = { onViewChange(LibraryView.CALENDAR) })
+                return@AnimatedContent
+            }
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(104.dp),
+                state = if (current == LibraryView.CALENDAR) calendarState else byTagState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 96.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (hasServer) {
+                    item(key = "search", span = { GridItemSpan(maxLineSpan) }) {
+                        if (state.signedIn) {
+                            Box(Modifier.animateItem()) { SearchField(query, onQueryChange, state.searchFailed) }
+                        }
                     }
                 }
-            }
 
-            if (!showCloud && (dayRange != null || quickTags.isNotEmpty())) {
-                item(key = "tags", span = { GridItemSpan(maxLineSpan) }) {
-                    // "All tags" stays at the right edge; only the tags before it scroll.
-                    Row(
-                        modifier = Modifier.animateItem().padding(bottom = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        LazyRow(
+                if (dayRange != null || quickTags.isNotEmpty()) {
+                    item(key = "tags", span = { GridItemSpan(maxLineSpan) }) {
+                        // "All tags" stays at the right edge; only the tags before it scroll.
+                        Row(
+                            modifier = Modifier.animateItem().padding(bottom = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.weight(1f),
                         ) {
-                            if (dayRange != null) {
-                                item { DateChip(dayRange, onClear = onClearDates) }
-                            }
-                            itemsIndexed(quickTags, key = { _, tag -> tag }) { index, tag ->
-                                PopIn(delayMillis = index * 60, modifier = Modifier.animateItem()) {
-                                    TagChip(
-                                        tag = tag,
-                                        selected = tag in selectedTags,
-                                        onClick = { onToggleTag(tag) },
-                                    )
+                            LazyRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                if (dayRange != null) {
+                                    item { DateChip(dayRange, onClear = onClearDates) }
+                                }
+                                itemsIndexed(quickTags, key = { _, tag -> tag }) { index, tag ->
+                                    PopIn(delayMillis = index * 60, modifier = Modifier.animateItem()) {
+                                        TagChip(
+                                            tag = tag,
+                                            selected = tag in selectedTags,
+                                            onClick = { onToggleTag(tag) },
+                                        )
+                                    }
                                 }
                             }
+                            if (tagCounts.isNotEmpty()) PopIn { AllTagsChip(onClick = { onViewChange(LibraryView.TAGS) }) }
                         }
-                        if (tagCounts.isNotEmpty()) PopIn { AllTagsChip(onClick = onShowAllTags) }
+                    }
+                }
+
+                if (visible.isEmpty()) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        PopIn { EmptyState(emptyMessage(state)) }
+                    }
+                }
+
+                @Composable
+                fun LazyGridItemScope.Card(note: VideoNote) {
+                    // Cards glide to their new places and fade in and out when the list changes.
+                    NoteCard(note = note, state = state, thumbnail = thumbnail, onClick = { onOpen(note) }, modifier = Modifier.animateItem())
+                }
+
+                if (current == LibraryView.CALENDAR) {
+                    var month: YearMonth? = null
+                    state.weeks.forEach { week ->
+                        if (week.month != month) {
+                            month = week.month
+                            item(key = "month ${week.month}", span = { GridItemSpan(maxLineSpan) }) {
+                                Text(
+                                    text = formatMonth(week.month),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    modifier = Modifier.animateItem().padding(top = 8.dp),
+                                )
+                            }
+                        }
+                        item(key = "week ${week.firstDay}", span = { GridItemSpan(maxLineSpan) }) {
+                            Text(
+                                text = formatDays(week.firstDay, week.lastDay),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.animateItem(),
+                            )
+                        }
+                        items(week.notes, key = { it.id }) { Card(it) }
+                    }
+                } else {
+                    state.tagGroups.forEach { group ->
+                        item(key = "group ${group.tag}", span = { GridItemSpan(maxLineSpan) }) {
+                            Row(
+                                modifier = Modifier.animateItem().padding(top = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                if (group.tag != null) {
+                                    Box(Modifier.size(12.dp).background(tagColor(group.tag!!), CircleShape))
+                                }
+                                Text(group.tag ?: "No tags", style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    text = group.notes.size.toString(),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        items(group.notes, key = { "${group.tag}/${it.id}" }) { Card(it) }
                     }
                 }
             }
-
-            if (visible.isEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    PopIn {
-                        EmptyState(
-                            if (state.hasNotes) {
-                                "No videos match the search, tags and dates."
-                            } else {
-                                "Nothing here yet. Tap Record to save your first video."
-                            },
-                        )
-                    }
-                }
-            }
-
-            items(visible, key = { it.id }) { note ->
-                // Cards glide to their new places and fade in and out when the list changes.
-                NoteCard(note = note, state = state, thumbnail = thumbnail, onClick = { onOpen(note) }, modifier = Modifier.animateItem())
-            }
         }
-        AnimatedVisibility(
-            visible = showCloud,
-            modifier = Modifier.align(Alignment.TopCenter),
-            enter = fadeIn() + scaleIn(spring(dampingRatio = Spring.DampingRatioLowBouncy), initialScale = 0.6f),
-            exit = fadeOut() + scaleOut(targetScale = 0.8f),
-        ) {
-            TagCloud(
-                counts = tagCounts,
-                selected = selectedTags,
-                onToggle = onToggleTag,
-                onClear = onClearTags,
-                onDismiss = onCloseCloud,
-                modifier = Modifier.padding(horizontal = 8.dp).fillMaxWidth().height(cloudHeight),
-            )
-        }
+    }
+}
+
+private fun emptyMessage(state: LibraryState) = if (state.hasNotes) {
+    "No videos match the search, tags and dates."
+} else {
+    "Nothing here yet. Tap Record to save your first video."
+}
+
+/** The first view: the ball of all tags, and the way to the videos of the selected ones. */
+@Composable
+private fun TagsView(
+    state: LibraryState,
+    onToggleTag: (String) -> Unit,
+    onClearTags: () -> Unit,
+    onClearDates: () -> Unit,
+    onShow: () -> Unit,
+) {
+    if (state.tagCounts.isEmpty()) {
+        PopIn { EmptyState(if (state.hasNotes) "No tags yet. Your videos are in Calendar." else emptyMessage(state)) }
+        return
+    }
+    Column(modifier = Modifier.fillMaxSize().imePadding().padding(horizontal = 8.dp)) {
+        state.dayRange?.let { DateChip(it, onClear = onClearDates) }
+        TagCloud(
+            counts = state.tagCounts,
+            selected = state.selectedTags,
+            onToggle = onToggleTag,
+            onClear = onClearTags,
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+        )
+        // Room on the right is left for the Record button.
+        Box(modifier = Modifier.fillMaxWidth().height(88.dp), contentAlignment = Alignment.CenterStart) {
+            val count = state.visible.size
+            FilledTonalButton(onClick = onShow) { Text(if (count == 1) "Show 1 video" else "Show $count videos") }
         }
     }
 }

@@ -41,10 +41,12 @@ private val helpSections = listOf(
         "A cloud with an arrow means that it is not there yet; a line around the picture shows the upload.",
     "One-tap recording" to "Add the record button to the home screen in Settings, or hold the app icon and choose " +
         "Record. The recording starts at once.",
-    "Find" to "On the main screen, tap a tag to see its videos. With several tags chosen you see the videos that " +
-        "have at least one of them. The All tags button on the right opens a ball with every tag: turn it with a " +
-        "finger and tap tags. Tap a chosen tag again to remove it. The background colour is chosen in Settings.",
-    "Dates" to "The calendar icon selects one day or a range of days. " +
+    "Three views" to "The app opens with Tags: a ball with every tag. Turn it with a finger, tap tags and then " +
+        "Show videos. Calendar lists your videos by month and week, By tag lists them by tag. The bar at the bottom " +
+        "changes the view.",
+    "Find" to "With several tags chosen you see the videos that have at least one of them. Tap a chosen tag again " +
+        "to remove it. The background colour is chosen in Settings.",
+    "Dates" to "The calendar icon at the top selects one day or a range of days. " +
         "Dates and tags work together. The cross on the date chip clears the dates.",
     "Settings" to "The gear icon opens the settings: your account, synchronisation and the colour theme.",
     "Account and sync" to "Sign in with Google in the settings to back up your videos and see them on your other devices. " +
