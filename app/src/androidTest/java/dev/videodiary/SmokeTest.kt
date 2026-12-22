@@ -137,6 +137,9 @@ class SmokeTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val intent = Intent(context, MainActivity::class.java).setAction(ACTION_RECORD)
         ActivityScenario.launch<MainActivity>(intent).use {
+            waitFor(By.desc("Stop recording"))
+            // A recording stopped before the camera delivered a frame is not saved.
+            SystemClock.sleep(3_000)
             waitFor(By.desc("Stop recording")).click()
             // The recording is removed again, so that the other test still starts with an empty list.
             waitFor(By.desc("Delete")).click()
