@@ -1,5 +1,6 @@
 package dev.videodiary
 
+import android.os.Build
 import android.Manifest
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -107,6 +108,10 @@ class SyncFlowTest {
             waitFor(By.text("No videos match the search, tags and dates."))
             waitFor(By.desc("Clear search")).click()
 
+            // The uploaded videos are marked in the gallery.
+            waitFor(By.desc("Synchronised"))
+            screenshot("s3b-gallery-marks")
+
             // A video from another phone appears after a synchronisation and is played from the server.
             val tag = "other phone ${UUID.randomUUID().toString().take(4)}"
             uploadFromAnotherPhone(tag)
@@ -160,12 +165,15 @@ class SyncFlowTest {
         waitFor(By.text("Search tags"))
         device.findObjects(By.clazz("android.widget.EditText")).last().text = tag
         Thread.sleep(1_000)
+        if (Build.VERSION.SDK_INT >= 34) instrumentation.uiAutomation.clearCache()
         return device.findObject(By.clazz("android.widget.TextView").text(tag))
     }
 
     /** The list is laid out again while the keyboard opens, so a chip found a moment ago can be gone. */
     private fun clickTag(tag: String) {
         repeat(10) {
+            // The accessibility cache can keep the chips that were shown before the search.
+            if (Build.VERSION.SDK_INT >= 34) instrumentation.uiAutomation.clearCache()
             try {
                 waitFor(By.clazz("android.widget.TextView").text(tag)).click()
                 return

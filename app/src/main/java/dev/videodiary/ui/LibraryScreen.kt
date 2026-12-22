@@ -2,6 +2,16 @@
 
 package dev.videodiary.ui
 
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.material.icons.outlined.CloudUpload
+import androidx.compose.material.icons.filled.CloudDone
+import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -281,6 +291,15 @@ private fun NoteCard(note: VideoNote, sync: SyncController?, onClick: () -> Unit
     val label = formatShortDateTime(note.createdAt)
     val tags = note.tags.filterNot(Tags::isDefaultTag)
 
+    // Signed out, nothing is synchronised and nothing is marked.
+    var user: String? = null
+    var upload: Pair<String, Int>? = null
+    if (sync != null) {
+        user = sync.user.collectAsStateWithLifecycle().value
+        upload = sync.status.collectAsStateWithLifecycle().value.upload
+    }
+    val percent = upload?.takeIf { it.first == note.uuid && !note.uploaded }?.second
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -310,6 +329,8 @@ private fun NoteCard(note: VideoNote, sync: SyncController?, onClick: () -> Unit
                 maxLines = 1,
             )
         }
+        if (user != null) SyncBadge(note.uploaded, percent, Modifier.align(Alignment.TopStart).padding(6.dp))
+        if (percent != null) UploadOutline(percent, Modifier.fillMaxSize())
         Surface(
             modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
             shape = RoundedCornerShape(6.dp),
@@ -329,5 +350,42 @@ private fun NoteCard(note: VideoNote, sync: SyncController?, onClick: () -> Unit
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SyncBadge(uploaded: Boolean, percent: Int?, modifier: Modifier) {
+    val description = when {
+        uploaded -> "Synchronised"
+        percent != null -> "Uploading $percent%"
+        else -> "Waiting to upload"
+    }
+    Surface(modifier = modifier, shape = RoundedCornerShape(6.dp), color = Color.Black.copy(alpha = 0.6f)) {
+        Icon(
+            imageVector = if (uploaded) Icons.Filled.CloudDone else Icons.Outlined.CloudUpload,
+            contentDescription = description,
+            tint = Color.White,
+            modifier = Modifier.padding(3.dp).size(16.dp),
+        )
+    }
+}
+
+/** A line along the edge of the card that grows clockwise with the upload. */
+@Composable
+private fun UploadOutline(percent: Int, modifier: Modifier) {
+    val color = MaterialTheme.colorScheme.primary
+    val part by animateFloatAsState(percent / 100f, label = "upload")
+    Canvas(modifier) {
+        val width = 4.dp.toPx()
+        val radius = CornerRadius(14.dp.toPx() - width / 2)
+        val edge = Path().apply {
+            addRoundRect(RoundRect(width / 2, width / 2, size.width - width / 2, size.height - width / 2, radius))
+        }
+        val done = Path()
+        val measure = PathMeasure().apply { setPath(edge, false) }
+        // The path of a rounded rectangle runs counter-clockwise; its end part grows clockwise.
+        measure.getSegment(measure.length * (1 - part), measure.length, done, true)
+        drawPath(edge, Color.White.copy(alpha = 0.4f), style = Stroke(width))
+        drawPath(done, color, style = Stroke(width, cap = StrokeCap.Round))
     }
 }
