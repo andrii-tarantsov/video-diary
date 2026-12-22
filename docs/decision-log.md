@@ -330,3 +330,10 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
   ordered by number (default) or alphabetically (rules of the phone's language). "No tags" stays last. Open folders and
   the order survive opening a video.
 - **Replaces:** the headings of D-035 with all thumbnails always shown.
+
+## D-039. Several skins; first concept "cockpit" (2026-12-22, proposed)
+- **Decided by:** user: several entirely different looks (for example futuristic, space, fairy tale) that a person
+  chooses in Settings, each with a thematic background and matching frames. The first one is inspired by the user's
+  space-themed terminals. Sketches: `docs/design/cockpit/` (awaiting the user's review).
+- **Proposed:** a skin is a set of background, colours, font, shapes, frames, bottom panel and animations in the
+  `design` module; screens take these parts from the active skin. Not implemented.
