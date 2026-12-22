@@ -331,12 +331,14 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
   the order survive opening a video.
 - **Replaces:** the headings of D-035 with all thumbnails always shown.
 
-## D-039. Several skins; first concept "cockpit" (2026-12-22, proposed)
+## D-039. Several skins; first one "Cockpit" (2026-12-22, accepted and implemented)
 - **Decided by:** user: several entirely different looks (for example futuristic, space, fairy tale) that a person
   chooses in Settings, each with a thematic background and matching frames. The first one is inspired by the user's
-  space-themed terminals. Sketches: `docs/design/cockpit/` (awaiting the user's review).
+  space-themed terminals. Sketches: `docs/design/cockpit/` (approved by the user).
 - **Proposed:** a skin is a set of background, colours, font, shapes, frames, bottom panel and animations in the
-  `design` module; screens take these parts from the active skin. Not implemented.
+  `design` module (`Skin.kt`); screens take these parts from the active skin. Settings, "Look": Classic (default) or
+  Cockpit; theme and background apply to Classic only. The 9:16 pictures are fitted to taller screens by stretching
+  the window part, so nothing is cut off at the sides.
 - **Backgrounds (2026-12-22, approved by the user):** generated with `gemini-nano-banana-3` on Vertex AI in the
   project `design-deploy-2026-12` (`scripts/generate-backgrounds.py`), 9:16, 4K, about USD 0.11 per image. Gemini was
   chosen over the OpenAI image API because billing and sign-in are already in Google Cloud.
