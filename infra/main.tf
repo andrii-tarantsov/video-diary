@@ -18,6 +18,12 @@ variable "image" {
   type        = string
 }
 
+variable "openai_key_added" {
+  description = "Set to true after a version was added to the openai-api-key secret"
+  type        = bool
+  default     = false
+}
+
 locals {
   # Must equal MAX_ATTEMPTS in Main.kt.
   max_attempts = 5
@@ -237,10 +243,10 @@ resource "google_cloud_run_v2_service" "worker" {
         }
       }
       dynamic "env" {
-        for_each = {
-          DB_PASSWORD    = google_secret_manager_secret.database.secret_id
-          OPENAI_API_KEY = google_secret_manager_secret.openai.secret_id
-        }
+        for_each = merge(
+          { DB_PASSWORD = google_secret_manager_secret.database.secret_id },
+          var.openai_key_added ? { OPENAI_API_KEY = google_secret_manager_secret.openai.secret_id } : {},
+        )
         content {
           name = env.key
           value_source {

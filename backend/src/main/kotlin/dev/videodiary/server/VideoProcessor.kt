@@ -14,8 +14,9 @@ class VideoProcessor(
     private val state: ProcessingRepository,
     private val objects: ObjectStore,
     private val media: MediaTool,
-    private val transcriber: Transcriber,
-    private val tagger: Tagger,
+    /** Null while no AI provider is configured; transcript and tags are then skipped. */
+    private val transcriber: Transcriber?,
+    private val tagger: Tagger?,
 ) {
     private val log = LoggerFactory.getLogger(VideoProcessor::class.java)
 
@@ -60,7 +61,7 @@ class VideoProcessor(
     private fun analyse(account: UUID, video: UUID, input: ProcessingInput, directory: Path) {
         val audioKey = ObjectKeys.audio(account, video)
         // Without the user's consent nothing is sent to the AI provider.
-        if (!input.aiEnabled || objects.stat(audioKey) == null) {
+        if (transcriber == null || tagger == null || !input.aiEnabled || objects.stat(audioKey) == null) {
             listOf("stt", "tags").filter { it !in input.done }.forEach { state.setStep(video, it, "skipped") }
             return
         }

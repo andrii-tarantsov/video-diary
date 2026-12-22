@@ -14,12 +14,15 @@ private const val MAX_ATTEMPTS = 5
 
 /** Runs the API, or the worker if ROLE is "worker". Both services use the same image. */
 fun main() {
+    val worker = System.getenv("ROLE") == "worker"
     val database = openDatabase(
         DatabaseConfig(
             jdbcUrl = env("DB_URL"),
             user = env("DB_USER"),
             password = env("DB_PASSWORD"),
             cloudSqlInstance = System.getenv("CLOUD_SQL_INSTANCE"),
+            // A worker handles one task at a time; the smallest database accepts few connections.
+            maxPoolSize = if (worker) 2 else 5,
         ),
     )
     migrateDatabase(database)
@@ -31,10 +34,11 @@ fun main() {
     // Cloud Run passes the port in PORT.
     val port = System.getenv("PORT")?.toIntOrNull() ?: 8080
 
-    if (System.getenv("ROLE") == "worker") {
-        val openAi = OpenAiClient(env("OPENAI_API_KEY"))
-        val processor =
-            VideoProcessor(processing, objects, MediaTool(), OpenAiTranscriber(openAi), OpenAiTagger(openAi))
+    if (worker) {
+        val openAi = System.getenv("OPENAI_API_KEY")?.let(::OpenAiClient)
+        val processor = VideoProcessor(
+            processing, objects, MediaTool(), openAi?.let(::OpenAiTranscriber), openAi?.let(::OpenAiTagger),
+        )
         embeddedServer(Netty, port = port) { workerModule(processor, Maintenance(database, objects), MAX_ATTEMPTS) }.start(wait = true)
         return
     }
