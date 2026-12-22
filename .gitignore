@@ -14,3 +14,6 @@ smoke-result.txt
 *.tfstate
 *.tfstate.*
 *.tfvars
+
+# 4K originals of generated images
+docs/design/cockpit/backgrounds/originals/

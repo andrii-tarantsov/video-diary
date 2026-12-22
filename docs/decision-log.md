@@ -337,3 +337,6 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
   space-themed terminals. Sketches: `docs/design/cockpit/` (awaiting the user's review).
 - **Proposed:** a skin is a set of background, colours, font, shapes, frames, bottom panel and animations in the
   `design` module; screens take these parts from the active skin. Not implemented.
+- **Backgrounds (2026-12-22, approved by the user):** generated with `gemini-nano-banana-3` on Vertex AI in the
+  project `design-deploy-2026-12` (`scripts/generate-backgrounds.py`), 9:16, 4K, about USD 0.11 per image. Gemini was
+  chosen over the OpenAI image API because billing and sign-in are already in Google Cloud.
