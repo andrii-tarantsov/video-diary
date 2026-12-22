@@ -75,8 +75,14 @@ class SyncFlowTest {
                     Thread.sleep(1_000)
                 }
             }
+            // Videos processed before the consent have no transcript, so the list must become shorter, but not empty.
+            val notes = By.descStartsWith("Note ")
+            waitFor(notes)
+            val all = device.findObjects(notes).size
             waitFor(By.clazz("android.widget.EditText")).text = "fixed transcript"
-            waitFor(By.descStartsWith("Note "))
+            waitFor(By.text("fixed transcript"))
+            val found = (1..20).asSequence().map { Thread.sleep(500); device.findObjects(notes).size }.firstOrNull { it in 1 until all }
+            assertNotNull("The search did not narrow the list of $all videos", found)
             screenshot("s3-search")
             waitFor(By.clazz("android.widget.EditText")).text = "nothingmatches"
             waitFor(By.text("No videos match the search, tags and dates."))
