@@ -18,6 +18,8 @@ Written 2026-12-22, updated at the end of the same day. A new session starts her
   upload; on-device transcription on Android.
 - Technical log of the app: admin page, "App log" (D-029).
 - iPhone app: try the built-in Speech framework for transcription first (D-028).
+- Picture-in-picture recording (user request, 2026-12-22): record the front and back cameras at the same time, one
+  in a large view and one in a small window, as in a video call, and let the user swap them. Feasibility not studied.
 
 ## Open decisions
 | # | Question | State and agent's recommendation |
