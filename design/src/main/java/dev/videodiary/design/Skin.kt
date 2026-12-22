@@ -134,16 +134,17 @@ fun skinTopBarColors(): TopAppBarColors =
 /** A screen over its picture. [shade] darkens the picture where there is much text. */
 @Composable
 fun SkinScreen(scene: Scene, shade: Float = 0f, content: @Composable () -> Unit) {
-    if (LocalSkin.current != Skin.Cockpit) {
-        content()
-        return
-    }
-    Box(Modifier.fillMaxSize().background(Deep)) {
-        Crossfade(targetState = scene, animationSpec = tween(400), label = "scene") { shown ->
-            CockpitPicture(if (shown == Scene.Planet) R.drawable.cockpit_planet else R.drawable.cockpit_hyperspace)
+    val cockpit = LocalSkin.current == Skin.Cockpit
+    // [content] has one call site for every skin, so that a switch keeps the state of the screen.
+    Box(Modifier.fillMaxSize()) {
+        if (cockpit) {
+            Box(Modifier.fillMaxSize().background(Deep))
+            Crossfade(targetState = scene, animationSpec = tween(400), label = "scene") { shown ->
+                CockpitPicture(if (shown == Scene.Planet) R.drawable.cockpit_planet else R.drawable.cockpit_hyperspace)
+            }
+            val dark by animateColorAsState(Deep.copy(alpha = shade), label = "shade")
+            Box(Modifier.fillMaxSize().background(dark))
         }
-        val dark by animateColorAsState(Deep.copy(alpha = shade), label = "shade")
-        Box(Modifier.fillMaxSize().background(dark))
         content()
     }
 }

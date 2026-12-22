@@ -4,6 +4,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.animateColorAsState
@@ -117,20 +118,22 @@ fun colorSchemeFor(theme: ColorTheme, dark: Boolean, context: Context): ColorSch
 
 @Composable
 fun VideoDiaryTheme(theme: ColorTheme, background: Background, skin: Skin, content: @Composable () -> Unit) {
-    if (skin == Skin.Cockpit) {
-        // A skin brings its own colours; the theme and the background belong to Classic.
-        CompositionLocalProvider(LocalSkin provides skin) {
-            MaterialTheme(colorScheme = CockpitColors, shapes = CockpitShapes, typography = CockpitTypography, content = content)
-        }
-        return
-    }
     val dark = isSystemInDarkTheme()
     val scheme = colorSchemeFor(theme, dark, LocalContext.current)
     val chosen = (if (dark) background.dark else background.light)?.let { Color(it) } ?: scheme.background
     // The colour changes smoothly.
     val color by animateColorAsState(chosen, tween(400), label = "background")
-    val colors = scheme.copy(background = color, surface = color)
     // No sharp corners: text fields and menus use the two smallest shapes, 4 and 8 dp by default.
     val shapes = Shapes(extraSmall = RoundedCornerShape(16.dp), small = RoundedCornerShape(16.dp))
-    MaterialTheme(colorScheme = colors, shapes = shapes, content = content)
+    // A skin brings its own colours; the theme and the background belong to Classic.
+    val cockpit = skin == Skin.Cockpit
+    // One place calls [content] for every skin: a second one would drop the state of the screens on a switch.
+    CompositionLocalProvider(LocalSkin provides skin) {
+        MaterialTheme(
+            colorScheme = if (cockpit) CockpitColors else scheme.copy(background = color, surface = color),
+            shapes = if (cockpit) CockpitShapes else shapes,
+            typography = if (cockpit) CockpitTypography else Typography(),
+            content = content,
+        )
+    }
 }
