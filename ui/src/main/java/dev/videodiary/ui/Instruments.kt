@@ -35,6 +35,7 @@ internal fun Instruments(
     onRecord: () -> Unit,
     onPause: () -> Unit,
     onSwitch: () -> Unit,
+    onSecondCamera: () -> Unit,
 ) {
     val context = LocalContext.current
     val backDirection by produceState<Int?>(null) { backHeading(context).collect { value = it } }
@@ -74,7 +75,16 @@ internal fun Instruments(
             // The front camera looks the opposite way from the back of the phone.
             heading = backDirection?.let { if (state.frontCamera) (it + 180) % 360 else it },
             battery = battery?.let { "BAT $it%" } ?: "BAT --",
-            camera = if (state.frontCamera) "FRONT CAM" else "BACK CAM",
+            camera = when {
+                state.dual -> if (state.frontCamera) "FRONT + BACK" else "BACK + FRONT"
+                state.frontCamera -> "FRONT CAM"
+                else -> "BACK CAM"
+            },
+            secondCamera = when {
+                !state.canDual -> "2ND CAM NOT SUPPORTED"
+                state.dual -> "- 2ND CAM"
+                else -> "+ 2ND CAM"
+            },
             levels = levels.toList(),
         ),
         recording = state.recording,
@@ -85,6 +95,7 @@ internal fun Instruments(
         onRecord = onRecord,
         onPause = onPause,
         onSwitch = onSwitch,
+        onSecondCamera = onSecondCamera.takeIf { state.canDual },
     )
 }
 

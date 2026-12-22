@@ -265,6 +265,7 @@ private fun CameraView(
                 onRecord = { if (isRecording) stopRecording() else startRecording() },
                 onPause = { if (state.paused) controller.resume() else controller.pause() },
                 onSwitch = { controller.switchCamera(lifecycleOwner) },
+                onSecondCamera = { controller.toggleSecondCamera(lifecycleOwner) },
             )
         }
 
@@ -317,6 +318,19 @@ private fun CameraView(
                             )
                         }
                     }
+                }
+            }
+
+            if (state.canDual && !cockpit) {
+                TextButton(
+                    onClick = { controller.toggleSecondCamera(lifecycleOwner) },
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = 68.dp)
+                        .background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(50))
+                        .semantics { contentDescription = "Second camera" },
+                ) {
+                    Text(if (state.dual) "Remove second camera" else "Add second camera", color = Color.White)
                 }
             }
 

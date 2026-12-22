@@ -372,3 +372,11 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
 - A button over the video enters and leaves full screen; full screen shows only the video.
 - "All tags" is removed from Calendar and By tag (replaces that part of D-041): the Tags view is one tap away.
 - "Expand all" and "Collapse all" are icons (changes D-040).
+
+## D-045. A second camera can be added while recording (2026-12-23, requested by the user)
+- **Requested:** picture in picture; the control is in the upper panel; the front camera alone is the default.
+- **How:** CameraX 1.5.3 (was 1.4.1), concurrent cameras in composition mode: one Preview and one VideoCapture for both,
+  so the small window is part of the video. Switch camera swaps the main and the small one.
+- **Chosen by the agent:** the window is 30% of the picture, right of and below the middle.
+- **Limits (documented by Android):** only phones that list a concurrent front and back pair; others show
+  "2ND CAM NOT SUPPORTED" in the cockpit.

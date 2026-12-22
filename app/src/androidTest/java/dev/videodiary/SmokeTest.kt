@@ -194,6 +194,15 @@ class SmokeTest {
             waitFor(By.desc("Stop recording"))
             waitFor(By.textStartsWith("LOG "))
             waitFor(By.text("FRONT CAM"))
+            // A second camera can be added and removed while recording, where the phone can do it.
+            device.wait(Until.findObject(By.desc("Second camera")), 3_000)?.let {
+                it.click()
+                waitFor(By.text("FRONT + BACK"))
+                SystemClock.sleep(3_000)
+                screenshot("9e-two-cameras")
+                waitFor(By.desc("Second camera")).click()
+                waitFor(By.text("FRONT CAM"))
+            }
             SystemClock.sleep(3_000)
             screenshot("9d-cockpit-record")
             waitFor(By.desc("Pause recording")).click()

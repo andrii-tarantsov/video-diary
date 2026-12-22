@@ -17,7 +17,7 @@ android {
 kotlin { jvmToolchain(17) }
 
 dependencies {
-    val cameraxVersion = "1.4.1"
+    val cameraxVersion = "1.5.3"
     api("androidx.camera:camera-core:$cameraxVersion")
     implementation("androidx.camera:camera-camera2:$cameraxVersion")
     implementation("androidx.camera:camera-lifecycle:$cameraxVersion")

@@ -8,7 +8,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import android.view.LayoutInflater
 import android.net.Uri
-import androidx.compose.material.icons.filled.FullscreenExit
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -197,19 +198,35 @@ fun NoteScreen(
                     )
                 }
                 // At the top, away from the controls of the player.
-                IconButton(
-                    onClick = { fullScreen = !fullScreen },
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(8.dp)
-                        .clip(CircleShape)
-                        .background(Color.Black.copy(alpha = 0.55f)),
-                ) {
-                    Icon(
-                        imageVector = if (fullScreen) Icons.Filled.FullscreenExit else Icons.Filled.Fullscreen,
-                        contentDescription = if (fullScreen) "Exit full screen" else "Full screen",
-                        tint = Color.White,
-                    )
+                if (fullScreen) {
+                    // In words, so that the way back is obvious; clear of the camera cutout and rounded corners.
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .safeDrawingPadding()
+                            .padding(16.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color.Black.copy(alpha = 0.65f))
+                            .clickable { fullScreen = false }
+                            .semantics { contentDescription = "Exit full screen" }
+                            .padding(horizontal = 20.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = Color.White)
+                        Text("Exit full screen", color = Color.White, style = MaterialTheme.typography.titleMedium)
+                    }
+                } else {
+                    IconButton(
+                        onClick = { fullScreen = true },
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(8.dp)
+                            .clip(CircleShape)
+                            .background(Color.Black.copy(alpha = 0.55f)),
+                    ) {
+                        Icon(Icons.Filled.Fullscreen, contentDescription = "Full screen", tint = Color.White)
+                    }
                 }
             }
             if (!fullScreen) {
