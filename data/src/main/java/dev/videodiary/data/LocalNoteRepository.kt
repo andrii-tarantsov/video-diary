@@ -41,6 +41,10 @@ class LocalNoteRepository(private val dao: VideoNoteDao) : NoteRepository {
         )
     }
 
+    override suspend fun setLocation(id: Long, location: GeoPoint) {
+        dao.setLocation(id, location.lat, location.lon, location.exact, location.placeName, System.currentTimeMillis())
+    }
+
     override suspend fun updateTags(id: Long, tags: List<String>) {
         dao.updateTags(id, Tags.encode(tags), System.currentTimeMillis())
     }

@@ -146,11 +146,12 @@ fun DiaryApp(
             camera = camera,
             location = location,
             onClose = { screen = Screen.Library },
-            onRecorded = { file, createdAt, place ->
+            onRecorded = { file, createdAt, place, later ->
                 notesModel.saveRecording(
                     file = file,
                     createdAt = createdAt,
                     location = place,
+                    better = later,
                     onSaved = { id -> screen = Screen.Note(id, justRecorded = true) },
                     onFailed = {
                         Toast.makeText(context, "Could not save the video", Toast.LENGTH_LONG).show()

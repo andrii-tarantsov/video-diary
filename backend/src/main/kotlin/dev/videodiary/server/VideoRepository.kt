@@ -110,6 +110,18 @@ class VideoRepository(private val db: DataSource) {
 
     fun update(account: UUID, id: UUID, expectedVersion: Int, patch: VideoPatch): ChangeResult =
         change(account, id, expectedVersion) { c ->
+            patch.location?.let { location ->
+                c.prepareStatement(
+                    "UPDATE videos SET lat = ?, lon = ?, location_precision = ?, place_name = ? WHERE id = ?",
+                ).use {
+                    it.setDouble(1, location.lat)
+                    it.setDouble(2, location.lon)
+                    it.setString(3, location.precision)
+                    it.setString(4, location.placeName)
+                    it.setObject(5, id)
+                    it.executeUpdate()
+                }
+            }
             c.prepareStatement(
                 """
                 UPDATE videos SET version = version + 1, updated_at = now(),

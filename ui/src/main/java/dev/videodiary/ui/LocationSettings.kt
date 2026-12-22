@@ -2,7 +2,12 @@ package dev.videodiary.ui
 
 import android.Manifest
 import android.content.Context
+import dev.videodiary.capture.LocationReader
 import dev.videodiary.capture.hasPermission
+import dev.videodiary.domain.GeoPoint
+import dev.videodiary.domain.geoPoint
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /** What the screens need to know about saving the place of a recording. */
 class LocationSettings(
@@ -19,6 +24,10 @@ internal fun locationPermissions(exact: Boolean): Array<String> =
     } else {
         arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION)
     }
+
+/** The positions of the phone as points of a note. */
+internal fun locationPoints(context: Context, exact: Boolean): Flow<GeoPoint> =
+    LocationReader(context.applicationContext).read(exact).map { geoPoint(it.lat, it.lon, exact, it.placeName) }
 
 internal fun locationGranted(context: Context): Boolean =
     hasPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION)

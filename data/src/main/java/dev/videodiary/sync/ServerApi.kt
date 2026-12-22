@@ -116,6 +116,9 @@ class ServerApi(baseUrl: String, private val token: suspend () -> String) {
     suspend fun setMood(id: String, version: Int, mood: String): RemoteVideo =
         call("PATCH", "v1/videos/$id", """{"mood":${json.encodeToString(mood)}}""", ifMatch = version)
 
+    suspend fun setLocation(id: String, version: Int, location: RemoteLocation): RemoteVideo =
+        call("PATCH", "v1/videos/$id", """{"location":${json.encodeToString(location)}}""", ifMatch = version)
+
     suspend fun sendEvents(batch: ClientEventBatch) {
         request("POST", "v1/client-events", json.encodeToString(batch))
     }

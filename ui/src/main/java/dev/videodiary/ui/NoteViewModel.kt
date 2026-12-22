@@ -8,6 +8,8 @@ import dev.videodiary.domain.SyncService
 import dev.videodiary.domain.VideoNote
 import dev.videodiary.domain.GeoPoint
 import java.io.File
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -25,7 +27,7 @@ class NoteViewModel(
     val notes: StateFlow<List<VideoNote>> = repository.observeNotes()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    fun saveRecording(file: File, createdAt: Long, location: GeoPoint?, onSaved: (Long) -> Unit, onFailed: () -> Unit) {
+    fun saveRecording(file: File, createdAt: Long, location: GeoPoint?, better: Flow<GeoPoint>, onSaved: (Long) -> Unit, onFailed: () -> Unit) {
         appScope.launch {
             val id = repository.addRecording(file, createdAt, location)
             if (id == null) {
@@ -34,6 +36,15 @@ class NoteViewModel(
             }
             sync?.syncNow()
             onSaved(id)
+            // A short recording can end before the position or the name of the place is known.
+            if (location?.placeName == null) {
+                withTimeoutOrNull(LOCATION_WAIT_MS) {
+                    better.collect {
+                        repository.setLocation(id, it)
+                        sync?.syncNow()
+                    }
+                }
+            }
         }
     }
 
@@ -56,3 +67,5 @@ class NoteViewModel(
 
     suspend fun transcript(note: VideoNote): String? = sync?.transcript(note.uuid)
 }
+
+private const val LOCATION_WAIT_MS = 30_000L

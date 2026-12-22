@@ -354,12 +354,16 @@ private fun validate(video: NewVideo) {
     if (video.durationMs !in 1..MAX_DURATION_MS) invalid("duration_ms must be between 1 and $MAX_DURATION_MS")
     if (video.sizeBytes !in 1..MAX_SIZE_BYTES) invalid("size_bytes must be between 1 and $MAX_SIZE_BYTES")
     if (video.contentType != "video/mp4") invalid("content_type must be video/mp4")
-    video.location?.let {
+    video.location?.let(::validateLocation)
+    validateTags(video.tags)
+}
+
+private fun validateLocation(location: Location) {
+    location.let {
         if (it.lat !in -90.0..90.0 || it.lon !in -180.0..180.0) invalid("location is out of range")
         if (it.precision !in PRECISIONS) invalid("location.precision must be coarse or exact")
         if ((it.placeName?.length ?: 0) > MAX_TAG_LENGTH * 4) invalid("location.place_name is too long")
     }
-    validateTags(video.tags)
 }
 
 private fun validate(patch: VideoPatch) {
@@ -367,6 +371,7 @@ private fun validate(patch: VideoPatch) {
         invalid("title and note are limited to $MAX_TEXT_LENGTH characters")
     }
     patch.tags?.let(::validateTags)
+    patch.location?.let(::validateLocation)
     if (!patch.mood.isNullOrEmpty() && patch.mood !in MOODS) invalid("mood must be one of $MOODS or empty")
 }
 

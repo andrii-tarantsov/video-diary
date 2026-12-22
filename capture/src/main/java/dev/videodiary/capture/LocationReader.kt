@@ -6,6 +6,7 @@ import android.content.Context
 import android.location.Geocoder
 import android.location.Location
 import android.location.LocationManager
+import android.location.LocationRequest
 import android.os.Build
 import android.os.CancellationSignal
 import android.os.SystemClock
@@ -29,7 +30,7 @@ class LocationReader(private val context: Context) {
      * the current position, and the current position with the name of the place. Emits nothing without permission.
      */
     @SuppressLint("MissingPermission")
-    fun read(): Flow<Fix> = flow {
+    fun read(exact: Boolean): Flow<Fix> = flow {
         val fine = hasPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)
         if (!fine && !hasPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION)) return@flow
         val manager = context.getSystemService(LocationManager::class.java)
@@ -38,7 +39,7 @@ class LocationReader(private val context: Context) {
         manager.getLastKnownLocation(provider)
             ?.takeIf { SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos < RECENT_NANOS }
             ?.let { emit(Fix(it.latitude, it.longitude)) }
-        val current = current(manager, provider) ?: return@flow
+        val current = current(manager, provider, exact) ?: return@flow
         emit(Fix(current.latitude, current.longitude))
         placeName(current)?.let { emit(Fix(current.latitude, current.longitude, it)) }
     }
@@ -52,13 +53,18 @@ class LocationReader(private val context: Context) {
     }
 
     @SuppressLint("MissingPermission")
-    private suspend fun current(manager: LocationManager, provider: String): Location? =
+    private suspend fun current(manager: LocationManager, provider: String, exact: Boolean): Location? =
         suspendCancellableCoroutine { continuation ->
             val cancel = CancellationSignal()
             continuation.invokeOnCancellation { cancel.cancel() }
-            LocationManagerCompat.getCurrentLocation(
-                manager, provider, cancel, ContextCompat.getMainExecutor(context),
-            ) { continuation.resume(it) }
+            val executor = ContextCompat.getMainExecutor(context)
+            if (exact && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                // By default the system answers from Wi-Fi and cell towers; an exact point needs the satellites.
+                val request = LocationRequest.Builder(0).setQuality(LocationRequest.QUALITY_HIGH_ACCURACY).build()
+                manager.getCurrentLocation(provider, request, cancel, executor) { continuation.resume(it) }
+            } else {
+                LocationManagerCompat.getCurrentLocation(manager, provider, cancel, executor) { continuation.resume(it) }
+            }
         }
 
     /** Town and country in the language of the phone. Null without a network or a geocoding service. */

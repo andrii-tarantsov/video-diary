@@ -33,6 +33,8 @@ data class VideoPatch(
     val tags: List<String>? = null,
     /** The mood chosen by the user; an empty string returns to the automatic one. */
     val mood: String? = null,
+    /** Sent when the phone learns the place after it has created the record. */
+    val location: Location? = null,
 )
 
 /** Values of a mood, from the best to the worst. */

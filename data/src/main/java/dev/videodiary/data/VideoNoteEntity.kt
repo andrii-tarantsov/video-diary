@@ -56,6 +56,8 @@ data class VideoNoteEntity(
     val lon: Double? = null,
     @ColumnInfo(defaultValue = "0") val locationExact: Boolean = false,
     val placeName: String? = null,
+    /** False while the server does not have the location of this row. */
+    @ColumnInfo(defaultValue = "0") val locationSent: Boolean = false,
 )
 
 @Dao
@@ -74,6 +76,12 @@ interface VideoNoteDao {
     @Query("UPDATE video_notes SET moodUser = :mood, updatedAt = :now WHERE id = :id")
     suspend fun updateMood(id: Long, mood: String?, now: Long)
 
+    @Query(
+        "UPDATE video_notes SET lat = :lat, lon = :lon, locationExact = :exact, placeName = :placeName, " +
+            "locationSent = 0, updatedAt = :now WHERE id = :id",
+    )
+    suspend fun setLocation(id: Long, lat: Double, lon: Double, exact: Boolean, placeName: String?, now: Long)
+
     @Query("UPDATE video_notes SET deletedAt = :now, updatedAt = :now WHERE id = :id")
     suspend fun markDeleted(id: Long, now: Long)
 }
@@ -87,7 +95,8 @@ interface SyncDao {
 
     @Query(
         "SELECT * FROM video_notes WHERE deletedAt IS NULL AND (remoteId IS NULL OR uploaded = 0 OR tags != syncedTags " +
-            "OR IFNULL(moodUser, '') != IFNULL(syncedMoodUser, '')) ORDER BY createdAt",
+            "OR IFNULL(moodUser, '') != IFNULL(syncedMoodUser, '') OR (lat IS NOT NULL AND locationSent = 0)) " +
+            "ORDER BY createdAt",
     )
     suspend fun unsynced(): List<VideoNoteEntity>
 
@@ -121,6 +130,17 @@ interface SyncDao {
         remoteMoodUser: String?,
     ): Int
 
+    /** Marks the location as sent, unless it has changed since it was read. */
+    @Query("UPDATE video_notes SET locationSent = 1 WHERE id = :id AND lat = :lat AND lon = :lon AND placeName IS :placeName")
+    suspend fun setLocationSent(id: Long, lat: Double, lon: Double, placeName: String?)
+
+    /** The location known to the server, for a note that has none here. */
+    @Query(
+        "UPDATE video_notes SET lat = :lat, lon = :lon, locationExact = :exact, placeName = :placeName, " +
+            "locationSent = 1 WHERE id = :id AND lat IS NULL",
+    )
+    suspend fun adoptLocation(id: Long, lat: Double, lon: Double, exact: Boolean, placeName: String?)
+
     @Query("UPDATE video_notes SET uploadUrl = :url WHERE id = :id")
     suspend fun setUploadUrl(id: Long, url: String?)
 
@@ -130,7 +150,8 @@ interface SyncDao {
     /** Forgets the server: notes with a file on this phone become local notes again. */
     @Query(
         "UPDATE video_notes SET remoteId = NULL, remoteVersion = 0, syncedTags = '', uploadUrl = NULL, uploaded = 0, " +
-            "remoteStatus = NULL, transcriptStatus = NULL, syncError = NULL, moodModel = NULL, syncedMoodUser = NULL",
+            "remoteStatus = NULL, transcriptStatus = NULL, syncError = NULL, moodModel = NULL, syncedMoodUser = NULL, " +
+            "locationSent = 0",
     )
     suspend fun resetAll()
 
@@ -184,6 +205,7 @@ private val MIGRATION_4_5 = object : Migration(4, 5) {
         db.execSQL("ALTER TABLE video_notes ADD COLUMN lon REAL")
         db.execSQL("ALTER TABLE video_notes ADD COLUMN locationExact INTEGER NOT NULL DEFAULT 0")
         db.execSQL("ALTER TABLE video_notes ADD COLUMN placeName TEXT")
+        db.execSQL("ALTER TABLE video_notes ADD COLUMN locationSent INTEGER NOT NULL DEFAULT 0")
     }
 }
 

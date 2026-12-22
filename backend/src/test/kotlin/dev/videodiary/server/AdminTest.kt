@@ -1,5 +1,7 @@
 package dev.videodiary.server
 
+import io.ktor.client.request.header
+import io.ktor.client.request.patch
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.get
 import io.ktor.client.request.setBody
@@ -107,4 +109,25 @@ class AdminTest {
         val shown = client.get("/admin/api/events") { bearerAuth("user-owner") }.bodyAsText()
         assertEquals("upload_error", Json.decodeFromString<ClientEvents>(shown).items.single().name)
     }
+
+    @Test
+    fun theLocationCanBeAddedAfterTheRecordWasCreated() = withServer {
+        val id = "5e0c3f0e-7a53-4a0c-9d7c-2f1b6c9a1e11"
+        client.post("/v1/videos") {
+            bearerAuth("user-owner")
+            contentType(ContentType.Application.Json)
+            setBody(
+                """{"id":"$id","recorded_at":"2026-12-22T10:00:00Z","duration_ms":1000,""" +
+                    """"size_bytes":10,"content_type":"video/mp4"}""",
+            )
+        }
+        val patched = client.patch("/v1/videos/$id") {
+            bearerAuth("user-owner")
+            header("If-Match", "\"1\"")
+            contentType(ContentType.Application.Json)
+            setBody("""{"location":{"lat":50.45,"lon":30.52,"precision":"exact","place_name":"Kyiv, Ukraine"}}""")
+        }.bodyAsText()
+        assertTrue(patched.contains(""""place_name":"Kyiv, Ukraine""""), patched)
+    }
 }
+

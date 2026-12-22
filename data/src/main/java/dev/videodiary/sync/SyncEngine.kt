@@ -98,6 +98,7 @@ class SyncEngine(
         }
         pushTags(note.uuid)
         pushMood(note.uuid)
+        pushLocation(note.uuid)
         return uploaded
     }
 
@@ -110,12 +111,7 @@ class SyncEngine(
                 sizeBytes = file.length(),
                 contentType = "video/mp4",
                 tags = Tags.decode(note.tags),
-                location = if (note.lat != null && note.lon != null) {
-                    val precision = if (note.locationExact) "exact" else "coarse"
-                    RemoteLocation(note.lat, note.lon, precision, note.placeName)
-                } else {
-                    null
-                },
+                location = note.location(),
             ),
         )
     } catch (e: ApiException) {
@@ -174,6 +170,28 @@ class SyncEngine(
         }
     }
 
+    private fun VideoNoteEntity.location(): RemoteLocation? =
+        if (lat != null && lon != null) {
+            RemoteLocation(lat, lon, if (locationExact) "exact" else "coarse", placeName)
+        } else {
+            null
+        }
+
+    private suspend fun pushLocation(uuid: String) {
+        repeat(MAX_CONFLICTS) {
+            val note = dao.find(uuid) ?: return
+            val location = note.location() ?: return
+            if (note.deletedAt != null || note.locationSent) return
+            try {
+                adopt(note, api.setLocation(uuid, note.remoteVersion, location), base = Tags.decode(note.syncedTags))
+                dao.setLocationSent(note.id, location.lat, location.lon, location.placeName)
+            } catch (e: ApiException) {
+                if (e.status != 412) throw e
+                adopt(note, api.video(uuid), base = Tags.decode(note.syncedTags))
+            }
+        }
+    }
+
     /** Returns true if the server is still processing one of the changed videos. */
     private suspend fun pull(): Boolean {
         // Rows can become visible slightly out of order, so the last minutes are read again.
@@ -213,6 +231,9 @@ class SyncEngine(
         }
         if (note != null) {
             adopt(note, video, base = Tags.decode(note.syncedTags))
+            video.location?.let {
+                dao.adoptLocation(note.id, it.lat, it.lon, it.precision == "exact", it.placeName)
+            }
         } else if (video.status !in WITHOUT_FILE) {
             val tags = Tags.encode(video.tags.map { it.name })
             dao.insert(
@@ -236,6 +257,7 @@ class SyncEngine(
                     lon = video.location?.lon,
                     locationExact = video.location?.precision == "exact",
                     placeName = video.location?.placeName,
+                    locationSent = true,
                 ),
             )
         }
