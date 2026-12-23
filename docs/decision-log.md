@@ -408,6 +408,17 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
 - **Why:** the local emulator does the same check, and on GitHub it took about half of the job minutes.
 - **Consequences:** nothing on GitHub stops the release of an APK whose emulator test was skipped.
 
+## D-049. The GitHub repository stays public (2026-12-23, accepted)
+- **Decided by:** user.
+- **Decision:** the repository with the code, the documents and the releases stays public.
+- **History:** it was created private and made public on 2026-12-20 (user), so that the APK link opens
+  on the phone without a GitHub sign-in.
+- **Alternatives:** a private repository (sign-in needed to download the APK, 2,000 free Actions minutes
+  and 500 MB of artifact storage a month, smaller runners); private code with a separate public
+  repository for releases.
+- **Why:** no reason was given.
+- **Consequences:** the design, the research and this log are readable by anyone.
+
 ## Ideas, not decided: voice control
 - Speech to text, then a language model that picks one command from a fixed list, then the app runs it through
   `domain`, as a button does. Start with search and filters; changes can be undone; deletion needs a confirmation on
