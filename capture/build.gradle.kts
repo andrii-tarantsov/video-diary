@@ -1,12 +1,11 @@
 // The camera. Knows nothing about the screens, the database or the server.
 plugins {
     id("com.android.library")
-    id("org.jetbrains.kotlin.android")
 }
 
 android {
     namespace = "dev.videodiary.capture"
-    compileSdk = 36
+    compileSdk = 37
     defaultConfig { minSdk = 26 }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -17,7 +16,8 @@ android {
 kotlin { jvmToolchain(17) }
 
 dependencies {
-    val cameraxVersion = "1.7.0"
+    // 1.8 for the audio processor of the recorder, which feeds the recognizer during a recording.
+    val cameraxVersion = "1.8.0-alpha01"
     api("androidx.camera:camera-core:$cameraxVersion")
     implementation("androidx.camera:camera-camera2:$cameraxVersion")
     implementation("androidx.camera:camera-lifecycle:$cameraxVersion")

@@ -1,13 +1,12 @@
 // Screens and their state. Depends on the contracts only: it cannot reach the database or the server client.
 plugins {
     id("com.android.library")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
     namespace = "dev.videodiary.ui"
-    compileSdk = 36
+    compileSdk = 37
     defaultConfig { minSdk = 26 }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -29,7 +28,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     api("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
     api("androidx.lifecycle:lifecycle-viewmodel-savedstate:2.8.7")
-    implementation("androidx.camera:camera-view:1.7.0")
+    implementation("androidx.camera:camera-view:1.8.0-alpha01")
 
     // Video playback and preview pictures
     implementation("androidx.media3:media3-exoplayer:1.5.1")
