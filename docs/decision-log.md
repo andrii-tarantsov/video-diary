@@ -465,3 +465,19 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
 - Speech to text, then a language model that picks one command from a fixed list, then the app runs it through
   `domain`, as a button does. Start with search and filters; changes can be undone; deletion needs a confirmation on
   the screen. It is a plan feature and needs a network.
+
+## D-055 Primary target: iPhone, United States (2026-12-23)
+
+**Decided by:** the user.
+**Decision:** The product target is an iPhone app for the United States market. The Android app is where the concept is
+built and tested now, because the user has an Android phone; an Android version will exist too. The iPhone app must
+offer at least the same functions as the Android app, possibly more.
+**Reasoning:** The user expects the revenue to come from iPhone users in the United States.
+
+## D-056 Build the processing variants into one app, switchable in Settings (2026-12-23)
+
+**Decided by:** the user.
+**Decision:** Implement the on-device variants, including those that depend on experimental APIs and libraries, and
+let the user switch between them in Settings, to compare their behaviour in a single build. RAG search may be
+implemented now.
+**Alternative:** A separate measurement build for one variant first (the plan of the on-device transcription report).
