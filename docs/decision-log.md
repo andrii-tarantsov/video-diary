@@ -450,6 +450,11 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
   the search field and the filter chips, so that a new chip is seen. A list preview shows the frame about
   one second in, as the server does: with two cameras the very first frame can be black.
 
+## D-053. Explore on-device transcription, English only (2026-12-23)
+- **Decided by:** user.
+- **Decision:** research transcription on the phone for English, accepting that other languages are not
+  covered by it. Nothing in the app changes yet.
+
 ## Ideas, not decided: voice control
 - Speech to text, then a language model that picks one command from a fixed list, then the app runs it through
   `domain`, as a button does. Start with search and filters; changes can be undone; deletion needs a confirmation on

@@ -1,7 +1,7 @@
 # Status and next steps
 
 Written 2026-12-22, updated 2026-12-23 at the close of a session. A new session starts here, then reads
-`decision-log.md` (D-001 to D-052). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md`
+`decision-log.md` (D-001 to D-053). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md`
 and the memory notes.
 
 ## Where to start
