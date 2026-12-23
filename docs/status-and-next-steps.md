@@ -29,6 +29,8 @@ and the memory notes.
   battery use and heat.
 
 ## Planned
+- Faster tags: research in `docs/research/tag-latency-research.pdf` (2026-12-23). Recommended: send the audio
+  first and return the tags in the same response. Waiting for the user's decision.
 - Open for discussion: start the upload after the user leaves the player screen (or after a delay); foreground
   upload; on-device transcription on Android.
 - iPhone app: try the built-in Speech framework for transcription first (D-028).
