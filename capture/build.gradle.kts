@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "dev.videodiary.capture"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig { minSdk = 26 }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -17,7 +17,7 @@ android {
 kotlin { jvmToolchain(17) }
 
 dependencies {
-    val cameraxVersion = "1.5.3"
+    val cameraxVersion = "1.7.0"
     api("androidx.camera:camera-core:$cameraxVersion")
     implementation("androidx.camera:camera-camera2:$cameraxVersion")
     implementation("androidx.camera:camera-lifecycle:$cameraxVersion")

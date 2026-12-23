@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "dev.videodiary.ui"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig { minSdk = 26 }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -29,7 +29,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     api("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
     api("androidx.lifecycle:lifecycle-viewmodel-savedstate:2.8.7")
-    implementation("androidx.camera:camera-view:1.5.3")
+    implementation("androidx.camera:camera-view:1.7.0")
 
     // Video playback and preview pictures
     implementation("androidx.media3:media3-exoplayer:1.5.1")

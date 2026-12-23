@@ -22,6 +22,9 @@ interface SettingsRepository {
     val twoCameras: StateFlow<Boolean>
     fun setTwoCameras(value: Boolean)
 
+    /** Where the user put the small window, as parts of the screen from the top left; null if never moved. */
+    var windowPosition: Pair<Float, Float>?
+
     /** The permission for the location is asked for once without the user's request. */
     var locationAsked: Boolean
 }

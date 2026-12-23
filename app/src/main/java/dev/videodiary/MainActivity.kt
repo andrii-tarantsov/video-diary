@@ -82,7 +82,12 @@ class MainActivity : ComponentActivity() {
                             container.sync?.logEvent(name, detail)
                         }
                     },
-                    twoCameras = TwoCameraSetting(twoCameras, container.settings::setTwoCameras),
+                    twoCameras = TwoCameraSetting(
+                        enabled = twoCameras,
+                        onChange = container.settings::setTwoCameras,
+                        position = { container.settings.windowPosition },
+                        onMoved = { container.settings.windowPosition = it },
+                    ),
                     skin = skin,
                     onSkinChange = { container.settings.setSkin(it.name) },
                     theme = theme,

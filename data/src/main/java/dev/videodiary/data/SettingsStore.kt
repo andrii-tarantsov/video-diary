@@ -50,6 +50,17 @@ class SettingsStore(context: Context) : SyncMemory, SettingsRepository {
         twoCamerasState.value = value
     }
 
+    override var windowPosition: Pair<Float, Float>?
+        get() = if (prefs.contains(KEY_WINDOW_X)) {
+            prefs.getFloat(KEY_WINDOW_X, 0f) to prefs.getFloat(KEY_WINDOW_Y, 0f)
+        } else {
+            null
+        }
+        set(value) {
+            if (value == null) return
+            prefs.edit().putFloat(KEY_WINDOW_X, value.first).putFloat(KEY_WINDOW_Y, value.second).apply()
+        }
+
     override var locationAsked: Boolean
         get() = prefs.getBoolean(KEY_LOCATION_ASKED, false)
         set(value) = prefs.edit().putBoolean(KEY_LOCATION_ASKED, value).apply()
@@ -79,6 +90,8 @@ class SettingsStore(context: Context) : SyncMemory, SettingsRepository {
         const val KEY_EXACT_LOCATION = "exact_location"
         const val KEY_LOCATION_ASKED = "location_asked"
         const val KEY_TWO_CAMERAS = "two_cameras"
+        const val KEY_WINDOW_X = "window_x"
+        const val KEY_WINDOW_Y = "window_y"
         const val KEY_WIFI_ONLY = "wifi_only"
         const val KEY_ACCOUNT = "sync_account"
         const val KEY_CURSOR = "sync_cursor"

@@ -8,7 +8,7 @@ plugins {
 
 android {
     namespace = "dev.videodiary.data"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig { minSdk = 26 }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -34,9 +34,9 @@ dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
 
     // Local storage
-    implementation("androidx.room:room-runtime:2.6.1")
-    implementation("androidx.room:room-ktx:2.6.1")
-    ksp("androidx.room:room-compiler:2.6.1")
+    implementation("androidx.room:room-runtime:2.7.2")
+    implementation("androidx.room:room-ktx:2.7.2")
+    ksp("androidx.room:room-compiler:2.7.2")
 
     // Synchronisation with the server
     implementation("com.squareup.okhttp3:okhttp:4.12.0")

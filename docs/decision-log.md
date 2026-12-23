@@ -420,6 +420,7 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
 - **Consequences:** the design, the research and this log are readable by anyone.
 
 ## D-050. Picture in picture: the mode is chosen before the recording (2026-12-23, accepted)
+- **Later:** choosing the mode before the recording is replaced by D-051.
 - **Decided by:** user ("record with two cameras at once, picture in picture"); the details by the agent.
 - **Decision:** CameraX 1.5.3 composition mode, both cameras bound before the recording starts, as in the
   reference of `CompositionSettings`. The switch is on the recording screen, is remembered and applies from
@@ -428,6 +429,19 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
 - **Why:** this scenario is documented. Changing the cameras of a running recording failed (D-045).
 - **Alternatives:** CameraX 1.7.0 with both cameras always open and the window shown or hidden (needs
   compileSdk 36 and a newer Android Gradle plugin; behaviour during a recording is not documented).
+
+## D-051. The second camera is switched on during a recording (2026-12-23, accepted; replaces the switching of D-050)
+- **Decided by:** user (on the fly; back camera full screen, face in a small window at the lower right,
+  movable by finger); the technique proposed by the agent and confirmed.
+- **Decision:** CameraX 1.7.0. On a phone that supports it both cameras are bound when the recording screen
+  opens; `ConcurrentCamera.setCompositionSettings` shows, hides and moves the pictures. Switching between
+  front and back works the same way, without binding anew. The place of the window is remembered.
+- **Why:** a change of the composition does not touch the running recording (verified on the emulator).
+- **Alternatives:** choosing the mode before the recording (D-050, rejected by the user as inconvenient);
+  binding the second camera during a recording (failed, D-045).
+- **Consequences:** both cameras run during every recording on such phones, also with one of them hidden:
+  more battery use and heat, not measured. Toolchain: compileSdk 36, AGP 8.9.3, Gradle 8.11.1, Kotlin
+  2.2.20, Room 2.7.2.
 
 ## Ideas, not decided: voice control
 - Speech to text, then a language model that picks one command from a fixed list, then the app runs it through

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.CompositionSettings
+import androidx.camera.core.ConcurrentCamera
 import androidx.camera.core.ConcurrentCamera.SingleCameraConfig
 import androidx.camera.core.UseCaseGroup
 import androidx.camera.core.resolutionselector.AspectRatioStrategy
@@ -42,7 +43,7 @@ data class CaptureState(
     val frontCamera: Boolean = true,
     /** The phone can run its front and back cameras at the same time. */
     val dualSupported: Boolean = false,
-    /** Both cameras are open: the back one is a small window inside the picture of the front one. */
+    /** The back camera fills the picture and the front one is in a small window inside it. */
     val dual: Boolean = false,
     /** Both cameras were asked for and could not be opened together; only one is in use. */
     val dualFailed: Boolean = false,
@@ -55,10 +56,8 @@ data class FinishedRecording(val file: File, val createdAt: Long, val storageFul
 fun hasPermission(context: Context, permission: String): Boolean =
     ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 
-/** The small window of the second camera: its size and the position of its centre. */
-private const val WINDOW_SCALE = 0.3f
-private const val WINDOW_X = -0.45f
-private const val WINDOW_Y = 0.2f
+/** The size of the small window with the front camera, as a part of the picture in each direction. */
+const val WINDOW_SCALE = 0.3f
 
 /** Records video notes with the camera. The screen only shows the preview and the state. */
 class CameraController(
@@ -75,10 +74,16 @@ class CameraController(
     private var recording: Recording? = null
     private var preview: Preview? = null
     private var selector = CameraSelector.DEFAULT_FRONT_CAMERA
+    /** Set while both cameras are bound; what is seen of each is decided by the composition settings. */
+    private var concurrent: ConcurrentCamera? = null
+    /** Centre of the small window, from -1 to 1, y upwards. */
+    private var windowX = 0.6f
+    private var windowY = -0.4f
 
     /**
-     * Opens the front camera (the back one if there is none) and shows its picture on [surface]. With [dual],
-     * on a phone that supports it, both cameras are opened and recorded into one picture.
+     * Opens the camera and shows its picture on [surface]. On a phone that can run the front and the back camera
+     * together, both are opened at once, so that the second one can be shown and hidden during a recording.
+     * With [dual] it is shown from the start.
      */
     suspend fun open(owner: LifecycleOwner, surface: Preview.SurfaceProvider, dual: Boolean = false) {
         mutableState.update { it.copy(ready = false, failed = false, dualFailed = false) }
@@ -87,35 +92,72 @@ class CameraController(
             val pair = concurrentPair(provider)
             onEvent("camera_open", "dual_supported=${pair != null} dual_wanted=$dual")
             provider.unbindAll()
-            var bothOpen = false
-            if (dual && pair != null) {
+            concurrent = null
+            if (pair != null) {
                 try {
                     bindBoth(provider, owner, surface, pair)
-                    bothOpen = true
                 } catch (e: Exception) {
                     onEvent("dual_camera_failed", "${e.javaClass.simpleName}: ${e.message}")
                     provider.unbindAll()
                 }
             }
-            if (!bothOpen) bindOne(provider, owner, surface)
+            if (concurrent == null) bindOne(provider, owner, surface)
             this.provider = provider
             val both = provider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) &&
                 provider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)
+            val shown = dual && concurrent != null
             mutableState.update {
                 it.copy(
                     ready = true,
-                    // Cameras that run together cannot be exchanged for one another.
-                    canSwitch = both && !bothOpen,
-                    frontCamera = selector == CameraSelector.DEFAULT_FRONT_CAMERA,
+                    canSwitch = both && !shown,
+                    frontCamera = !shown && selector == CameraSelector.DEFAULT_FRONT_CAMERA,
                     dualSupported = pair != null,
-                    dual = bothOpen,
-                    dualFailed = dual && pair != null && !bothOpen,
+                    dual = shown,
+                    dualFailed = pair != null && concurrent == null,
                 )
             }
+            compose()
         } catch (e: Exception) {
             mutableState.update { it.copy(failed = true) }
         }
     }
+
+    /** Shows or hides the second camera, also while recording. */
+    fun setDual(dual: Boolean) {
+        if (concurrent == null) return
+        mutableState.update {
+            it.copy(dual = dual, canSwitch = !dual, frontCamera = !dual && selector == CameraSelector.DEFAULT_FRONT_CAMERA)
+        }
+        compose()
+    }
+
+    /** Moves the small window: the position of its centre from -1 to 1, y upwards. */
+    fun moveWindow(x: Float, y: Float) {
+        windowX = x.coerceIn(-1f, 1f)
+        windowY = y.coerceIn(-1f, 1f)
+        if (mutableState.value.dual) compose()
+    }
+
+    /** What is seen of the two bound cameras, in the order front, back. */
+    private fun compose() {
+        val cameras = concurrent ?: return
+        val front = selector == CameraSelector.DEFAULT_FRONT_CAMERA
+        cameras.setCompositionSettings(
+            when {
+                mutableState.value.dual -> listOf(smallWindow(), full(visible = true, zOrder = 0))
+                else -> listOf(full(front, if (front) 1 else 0), full(!front, if (front) 0 else 1))
+            },
+        )
+    }
+
+    private fun full(visible: Boolean, zOrder: Int) =
+        CompositionSettings.Builder().setAlpha(if (visible) 1f else 0f).setZOrder(zOrder).build()
+
+    private fun smallWindow() = CompositionSettings.Builder()
+        .setOffset(windowX, windowY)
+        .setScale(WINDOW_SCALE, WINDOW_SCALE)
+        .setZOrder(1)
+        .build()
 
     private fun recorder() = VideoCapture.withOutput(
         Recorder.Builder()
@@ -167,17 +209,12 @@ class CameraController(
         preview.surfaceProvider = surface
         val videoCapture = recorder()
         val useCases = UseCaseGroup.Builder().addUseCase(preview).addUseCase(videoCapture).build()
-        fun config(camera: CameraSelector, scale: Float, x: Float, y: Float) = SingleCameraConfig(
-            camera,
-            useCases,
-            CompositionSettings.Builder().setAlpha(1f).setOffset(x, y).setScale(scale, scale).build(),
-            owner,
-        )
-        // The first one is underneath. Offsets are of the centre of a picture, from -1 to 1, y upwards.
-        provider.bindToLifecycle(
+        fun config(camera: CameraSelector, settings: CompositionSettings) =
+            SingleCameraConfig(camera, useCases, settings, owner)
+        concurrent = provider.bindToLifecycle(
             listOf(
-                config(cameras.first, 1f, 0f, 0f),
-                config(cameras.second, WINDOW_SCALE, WINDOW_X, WINDOW_Y),
+                config(cameras.first, full(visible = true, zOrder = 1)),
+                config(cameras.second, full(visible = false, zOrder = 0)),
             ),
         )
         this.preview = preview
@@ -187,6 +224,18 @@ class CameraController(
 
     /** Changes between the front and the back camera. A running recording goes on into the same file. */
     fun switchCamera(owner: LifecycleOwner) {
+        // With both cameras bound only the picture changes.
+        if (concurrent != null) {
+            if (mutableState.value.dual) return
+            selector = if (selector == CameraSelector.DEFAULT_FRONT_CAMERA) {
+                CameraSelector.DEFAULT_BACK_CAMERA
+            } else {
+                CameraSelector.DEFAULT_FRONT_CAMERA
+            }
+            mutableState.update { it.copy(frontCamera = selector == CameraSelector.DEFAULT_FRONT_CAMERA) }
+            compose()
+            return
+        }
         val provider = provider ?: return
         val preview = preview ?: return
         val capture = capture ?: return
@@ -222,8 +271,8 @@ class CameraController(
 
         var pending = capture.output.prepareRecording(context, FileOutputOptions.Builder(file).build())
         // Persistent, so that switching the camera does not end it. It also no longer ends by itself when the
-        // app is left: the screen has to call stop then. With two cameras there is nothing to switch.
-        if (!mutableState.value.dual) pending = pending.asPersistentRecording()
+        // app is left: the screen has to call stop then. With both cameras bound, nothing is bound anew.
+        if (concurrent == null) pending = pending.asPersistentRecording()
         if (hasPermission(context, Manifest.permission.RECORD_AUDIO)) pending = pending.withAudioEnabled()
 
         recording = pending.start(ContextCompat.getMainExecutor(context)) { event ->

@@ -62,8 +62,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,11 +81,26 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import java.io.File
+import kotlin.math.roundToInt
+import dev.videodiary.capture.WINDOW_SCALE
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.gestures.detectDragGestures
 
 private val PERMISSIONS = arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
 
-/** The remembered choice to record with both cameras at once. */
-class TwoCameraSetting(val enabled: Boolean, val onChange: (Boolean) -> Unit)
+/** The remembered choice to record with both cameras, and where the small window was put. */
+class TwoCameraSetting(
+    val enabled: Boolean,
+    val onChange: (Boolean) -> Unit,
+    val position: () -> Pair<Float, Float>?,
+    val onMoved: (Pair<Float, Float>) -> Unit,
+)
 
 @Composable
 fun RecordScreen(
@@ -215,7 +228,6 @@ private fun CameraView(
         if (mayStart) locationPoints(context, exactLocation).collect { place = it }
     }
 
-    val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { controller.open(lifecycleOwner, previewView.surfaceProvider, twoCameras.enabled) }
     LaunchedEffect(state.dualFailed) {
         if (state.dualFailed) Toast.makeText(context, "Could not open both cameras", Toast.LENGTH_LONG).show()
@@ -246,20 +258,14 @@ private fun CameraView(
 
     fun stopRecording() = controller.stop()
 
-    // The mode is chosen before a recording: a running one keeps the cameras it started with.
     fun toggleTwoCameras() {
         if (!state.dualSupported) {
             Toast.makeText(context, "This phone cannot record with two cameras at once", Toast.LENGTH_LONG).show()
             return
         }
-        val enabled = !twoCameras.enabled
+        val enabled = !state.dual
         twoCameras.onChange(enabled)
-        if (isRecording) {
-            val text = if (enabled) "Two cameras from the next recording" else "One camera from the next recording"
-            Toast.makeText(context, text, Toast.LENGTH_LONG).show()
-        } else {
-            scope.launch { controller.open(lifecycleOwner, previewView.surfaceProvider, enabled) }
-        }
+        controller.setDual(enabled)
     }
 
     // One tap: the recording starts as soon as the camera is ready.
@@ -283,6 +289,8 @@ private fun CameraView(
 
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
+        // Under the buttons, so that they stay usable where the window covers them.
+        if (state.dual) SmallWindowHandle(twoCameras, controller::moveWindow)
         val cockpit = LocalSkin.current == Skin.Cockpit
         if (cockpit) {
             Instruments(
@@ -293,7 +301,7 @@ private fun CameraView(
                 onRecord = { if (isRecording) stopRecording() else startRecording() },
                 onPause = { if (state.paused) controller.resume() else controller.pause() },
                 onSwitch = { controller.switchCamera(lifecycleOwner) },
-                twoCameras = twoCameras.enabled,
+                twoCameras = state.dual,
                 onTwoCameras = { toggleTwoCameras() },
             )
         }
@@ -314,7 +322,7 @@ private fun CameraView(
                     )
                 }
                 Spacer(Modifier.weight(1f))
-                TwoCameraButton(twoCameras.enabled, state.dualSupported) { toggleTwoCameras() }
+                TwoCameraButton(state.dual, state.dualSupported) { toggleTwoCameras() }
                 Spacer(Modifier.width(8.dp))
                 if (isRecording) {
                     Surface(
@@ -426,6 +434,64 @@ private fun CameraView(
                 )
             }
         }
+    }
+}
+
+/**
+ * Lets the finger move the small window. The window itself is part of the camera picture, which fills the screen
+ * and is cut at its sides or at its top and bottom; this is an invisible area exactly over it.
+ */
+@Composable
+private fun SmallWindowHandle(setting: TwoCameraSetting, onMove: (Float, Float) -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val width = constraints.maxWidth.toFloat()
+        val height = constraints.maxHeight.toFloat()
+        // The camera picture is 16:9, upright when the phone is upright.
+        val aspect = if (height >= width) 9f / 16f else 16f / 9f
+        val frameWidth = maxOf(width, height * aspect)
+        val frameHeight = frameWidth / aspect
+        val window = Size(frameWidth * WINDOW_SCALE, frameHeight * WINDOW_SCALE)
+        val margin = with(LocalDensity.current) { 12.dp.toPx() }
+
+        fun inside(centre: Offset) = Offset(
+            centre.x.coerceIn(window.width / 2, width - window.width / 2),
+            centre.y.coerceIn(window.height / 2, height - window.height / 2),
+        )
+
+        var centre by remember(width, height) {
+            val saved = setting.position()
+            mutableStateOf(
+                inside(
+                    if (saved != null) {
+                        Offset(saved.first * width, saved.second * height)
+                    } else {
+                        // The lower right corner, above the buttons.
+                        Offset(width - window.width / 2 - margin, height * 0.78f - window.height / 2)
+                    },
+                ),
+            )
+        }
+        LaunchedEffect(centre) {
+            onMove(
+                (centre.x - (width - frameWidth) / 2) / frameWidth * 2 - 1,
+                1 - (centre.y - (height - frameHeight) / 2) / frameHeight * 2,
+            )
+        }
+        val (windowWidth, windowHeight) = with(LocalDensity.current) { window.width.toDp() to window.height.toDp() }
+        Box(
+            Modifier
+                .offset { IntOffset((centre.x - window.width / 2).roundToInt(), (centre.y - window.height / 2).roundToInt()) }
+                .size(windowWidth, windowHeight)
+                .semantics { contentDescription = "Small picture" }
+                .pointerInput(width, height) {
+                    detectDragGestures(
+                        onDragEnd = { setting.onMoved(centre.x / width to centre.y / height) },
+                    ) { change, drag ->
+                        change.consume()
+                        centre = inside(centre + drag)
+                    }
+                },
+        )
     }
 }
 

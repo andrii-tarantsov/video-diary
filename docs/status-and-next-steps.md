@@ -1,7 +1,7 @@
 # Status and next steps
 
 Written 2026-12-22, updated 2026-12-23 at the close of a session. A new session starts here, then reads
-`decision-log.md` (D-001 to D-050). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md`
+`decision-log.md` (D-001 to D-051). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md`
 and the memory notes.
 
 ## Where to start
@@ -24,8 +24,9 @@ and the memory notes.
 | F | Should a filter or search open the calendar months by itself? | Now closed (D-040) |
 
 ## Second camera (picture in picture)
-- Implemented (D-050), verified on the emulator only. To check on the phone (Pixel 10a): whether "2 CAM" is
-  available, the position of the window, sound, and the orientation of both pictures.
+- Switched on and off during a recording (D-051), verified on the emulator only. To check on the phone
+  (Pixel 10a): position and dragging of the window, mirroring of both pictures, landscape, sound, pause,
+  battery use and heat.
 
 ## Planned
 - Open for discussion: start the upload after the user leaves the player screen (or after a delay); foreground

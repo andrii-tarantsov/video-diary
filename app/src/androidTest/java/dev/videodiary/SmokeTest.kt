@@ -224,35 +224,42 @@ class SmokeTest {
         }
     }
 
-    /** Both cameras at once: the mode is switched on, then a recording is made with it. */
+    /** The second camera is switched on in the middle of a recording, and its window is dragged. */
     @Test
-    fun recordsWithTwoCameras() {
+    fun switchesTheSecondCameraOnWhileRecording() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val intent = Intent(context, MainActivity::class.java).setAction(ACTION_RECORD)
         ActivityScenario.launch<MainActivity>(intent).use {
             waitFor(By.desc("Stop recording"))
             SystemClock.sleep(3_000)
-            // The running recording keeps its one camera; the choice is for the next one.
+            screenshot("10a-one-camera")
             waitFor(By.desc("Two cameras")).click()
-            waitFor(By.desc("Stop recording")).click()
-            deleteSaved()
-            waitFor(By.desc("Record")).click()
-            waitFor(By.desc("Stop recording"))
             waitFor(By.text("2 CAM ON"))
-            // Cameras that run together cannot be switched.
+            // The same recording goes on.
+            waitFor(By.desc("Stop recording"))
             assertFalse(device.hasObject(By.desc("Switch camera")))
-            SystemClock.sleep(4_000)
-            screenshot("10-two-cameras")
+            SystemClock.sleep(2_000)
+            screenshot("10b-two-cameras")
+            val window = waitFor(By.desc("Small picture")).visibleCenter
+            device.swipe(window.x, window.y, device.displayWidth / 4, device.displayHeight / 3, 40)
+            SystemClock.sleep(2_000)
+            screenshot("10c-window-moved")
             waitFor(By.desc("Stop recording")).click()
             waitFor(By.text("Saved"))
             SystemClock.sleep(1_500)
-            screenshot("10b-two-cameras-saved")
+            // Frames of the file: from its start with one camera, and from its end with the moved window.
+            waitFor(By.desc("Play")).click()
+            SystemClock.sleep(1_500)
+            screenshot("10d-file-start")
+            SystemClock.sleep(12_000)
+            screenshot("10e-file-end")
             deleteSaved()
             // Back to one camera, so that the other tests start as usual.
             waitFor(By.desc("Record")).click()
             waitFor(By.desc("Stop recording"))
             SystemClock.sleep(2_000)
             waitFor(By.desc("Two cameras")).click()
+            waitFor(By.desc("Switch camera"))
             waitFor(By.desc("Stop recording")).click()
             deleteSaved()
         }
