@@ -29,6 +29,7 @@ import androidx.camera.video.VideoRecordEvent
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import java.io.File
+import java.util.Locale
 import kotlin.coroutines.suspendCoroutine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -134,6 +135,7 @@ class CameraController(
     /** Shows or hides the second camera, also while recording. */
     fun setDual(dual: Boolean) {
         if (concurrent == null) return
+        onEvent("camera", "dual=$dual recording=${recording != null}")
         mutableState.update {
             it.copy(dual = dual, canSwitch = !dual, frontCamera = !dual && selector == CameraSelector.DEFAULT_FRONT_CAMERA)
         }
@@ -255,6 +257,7 @@ class CameraController(
 
     /** Changes between the front and the back camera. A running recording goes on into the same file. */
     fun switchCamera(owner: LifecycleOwner) {
+        onEvent("camera", "switch recording=${recording != null} concurrent=${concurrent != null}")
         // With both cameras bound only the picture changes.
         if (concurrent != null) {
             if (mutableState.value.dual) return
@@ -313,6 +316,11 @@ class CameraController(
             if (event is VideoRecordEvent.Pause) mutableState.update { it.copy(paused = true) }
             if (event is VideoRecordEvent.Resume) mutableState.update { it.copy(paused = false) }
             if (event is VideoRecordEvent.Finalize) {
+                onEvent(
+                    "record",
+                    "finalized error=${event.error} ms=$recordedMs bytes=${file.length()} " +
+                        "window=${"%.2f".format(Locale.US, windowX)},${"%.2f".format(Locale.US, windowY)}",
+                )
                 recording = null
                 mutableState.update { it.copy(recording = false, paused = false, amplitude = 0f) }
                 // A call, the Home button or full storage end the recording with an error,
@@ -322,17 +330,25 @@ class CameraController(
             }
         }
         mutableState.update { it.copy(recording = true, paused = false, recordedMs = 0) }
+        onEvent(
+            "record",
+            "start rotation=$rotation dual=${mutableState.value.dual} front=${mutableState.value.frontCamera} " +
+                "audio=${hasPermission(context, Manifest.permission.RECORD_AUDIO)}",
+        )
     }
 
     fun pause() {
+        if (recording != null) onEvent("record", "pause")
         recording?.pause()
     }
 
     fun resume() {
+        if (recording != null) onEvent("record", "resume")
         recording?.resume()
     }
 
     fun stop() {
+        if (recording != null) onEvent("record", "stop")
         recording?.stop()
     }
 

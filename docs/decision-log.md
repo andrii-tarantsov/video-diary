@@ -530,3 +530,17 @@ implemented now.
   everything that is recorded.
 - Alternative: keep the full-screen preview and crop the video to the screen proportions.
 - The user may change this later: they dislike both not seeing the whole frame and the black bars.
+
+## D-061: Developer mode on the phone (2026-12-23)
+- Decision: a switch in Settings shows a strip below every screen with the chosen way to make tags, the recognizer
+  and language, the step that is running and the result or error of the last recording. The "processing" events of
+  the app are also written to the server log (Cloud Logging).
+- Reason: with a phone way that fails, the server makes the tags as before and nothing on the screen says so. The
+  user should not have to send screenshots.
+
+## D-062: Full technical telemetry (2026-12-23)
+- Decision (the user): collect too much rather than miss something. The app logs its start with the phone model,
+  every setting at the start and after each change, screens, actions during a recording, processing steps,
+  recognizer checks, ChatGPT sign-in, questions (time and number of sources only) and crashes. All events are kept
+  in the database and written to the server log.
+- Kept from D-029: no diary content (no transcripts, tags, questions or answers).

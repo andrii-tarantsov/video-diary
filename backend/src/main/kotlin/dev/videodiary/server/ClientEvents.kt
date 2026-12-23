@@ -1,5 +1,6 @@
 package dev.videodiary.server
 
+import org.slf4j.LoggerFactory
 import java.sql.Timestamp
 import java.time.Instant
 import java.util.UUID
@@ -31,7 +32,17 @@ data class ClientEvents(val items: List<ClientEvent>)
 
 class ClientEventRepository(private val db: DataSource) {
 
+    private val log = LoggerFactory.getLogger(ClientEventRepository::class.java)
+
     fun add(account: UUID, batch: ClientEventBatch) = db.transaction { c ->
+        // Also written to the server log, where the developer reads them without database access. These events
+        // hold times, settings, actions and errors, never diary content.
+        batch.events.forEach {
+            log.info(
+                "Client event: build={} device={} at={} name={} video={} detail={}",
+                batch.appBuild, batch.device, it.at, it.name, it.videoId, it.detail.replace('\n', ' '),
+            )
+        }
         c.prepareStatement(
             "INSERT INTO client_events (account_id, device, app_build, at, name, video_id, detail) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?)",

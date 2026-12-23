@@ -21,6 +21,17 @@ class VideoDiaryApp : Application(), ImageLoaderFactory, SyncHost {
 
     val container: AppContainer by lazy { AppContainer(this) }
 
+    override fun onCreate() {
+        super.onCreate()
+        // A crash is written to the file of technical events and sent at the next start.
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        val sync = container.sync
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            runCatching { sync?.logEvent("crash", "${thread.name}: ${error.stackTraceToString()}") }
+            previous?.uncaughtException(thread, error)
+        }
+    }
+
     // Coil can extract a frame from a video file, which is how list previews are shown.
     override fun newImageLoader(): ImageLoader =
         ImageLoader.Builder(this)

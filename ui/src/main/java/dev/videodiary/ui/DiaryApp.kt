@@ -18,6 +18,10 @@ import dev.videodiary.capture.CameraController
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
@@ -61,6 +65,8 @@ fun DiaryApp(
     twoCameras: TwoCameraSetting,
     autoRecord: AutoRecordSetting,
     processing: ProcessingSettings?,
+    /** A technical event of the screens, without diary content. */
+    onEvent: (String, String) -> Unit,
 ) {
     val context = LocalContext.current
     val notes by notesModel.notes.collectAsStateWithLifecycle()
@@ -77,11 +83,16 @@ fun DiaryApp(
             screen = Screen.Record
         }
     }
+    LaunchedEffect(screen) {
+        // The kind of the screen only: no id of a note and no text.
+        onEvent("screen", screen.javaClass.simpleName)
+    }
     LaunchedEffect(account) {
         account.failures.collect { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
     }
 
     var view by rememberSaveable { mutableStateOf(LibraryView.TAGS) }
+    LaunchedEffect(view) { onEvent("library_view", view.name) }
     var showCalendar by remember { mutableStateOf(false) }
     // The scroll position survives opening a note.
     val calendarState = rememberLazyGridState()
@@ -96,6 +107,14 @@ fun DiaryApp(
         view = LibraryView.TAGS
     }
 
+    val developer = processing?.takeIf { it.developer }
+    Column(Modifier.fillMaxSize()) {
+    // The strip of the developer mode takes its own place below the screen, so that it covers nothing.
+    Box(
+        Modifier
+            .weight(1f)
+            .then(if (developer != null) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier),
+    ) {
     // Every screen grows into place while the previous one fades away.
     AnimatedContent(
         targetState = screen,
@@ -222,5 +241,8 @@ fun DiaryApp(
             }
         }
     }
+    }
+    }
+    if (developer != null) DeveloperStrip(developer)
     }
 }

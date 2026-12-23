@@ -22,6 +22,10 @@ interface SettingsRepository {
     val autoRecord: StateFlow<Boolean>
     fun setAutoRecord(value: Boolean)
 
+    /** Shows on every screen how tags are made and what happened to the last recording. */
+    val developerMode: StateFlow<Boolean>
+    fun setDeveloperMode(value: Boolean)
+
     /** Names of [ProcessingMode] and [Recognizer], a language tag, and the id of a [SearchModel]. */
     val processingMode: StateFlow<String?>
     fun setProcessingMode(name: String)

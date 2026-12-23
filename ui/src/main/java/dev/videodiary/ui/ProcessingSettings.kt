@@ -1,6 +1,12 @@
 package dev.videodiary.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -49,7 +55,15 @@ class ProcessingSettings(
     val signOutChatGpt: () -> Unit,
     /** The last recordings with the time until their tags, newest first. */
     val runs: List<String>,
-)
+    val developer: Boolean,
+    val onDeveloper: (Boolean) -> Unit,
+    /** What is being done for the newest recording, null when nothing is. */
+    val now: String?,
+) {
+    /** The chosen way, for the strip of the developer mode. */
+    val chosen: String
+        get() = mode.label + if (mode.onPhone) " · ${recognizer.label} · $language" else ""
+}
 
 @Composable
 internal fun ProcessingSection(settings: ProcessingSettings) {
@@ -70,6 +84,19 @@ internal fun ProcessingSection(settings: ProcessingSettings) {
         Text(settings.mode.label + if (open) "" else ". Tap to change and compare.", style = MaterialTheme.typography.bodySmall)
     }
     if (!open) return
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(settings.developer, role = Role.Switch, onValueChange = settings.onDeveloper)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("Developer mode", style = MaterialTheme.typography.titleMedium)
+            Text("Shows on every screen how tags are made and what happened.", style = MaterialTheme.typography.bodySmall)
+        }
+        Switch(checked = settings.developer, onCheckedChange = null)
+    }
     ProcessingMode.entries.forEach { mode ->
         Choice(mode.label, mode.description, mode == settings.mode) { settings.onMode(mode) }
     }
@@ -108,6 +135,31 @@ internal fun ProcessingSection(settings: ProcessingSettings) {
         Text("Time from Stop to tags", style = MaterialTheme.typography.titleSmall)
         settings.runs.take(10).forEach {
             Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 3.dp))
+        }
+    }
+}
+
+/** The strip of the developer mode: the chosen way and what happens or happened to the newest recording. */
+@Composable
+internal fun DeveloperStrip(settings: ProcessingSettings) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color.Black)
+            .navigationBarsPadding()
+            .semantics(mergeDescendants = true) { contentDescription = "Developer strip" }
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+    ) {
+        Text("DEV  ${settings.chosen}", color = Color.Yellow, style = MaterialTheme.typography.labelMedium)
+        val what = settings.now?.let { "Now $it" } ?: settings.runs.firstOrNull()?.let { "Last $it" }
+        if (what != null) {
+            Text(
+                what,
+                color = Color.White,
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

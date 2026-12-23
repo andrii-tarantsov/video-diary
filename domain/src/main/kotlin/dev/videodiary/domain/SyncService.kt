@@ -60,6 +60,9 @@ interface SyncService {
     /** How long the recent recordings took until their tags, newest first, for comparing the ways. */
     val processingRuns: StateFlow<List<String>>
 
+    /** What is being done for the newest recording, null when nothing is. */
+    val processingNow: StateFlow<String?>
+
     /** Answer to a question about the diary, null if the server did not answer. */
     suspend fun ask(question: String): DiaryAnswer?
 

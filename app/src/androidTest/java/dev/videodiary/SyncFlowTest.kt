@@ -126,6 +126,7 @@ class SyncFlowTest {
             // Audio first: the tags come back without waiting for the upload of the video.
             tap(By.desc("Settings"))
             tap(By.desc("How tags are made"))
+            tap(By.text("Developer mode"))
             tap(By.desc("B. Audio first"))
             screenshot("s7-ways")
             waitFor(By.desc("Back")).click()
@@ -150,7 +151,11 @@ class SyncFlowTest {
             // Recognition during the recording: an emulator may have no recognizer, the recording must be saved anyway.
             tap(By.desc("Settings"))
             tap(By.desc("How tags are made"))
+            if (!device.hasObject(By.desc("D. Phone, while recording"))) device.swipe(500, 1700, 500, 900, 100)
+            // A tap while the list still moves only stops it.
+            Thread.sleep(2_000)
             tap(By.desc("D. Phone, while recording"))
+            waitFor(By.textStartsWith("DEV  D."))
             waitFor(By.desc("Back")).click()
             tap(By.desc("Record"))
             tap(By.desc("Start recording").enabled(true))
@@ -165,8 +170,7 @@ class SyncFlowTest {
             var reported = false
             repeat(20) {
                 if (!reported) {
-                    reported = device.wait(Until.hasObject(By.textStartsWith("D. ")), 2_000) &&
-                        device.hasObject(By.textContains("s video:"))
+                    reported = device.wait(Until.hasObject(By.text(java.util.regex.Pattern.compile("(?s)(Last )?D\\. \\d+ s video:.*"))), 2_000)
                     if (!reported) device.swipe(500, 1700, 500, 900, 30)
                 }
             }

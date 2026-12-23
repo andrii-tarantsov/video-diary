@@ -60,6 +60,8 @@ class MainActivity : ComponentActivity() {
                 val searchModel by container.settings.searchModel.collectAsStateWithLifecycle()
                 val signedIn by sync.chatGptSignedIn.collectAsStateWithLifecycle()
                 val runs by sync.processingRuns.collectAsStateWithLifecycle()
+                val developer by container.settings.developerMode.collectAsStateWithLifecycle()
+                val now by sync.processingNow.collectAsStateWithLifecycle()
                 ProcessingSettings(
                     mode = ProcessingMode.of(mode),
                     onMode = { container.settings.setProcessingMode(it.name) },
@@ -74,6 +76,9 @@ class MainActivity : ComponentActivity() {
                     signInChatGpt = { sync.signInChatGpt(this@MainActivity) },
                     signOutChatGpt = sync::signOutChatGpt,
                     runs = runs,
+                    developer = developer,
+                    onDeveloper = container.settings::setDeveloperMode,
+                    now = now,
                 )
             }
             val skinName by container.settings.skin.collectAsStateWithLifecycle()
@@ -104,6 +109,7 @@ class MainActivity : ComponentActivity() {
                 )
                 DiaryApp(
                     library = library,
+                    onEvent = { name, detail -> container.sync?.logEvent(name, detail) },
                     notesModel = notes,
                     account = account,
                     camera = { context ->

@@ -1,5 +1,8 @@
 package dev.videodiary.sync
 
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.Flow
+import java.util.Locale
 import android.app.Activity
 import dev.videodiary.domain.LiveText
 import dev.videodiary.domain.DiaryAnswer
@@ -92,6 +95,26 @@ class SyncController private constructor(
 
             override fun onLost(network: Network) = state.update { it.copy(online = false) }
         })
+        telemetry.log(
+            "app_start",
+            detail = "android=${Build.VERSION.SDK_INT} model=${Build.MODEL} locale=${Locale.getDefault().toLanguageTag()} " +
+                "free_mb=${context.filesDir.usableSpace / 1_000_000} network=${Telemetry.network(context)} " +
+                "signed_in=${auth.user.value != null} chatgpt=${chatGpt.signedIn.value}",
+        )
+        // Every setting at the start and after each change, so that a report tells how the app was set up.
+        val names = listOf(
+            "way", "recognizer", "language", "search_model", "developer", "two_cameras", "auto_record",
+            "exact_location", "wifi_only", "skin", "theme", "background",
+        )
+        val values = listOf<Flow<Any?>>(
+            settings.processingMode, settings.recognizer, settings.speechLanguage, settings.searchModel,
+            settings.developerMode, settings.twoCameras, settings.autoRecord, settings.exactLocation,
+            settings.wifiOnly, settings.skin, settings.theme, settings.background,
+        )
+        scope.launch {
+            combine(values) { now -> names.indices.joinToString(" ") { "${names[it]}=${now[it]}" } }
+                .collect { telemetry.log("settings", detail = it) }
+        }
     }
     override val user: StateFlow<String?> = auth.user
     override val wifiOnly: StateFlow<Boolean> = settings.wifiOnly
@@ -141,6 +164,7 @@ class SyncController private constructor(
     override suspend fun search(text: String): Set<String>? = orNull { api.search(text).items.map { it.videoId }.toSet() }
 
     override val processingRuns: StateFlow<List<String>> get() = quick.runs
+    override val processingNow: StateFlow<String?> get() = quick.now
 
     override fun startLiveText() = quick.startLive()
 
@@ -153,17 +177,40 @@ class SyncController private constructor(
         }
     }
 
-    override suspend fun ask(question: String): DiaryAnswer? = orNull {
-        val result = api.ask(question, SearchModel.of(settings.searchModel.value).id)
-        DiaryAnswer(result.answer ?: "No recordings with a transcript yet.", result.sources)
+    override suspend fun ask(question: String): DiaryAnswer? {
+        val started = System.currentTimeMillis()
+        val answer = orNull {
+            val result = api.ask(question, SearchModel.of(settings.searchModel.value).id)
+            DiaryAnswer(result.answer ?: "No recordings with a transcript yet.", result.sources)
+        }
+        // Neither the question nor the answer is logged.
+        logEvent("ask", "ok=${answer != null} ms=${System.currentTimeMillis() - started} sources=${answer?.sources?.size}")
+        return answer
     }
 
     override val chatGptSignedIn: StateFlow<Boolean> get() = chatGpt.signedIn
-    override suspend fun signInChatGpt(host: Any): String? = chatGpt.signIn(host as Activity)
-    override fun signOutChatGpt() = chatGpt.signOut()
+    override suspend fun signInChatGpt(host: Any): String? {
+        logEvent("chatgpt", "sign_in started")
+        val error = chatGpt.signIn(host as Activity)
+        logEvent("chatgpt", "sign_in " + (error ?: "done"))
+        return error
+    }
 
-    override suspend fun prepareRecognizer(): String =
-        speech.prepare(Recognizer.of(settings.recognizer.value), settings.speechLanguage.value)
+    override fun signOutChatGpt() {
+        logEvent("chatgpt", "sign_out")
+        chatGpt.signOut()
+    }
+
+    override suspend fun prepareRecognizer(): String {
+        val recognizer = Recognizer.of(settings.recognizer.value)
+        val language = settings.speechLanguage.value
+        return try {
+            speech.prepare(recognizer, language).also { logEvent("recognizer", "${recognizer.name} $language: $it") }
+        } catch (e: Exception) {
+            logEvent("recognizer", "${recognizer.name} $language failed: ${Telemetry.describe(e)}")
+            throw e
+        }
+    }
 
     /** Asks the server to repeat the steps that are not done, for example after AI processing was turned on. */
     override suspend fun reprocess(uuid: String) {
