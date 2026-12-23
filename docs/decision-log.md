@@ -481,3 +481,19 @@ offer at least the same functions as the Android app, possibly more.
 let the user switch between them in Settings, to compare their behaviour in a single build. RAG search may be
 implemented now.
 **Alternative:** A separate measurement build for one variant first (the plan of the on-device transcription report).
+
+## D-057 Scope of the processing variants and of RAG search (2026-12-23)
+
+**Decided by:** the user.
+**Decisions:**
+- Implement every processing variant that is available, selectable in Settings: server pipeline, audio first,
+  on-phone transcription after Stop and during recording, and calls from the phone directly to OpenAI. For the direct
+  calls, find a way in which users use their own subscription or authorization instead of copying a key by hand.
+- A branch may be deployed to the single server before the merge, including database changes. The only users are the
+  user and their wife, who are testing.
+- Existing transcripts of both may be indexed for search.
+- Search returns the matching recordings and a generated answer to the question.
+- The Vertex AI API is enabled to compare a Google embedding model with OpenAI.
+- Most recordings are not in English. On-phone recognition is tried with the language code `ru-RU`, whatever the
+  documentation says about support (this widens D-053, which covered English only).
+- Audio may be sent over mobile data while the video waits for Wi-Fi.
