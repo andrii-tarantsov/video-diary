@@ -1,0 +1,879 @@
+%PDF-1.4
+%“Œ‹ž ReportLab Generated PDF document http://www.reportlab.com
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/updates/speech)
+>> /Border [ 0 0 0 ] /Rect [ 448.902 226.8754 485.328 236.2354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+5 0 obj
+<<
+/Annots [ 4 0 R ] /Contents 101 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 100 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 
+  /Trans <<
+
+>> /Type /Page
+>>
+endobj
+6 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://support.apple.com/guide/iphone/iphone-models-compatible-with-ios-27-iphe3fa5df43/ios)
+>> /Border [ 0 0 0 ] /Rect [ 399.7864 785.4954 427.9108 796.5354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+7 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://support.apple.com/guide/iphone/iphone-models-compatible-with-ios-26-iphe3fa5df43/26/ios/26)
+>> /Border [ 0 0 0 ] /Rect [ 433.026 785.4954 461.1504 796.5354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+8 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/videos/play/wwdc2025/277/)
+>> /Border [ 0 0 0 ] /Rect [ 150.4016 709.6754 228.854 719.0354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+9 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/speech/asking-permission-to-use-speech-recognition)
+>> /Border [ 0 0 0 ] /Rect [ 261.5048 690.0754 322.181 699.4354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+10 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/videos/play/wwdc2025/277/)
+>> /Border [ 0 0 0 ] /Rect [ 329.0216 675.2754 407.474 684.6354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+11 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/speech/assetinventory)
+>> /Border [ 0 0 0 ] /Rect [ 150.4016 660.4754 201.9908 669.8354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+12 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/speech/speechanalyzer)
+>> /Border [ 0 0 0 ] /Rect [ 328.1636 635.8754 384.9554 645.2354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+13 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/speech/captureinputsequenceprovider/provider\(from:in:compatiblewith:priority:\))
+>> /Border [ 0 0 0 ] /Rect [ 161.2436 626.0754 270.4982 635.4354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+14 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/speech/assetinputsequenceprovider)
+>> /Border [ 0 0 0 ] /Rect [ 178.583 601.4754 279.6008 610.8354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+15 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/speech/speechtranscriber/preset)
+>> /Border [ 0 0 0 ] /Rect [ 280.8878 576.8754 306.464 586.2354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+16 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/speech/analysiscontext)
+>> /Border [ 0 0 0 ] /Rect [ 150.4016 552.2754 206.3198 561.6354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+17 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/backgroundtasks/performing-long-running-tasks-on-ios-and-ipados)
+>> /Border [ 0 0 0 ] /Rect [ 369.3398 498.0754 469.0628 507.4354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+18 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/speech/speechtranscriber/isavailable)
+>> /Border [ 0 0 0 ] /Rect [ 150.4016 473.4754 187.6778 482.8354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+19 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/speech/speechtranscriber/supportedlocales)
+>> /Border [ 0 0 0 ] /Rect [ 205.025 473.4754 266.5904 482.8354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+20 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/speech/sfspeechrecognizer)
+>> /Border [ 0 0 0 ] /Rect [ 150.4016 448.8754 226.2644 458.2354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+21 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://www.apple.com/ios/feature-availability/)
+>> /Border [ 0 0 0 ] /Rect [ 54.02362 322.4754 131.618 331.8354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+22 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/speech/dictationtranscriber)
+>> /Border [ 0 0 0 ] /Rect [ 54.08722 275.0954 136.3904 286.1354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+23 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/openai/whisper/blob/main/whisper/tokenizer.py)
+>> /Border [ 0 0 0 ] /Rect [ 334.7792 237.4954 386.428 248.5354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+24 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://github.com/argmaxinc/argmax-oss-swift)
+>> /Border [ 0 0 0 ] /Rect [ 148.6816 224.8954 193.1544 235.9354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+25 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/avfoundation/avcaptureaudiodataoutput)
+>> /Border [ 0 0 0 ] /Rect [ 63.02362 164.6954 178.594 175.7354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+26 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/avfoundation/avassetwriter)
+>> /Border [ 0 0 0 ] /Rect [ 397.968 164.6954 457.7772 175.7354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+27 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/avfoundation/avcapturemoviefileoutput)
+>> /Border [ 0 0 0 ] /Rect [ 113.6328 137.4954 225.606 148.5354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+28 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/avfoundation/avcapturesession/interruptionreason/videodevicenotavailableinbackground)
+>> /Border [ 0 0 0 ] /Rect [ 263.9884 110.2954 340.6888 121.3354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+29 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/avfoundation/avcapturesession/interruptionreason)
+>> /Border [ 0 0 0 ] /Rect [ 528.3504 97.69543 537.5504 108.7354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+30 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/avfoundation/avcapturesession/interruptionreason)
+>> /Border [ 0 0 0 ] /Rect [ 63.02362 85.09543 95.74802 96.13543 ] /Subtype /Link /Type /Annot
+>>
+endobj
+31 0 obj
+<<
+/Annots [ 6 0 R 7 0 R 8 0 R 9 0 R 10 0 R 11 0 R 12 0 R 13 0 R 14 0 R 15 0 R 
+  16 0 R 17 0 R 18 0 R 19 0 R 20 0 R 21 0 R 22 0 R 23 0 R 24 0 R 25 0 R 
+  26 0 R 27 0 R 28 0 R 29 0 R 30 0 R ] /Contents 102 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 100 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 
+  /Trans <<
+
+>> /Type /Page
+>>
+endobj
+32 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/avfoundation/avmulticampip-capturing-from-multiple-cameras)
+>> /Border [ 0 0 0 ] /Rect [ 454.8902 752.8754 510.3638 762.2354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+33 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/videos/play/wwdc2019/249/)
+>> /Border [ 0 0 0 ] /Rect [ 381.2114 708.6754 459.6638 718.0354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+34 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/avfoundation/avcapturemulticamsession)
+>> /Border [ 0 0 0 ] /Rect [ 419.6342 669.2754 472.5182 678.6354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+35 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/avfoundation/avcapturemulticamsession/hardwarecost)
+>> /Border [ 0 0 0 ] /Rect [ 150.4016 644.6754 198.9488 654.0354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+36 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/avfoundation/avcapturemulticamsession/systempressurecost)
+>> /Border [ 0 0 0 ] /Rect [ 364.145 644.6754 436.0922 654.0354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+37 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/foundationmodels)
+>> /Border [ 0 0 0 ] /Rect [ 150.4016 500.0754 216.7328 509.4354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+38 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/foundationmodels/categorizing-and-organizing-data-with-content-tags)
+>> /Border [ 0 0 0 ] /Rect [ 157.7726 485.2754 234.5168 494.6354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+39 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/foundationmodels/detecting-available-apple-foundation-models)
+>> /Border [ 0 0 0 ] /Rect [ 167.3042 436.0754 251.4116 445.4354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+40 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://support.apple.com/en-us/121115)
+>> /Border [ 0 0 0 ] /Rect [ 438.6974 421.2754 500.2628 430.6354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+41 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://support.apple.com/en-us/121115)
+>> /Border [ 0 0 0 ] /Rect [ 150.4016 411.4754 195.9146 420.8354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+42 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://support.apple.com/en-us/121115)
+>> /Border [ 0 0 0 ] /Rect [ 277.8614 386.8754 387.1082 396.2354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+43 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://support.apple.com/en-us/121115)
+>> /Border [ 0 0 0 ] /Rect [ 315.5588 372.0754 424.8056 381.4354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+44 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/foundationmodels/detecting-available-apple-foundation-models)
+>> /Border [ 0 0 0 ] /Rect [ 189.854 327.8754 273.9614 337.2354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+45 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/foundationmodels/improving-the-safety-of-generative-model-output)
+>> /Border [ 0 0 0 ] /Rect [ 272.651 303.2754 316.4324 312.6354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+46 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/foundationmodels/languagemodelsession/generationerror/ratelimited\(_:\))
+>> /Border [ 0 0 0 ] /Rect [ 340.7294 288.4754 392.3108 297.8354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+47 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/foundationmodels/systemlanguagemodel)
+>> /Border [ 0 0 0 ] /Rect [ 152.999 263.8754 234.938 273.2354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+48 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/apple-intelligence/acceptable-use-requirements-for-the-foundation-models-framework/)
+>> /Border [ 0 0 0 ] /Rect [ 150.4016 249.0754 251.4116 258.4354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+49 0 obj
+<<
+/Annots [ 32 0 R 33 0 R 34 0 R 35 0 R 36 0 R 37 0 R 38 0 R 39 0 R 40 0 R 41 0 R 
+  42 0 R 43 0 R 44 0 R 45 0 R 46 0 R 47 0 R 48 0 R ] /Contents 103 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 100 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 
+  /Trans <<
+
+>> /Type /Page
+>>
+endobj
+50 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/foundationmodels/adding-server-side-intelligence-with-private-cloud-compute)
+>> /Border [ 0 0 0 ] /Rect [ 54.02362 728.2754 134.6522 737.6354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+51 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/private-cloud-compute/)
+>> /Border [ 0 0 0 ] /Rect [ 175.6761 708.6754 205.1445 718.0354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+52 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://ai.google.dev/gemma/docs/core)
+>> /Border [ 0 0 0 ] /Rect [ 137.273 693.8754 165.0098 703.2354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+53 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://ai.google.dev/gemma/docs/core)
+>> /Border [ 0 0 0 ] /Rect [ 54.02362 684.0754 75.27082 693.4354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+54 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://ai.google.dev/edge/litert-lm/overview)
+>> /Border [ 0 0 0 ] /Rect [ 93.47602 684.0754 129.8786 693.4354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+55 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/coreai)
+>> /Border [ 0 0 0 ] /Rect [ 143.318 684.0754 160.2206 693.4354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+56 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/coreai)
+>> /Border [ 0 0 0 ] /Rect [ 54.02362 674.2754 61.39462 683.6354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+57 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/naturallanguage/nltagscheme/sentimentscore)
+>> /Border [ 0 0 0 ] /Rect [ 163.0152 644.4954 203.9184 655.5354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+58 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/naturallanguage/nlembedding)
+>> /Border [ 0 0 0 ] /Rect [ 54.02362 568.6754 103.4444 578.0354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+59 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/naturallanguage/nlcontextualembedding)
+>> /Border [ 0 0 0 ] /Rect [ 54.02362 544.0754 140.7284 553.4354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+60 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/naturallanguage/nlcontextualembedding/languages)
+>> /Border [ 0 0 0 ] /Rect [ 466.7458 544.0754 509.6692 553.4354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+61 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/corespotlight/csuserquery)
+>> /Border [ 0 0 0 ] /Rect [ 54.02362 480.2754 103.4444 489.6354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+62 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/corespotlight/csuserquerycontext/disablesemanticsearch)
+>> /Border [ 0 0 0 ] /Rect [ 238.7534 470.4754 320.6846 479.8354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+63 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://ai.google.dev/gemma/docs/embeddinggemma)
+>> /Border [ 0 0 0 ] /Rect [ 54.02362 445.8754 121.2128 455.2354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+64 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/avfoundation/avassetwriter/moviefragmentinterval)
+>> /Border [ 0 0 0 ] /Rect [ 405.5197 217.6754 463.5985 227.0354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+65 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/avfoundation/supporting-device-rotation-in-your-camera-app)
+>> /Border [ 0 0 0 ] /Rect [ 212.7638 193.6604 292.9634 203.4604 ] /Subtype /Link /Type /Annot
+>>
+endobj
+66 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/corelocation/cllocationmanager/accuracyauthorization)
+>> /Border [ 0 0 0 ] /Rect [ 330.692 178.2754 392.2496 187.6354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+67 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/mapkit/mkreversegeocodingrequest)
+>> /Border [ 0 0 0 ] /Rect [ 212.7638 168.4754 303.3686 177.8354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+68 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/widgetkit)
+>> /Border [ 0 0 0 ] /Rect [ 212.7638 129.0754 246.14 138.4354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+69 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/widgetkit/linking-to-specific-app-scenes-from-your-widget-or-live-activity)
+>> /Border [ 0 0 0 ] /Rect [ 288.1976 129.0754 372.305 138.4354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+70 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/appintents)
+>> /Border [ 0 0 0 ] /Rect [ 212.7638 105.0604 252.224 114.8604 ] /Subtype /Link /Type /Annot
+>>
+endobj
+71 0 obj
+<<
+/Annots [ 50 0 R 51 0 R 52 0 R 53 0 R 54 0 R 55 0 R 56 0 R 57 0 R 58 0 R 59 0 R 
+  60 0 R 61 0 R 62 0 R 63 0 R 64 0 R 65 0 R 66 0 R 67 0 R 68 0 R 69 0 R 
+  70 0 R ] /Contents 104 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 100 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 
+  /Trans <<
+
+>> /Type /Page
+>>
+endobj
+72 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/network/nwpathmonitor)
+>> /Border [ 0 0 0 ] /Rect [ 270.0002 730.4754 325.0448 739.8354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+73 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://firebase.google.com/docs/auth/ios/google-signin)
+>> /Border [ 0 0 0 ] /Rect [ 212.7638 715.6754 261.3188 725.0354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+74 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/authenticationservices/implementing-user-authentication-with-sign-in-with-apple)
+>> /Border [ 0 0 0 ] /Rect [ 325.4816 715.6754 387.476 725.0354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+75 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/foundation/urlsessionconfiguration/background\(withidentifier:\))
+>> /Border [ 0 0 0 ] /Rect [ 212.7638 681.2754 299.8976 690.6354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+76 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/foundation/urlsessionconfiguration/allowsexpensivenetworkaccess)
+>> /Border [ 0 0 0 ] /Rect [ 304.2344 681.2754 395.2682 690.6354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+77 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/storekit/in-app-purchase)
+>> /Border [ 0 0 0 ] /Rect [ 212.7638 533.6754 300.7712 543.0354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+78 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/app-store/review/guidelines/)
+>> /Border [ 0 0 0 ] /Rect [ 227.4336 503.8954 322.534 514.9354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+79 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/foundation/downloading-files-in-the-background)
+>> /Border [ 0 0 0 ] /Rect [ 440.6284 437.0954 527.044 448.1354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+80 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/foundation/pausing-and-resuming-uploads)
+>> /Border [ 0 0 0 ] /Rect [ 396.6064 422.4954 474.328 433.5354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+81 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://cloud.google.com/storage/docs/performing-resumable-uploads)
+>> /Border [ 0 0 0 ] /Rect [ 200.0668 409.8954 252.746 420.9354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+82 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/widgetkit/creating-controls-to-perform-actions-across-the-system)
+>> /Border [ 0 0 0 ] /Rect [ 246.7795 315.4604 307.0267 325.2604 ] /Subtype /Link /Type /Annot
+>>
+endobj
+83 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/lockedcameracapture)
+>> /Border [ 0 0 0 ] /Rect [ 246.7795 290.8604 358.6159 300.6604 ] /Subtype /Link /Type /Annot
+>>
+endobj
+84 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/avkit/avcaptureeventinteraction)
+>> /Border [ 0 0 0 ] /Rect [ 246.7795 266.2604 379.0051 276.0604 ] /Subtype /Link /Type /Annot
+>>
+endobj
+85 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/healthkit/hkstateofmind)
+>> /Border [ 0 0 0 ] /Rect [ 246.7795 221.8604 357.7579 231.6604 ] /Subtype /Link /Type /Annot
+>>
+endobj
+86 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/journalingsuggestions)
+>> /Border [ 0 0 0 ] /Rect [ 246.7795 207.0604 327.8527 216.8604 ] /Subtype /Link /Type /Annot
+>>
+endobj
+87 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/activitykit)
+>> /Border [ 0 0 0 ] /Rect [ 246.7795 192.2604 294.0241 202.0604 ] /Subtype /Link /Type /Annot
+>>
+endobj
+88 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.apple.com/documentation/corespotlight)
+>> /Border [ 0 0 0 ] /Rect [ 246.7795 177.4604 296.2003 187.2604 ] /Subtype /Link /Type /Annot
+>>
+endobj
+89 0 obj
+<<
+/Annots [ 72 0 R 73 0 R 74 0 R 75 0 R 76 0 R 77 0 R 78 0 R 79 0 R 80 0 R 81 0 R 
+  82 0 R 83 0 R 84 0 R 85 0 R 86 0 R 87 0 R 88 0 R ] /Contents 105 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 100 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 
+  /Trans <<
+
+>> /Type /Page
+>>
+endobj
+90 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://kotlinlang.org/docs/multiplatform/supported-platforms.html)
+>> /Border [ 0 0 0 ] /Rect [ 285.396 681.2754 311.4012 690.6354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+91 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://developer.android.com/kotlin/multiplatform)
+>> /Border [ 0 0 0 ] /Rect [ 307.4934 661.6754 353.8878 671.0354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+92 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://kotlinlang.org/docs/native-objc-interop.html)
+>> /Border [ 0 0 0 ] /Rect [ 438.9902 671.4754 462.8348 680.8354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+93 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://kotlinlang.org/docs/native-swift-export.html)
+>> /Border [ 0 0 0 ] /Rect [ 449.84 651.8754 490.5872 661.2354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+94 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://kotlinlang.org/docs/multiplatform/supported-platforms.html)
+>> /Border [ 0 0 0 ] /Rect [ 348.6852 637.0754 374.6904 646.4354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+95 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://docs.flutter.dev/reference/supported-platforms)
+>> /Border [ 0 0 0 ] /Rect [ 320.0826 602.6754 352.1562 612.0354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+96 0 obj
+<<
+/A <<
+/S /URI /Type /Action /URI (https://www.swift.org/documentation/articles/swift-sdk-for-android-getting-started.html)
+>> /Border [ 0 0 0 ] /Rect [ 278.454 568.2754 353.88 577.6354 ] /Subtype /Link /Type /Annot
+>>
+endobj
+97 0 obj
+<<
+/Annots [ 90 0 R 91 0 R 92 0 R 93 0 R 94 0 R 95 0 R 96 0 R ] /Contents 106 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 100 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 
+  /Trans <<
+
+>> /Type /Page
+>>
+endobj
+98 0 obj
+<<
+/PageMode /UseNone /Pages 100 0 R /Type /Catalog
+>>
+endobj
+99 0 obj
+<<
+/Author (Video Diary project) /CreationDate (D:20261223113959+03'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20261223113959+03'00') /Producer (ReportLab PDF Library - www.reportlab.com) 
+  /Subject (\(unspecified\)) /Title (Video Diary - on-device processing on iPhone) /Trapped /False
+>>
+endobj
+100 0 obj
+<<
+/Count 6 /Kids [ 5 0 R 31 0 R 49 0 R 71 0 R 89 0 R 97 0 R ] /Type /Pages
+>>
+endobj
+101 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 3206
+>>
+stream
+GauHN>?BQM&q9"Fo\7/$USr=Cfs;1lOt8C40X3E0]X4NDXWXSX?19P_I]KJk1LOFf4VJ+;l<AD_=7oQn$dMH@k4F.b0_Tt3hL4ID>AUQRgbBeWprkoQ:4A__4hflaf;rkF!W$0;`Y#jicK0dpfq-0aWF7l[j0;%i:B-8>WRu>=nn3-k<-fV.V^RWXb>f[C,"gJ6aJ/Qk8gSgD[7nb*kLR1T5Fe:L`HScc'h.i8=Jk%N*HtT/]i[qIHSbYOmD%AC5;`o%Fr`R9ScRV^#Q-P9\A_`l`XM8q^?IAiG-.1M?_#k][Y&pOpCWGRTV=!ce>YX]`S6/SWLT)gRQ[:+Ncn1ejq^+0B8`&\?Tri4qrJSF;fAppfqU.E1F[qc.hsSr?fcqE,*BEDU'`,&@BiAT'e2+=To=m9PK?^W+`&5aB-NDZB=<fB%D,<O>XdV)'cW:YYWYkao*1`+o+%PT!RuRFA<XT3*H5b<bn4TC5,2]Q;gt!c'KM[>Q^Q"TR%9K[lq4+!p'Z%lDRqHf?u:g!b0#]ShpSHf+e+gmPQcsPC<Z5s6%^dY^6[lqW3)X<ZAbd59'-9jAZLVhMP?nTX""S$8>QKKU4uiq3:YtO?uo?0?m?*Pa=aeML)&1!.2\JZ-^f]=07H1f;%SR$5Zg[p,*()AfOV[,4H@7l-sUct$G]0o:TtBo0JL9b<`KEbAVhbE'a4t'J@Q).HF[`.o.!0V'oeh(a"__7ShY"(HP<@_*qYp?Ym+BTqW4/Vo[#^3s(85[=f?p%OapSZ6-h&]Tn;pa8KRr=J.pE?[#:R5/a<&h>:\mBXR['I\9ul+gtsr(K($iaALNbuM?#3gQ;:\t-6fsh1Wq_-Yd?1lP(0X_pmM)ZAH$DL`C?)*42:ok9S!Jf;H5$<\W`R_$+(.n**ZX,GN-E"Wa+Q15q#he$?$Gor>nX"q6$PU:2ti#\slbm15NbObNl][De4i?WMV+C].bknRDh1g^)IW.1[Ui$I7Vt0<,>[A_g">'Oe2Xu6k?sG9VH\`8su>$]XAZM$&%,]34f1ZH\*!4*8Mp-J]a)u#t#t`_,aD?P'aRg%[q'hGu?BT?Fr7W#05##;8m*4/]>Z1N"X6QoZgnGo$2(&M\86Ga-X/1i&-(MOeNWVJC:D#<W",:==dtA=M]lX54;A?je#Tu"5f?MppDNh>ubK:M-RRkj9cI6Q5),l7s<fMCIK?jje?M!&?UKY:nMkdmV/4]J'6VTGA57<A.C33!<53GkPg`<+FWn/=G%6!)_hI$GIGiMq]Y9TJmo:D0#Uq_:SLh0:a8V*5f,"d@tEGZ"c58c]N.1?L5nJWTSGLeejNcs;2Qu"!X7BBM?JJBbC%_hh1F#``'H@HXpQ:EFH4?kZ"HqqO7:h1h]?h>/q`4d&.KCTL2gG(1MuED6K]U`'6ZB+=Lg3g!Vk,97q&e&quanmEa,/>6:IqB"=MRhJccSGZaW<V5E0?S(JS?TY<g'IUiHit?34+@5oqW:F/Ym8,j60+:s4.rc#iBJiXgl65okGG'f=0KorYZ:X45jUUDPdPN4H<9d6k'@95FCC"s@H/^b.?ZLSH@dg_;eimUR??FNdfqM4%I&KF7+7p%-)G4A(.=74K%>h^XC$P8(89_.0)G;_VB3?_SsQp=@Y&;W02Y*F4M4NjXO4OUA9kP,TY"4:VqiFHqYA#+("]EJjl@]0moe#5E06l2KGT)7]#[Js[tG6ErBNZU0GS!^&Kq1pJUU`Hht(6T"5As%)W>2[shCR6FhkNs,>-1nKHLS!9CZ6p]r<'G*O\#]'Z59_h<2F]:!&$>;YcR82?_cb.'hR,Td"Z6V)T`(kuZ/do*b#\5\VFYucHENc:i#s`#FU[1'3(n`TL$rTOIVTr\6'P2sN5+jr%dl%oV5M`cIa<M@EK7_I]'*sgG%/F1o:ms)Df*oLuS1^K[2?dYu`E9m.&D!20F-3.2cRI4=$?Q8+38[3+o%Ql?RDOKtS(>6;7e6X?5ssuL;]Fm(s4M/aZ;\F"Z4=E?Vt?>Y]g_-BNKXqen*?Ac#[gEs4FnDm%:goLMQsmj3k'NDMR#WOkZR!27Z&@sK5Jn;*PFJKRQ<SXrdV<X2]rq<[:)26j+74SZPCNil#UkF]ACNN`\1rJ*7p]TiV1j,3SdZ2=F-F-0nnE82CrWYZZGQM,8Ak4?X`*HKLjM90P3,eoV]r-meMUdRq^n?fs$llC076AqU:Rr[:_RJm7ls)S\2=L]('S.CBH>Pi?#XOBoqsqH+Y3:?[sF*WB)ohM]V&YiH*<c0;PQ_hHHI$fAZ`(eN`1GftY14Jrt]AO'\D1PFC6pS]ZGs:r[o3,R-g"YGCPb]E9kX+MU&b#fq(5:t?plYg7f//YJ^P>qXi:S6S!%?a"YRUgpg*bOkn/NYV&k^,CMgV4c<f"\V8_\=[F8;9(Q\Oc'.!N&/+V`*g/kXptN(*d3fMRT2]T\(r9Pbe(1CV&pJ7NSgD!\V-1f8joT^nWp52FIff\):]Q5%D,LeKRe*)7C]M:7pCX2^`kf?YLflmlRgutr5Kp'4Wu6Y2u1\X&/l]KRD@Ojkt\,lNW#u2.KHZKBk4]mTl^Jia>1dRlW*DFs5iXi!CI_TDVlbc!-H8=7!+t#i/V*X!V[^!VL+\%pFX+0dR,Cpp_EnY`*iU\PRa7hde;4V"4.o9'%,\3!-lKj(]r$BO!B[sp=a!M"kdmO`_-/b[@t<0\Y[I53&G,6%?6QM5!!k0Og;ZDX5>uR<-`]X$hdJ0+hi4`KHn2p*0hB*QXP1BC8Gj[Ne9;lgjL5,@GZ2s0AZ-7VCM=uCOmHUDJ486]7,NE,#[o]O?jKuQ19u\;`9qZUDW`C>@1&>]5MPH,;rT^Q,8ll2s_Q[:UcsWUZM!m\T<0Tr=3a&=r6,p3.bY$2hWD-IiOHtDq-?Mp\nja3)X8*IJMY)r6WMHNn.<P'YXeHf%BX#+`l:Q%iF#I&Nm4;\o.GKQMCH]I^da/*BI8%*6>j@.H05>Yj[8659XE3>069JrM,a6-m"/>K]>H1XoLtpIgEF=i90uoiENH@K=kPuN>Y[@nf='FrH&)R\%N`\Uq==f%5F>N\(U4*GFHdITtNa=(ZR<PhhdD2(L;7X4/nq@[dBV\G\k"U\uX^[%;iRg^K?jARVo_-lLiSHe*66noX\1Ihpq%ekGH^KTQoki!2"B]2goP^W20-\Y9Y&NPL8?Fp0hTelYEi#&^<[%iXblt-iX@Ok1]S~>endstream
+endobj
+102 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 4035
+>>
+stream
+Gau0F=a/?9&q9"FoNTNZ>GK`3_c)<**:C$6@c3b:]QBsXh*g"rV&7O^^K&h<]Ymjp!/*o.^"0Beg0uE,[HRWE@I0%8qu*qA/=Xm#b]4/Zc/5g.o4S(cX'9th_kpT8*BND6`=dN"olQd:R'nfYR2m-)4*@H;T!6TY)2X;X93uGeKOsBn&e?`3/2+;*-md=gHt;e[Q)0(\)qh)OSQPU(G.p+hcK=$;r&7ld^Pm"JDW#iqbM;T`@!6J,8(dgtc@"M)*63-Zf_T\j9+$U>Z#!p-Vo2N[$mLL!Iu>TlaUbl)p)-XN7ZUI`93&9<-(*\K?s+HUGh6S*Qd)3TMh^$$_W/JM;P^&FV9IA+cf#Q)fs".c2RSq2R'XR2iqfMg"En]dlIP?6b_D+HmYq&:ggHbm5F!d]o"D#RC*W6nN%6jiX->"H>H]fjiX^X;=im[+ih_INFI!U[MJ16B@;O?h0\*(M9D-1C>eA#l_m1k43eOb5?/M0hffXWD>!(/E1)Ci%qeM[(,b5^-kK#R6D(\5d@V*POnY84[5M);A<k&"N_*?/2\K2:sIL!#cOg(`;c7r%T$[:_M[N.>D!r<P66EnFI0JY>QRGElWB!\K$#L,foZd'M&=Wisb8-_"ocq)?d[mo((]FGlp3G4r3GG++Z92a)g!upKAb`QHL^[9TG2&pbS-MYSSo<CN[',nIp)BZDE2@Y.efXrY%nu/A.Aqo@C1[k8+YHtH*6ja:nkT[6VTUdrJG&)<qY:BX<OsMWY<"1g@kC>kU2h<m0)6?Y1gKWm/RJH^PqPER6KuP)`\aAjSW_9XZ8J[/M?">tL4tn]V$sAC2e%(-i0p@J`ffG*K*f5\m`Agd8"g!8f--C4EKbU%WM0RDd0!n1d;$IJCWam"`Jh'.QniXZ`9Z_e#4r5a^8Ht3R;W'/[$oWkNA\h:[(@k37\B-4T=^\E)U4b>=]Y',4`aDrpZ3="VY)66mk'kCuT7OD\b4A`n@\S)Iqfsp7\-"`(W@>lG;MMI/2qZ/=`X*(R*0L%i_U7:(MJVASRHYL@T7:3U])BCgdcG#%'aZm\#TP0ebF5Bf5$//`1I?l76=?3"6F2jgGCjG81J!AsB_IHS\.R'g1]sdm*J,1F:A@dO]0ZsOP<ONVJ-bW.=L]"&rOCZ(>K_&@+DY*[RDrW+8Ld$"i[j/q0\BB_\cI7"[4IW#"QRGK.R?2t_9h"ACGP`Eb3ir#k`U4I,&T]C!9Cf-5"9;qM/a$-Y:BZ&Ka>"/Ju@)I[f"fe$%:='Fl^.YEP/=f$cG3O$qpq0+8gVPL8uLkZO.HET1YoQ(a>aoKNt?9hY\m]4TTs3Ag7Kk(^ncMKnPK-Uadu3$St27<GAZJ.:TZM$%P380)UmqAQ=OFBjR(6onICBliD)#mPYp98Mm>i:a,ok$H(5XnL27]=]Ku]dYs1&]cb+n!Uq#W2?T?u>*q06UYATX+W.kdqK!+1Gtei0CRu9;3\!6jpH1lm/Q8WL+O3ap+4#;.ZL.o$Q`#+-lgOo"!+R3PbQUTE3%jcO,Ut[bd0CRI)_O!N't@&dgm4?fp-m/koh#2d$KC7O"_BAdaX%'7k]_:hMB#>U"E$4Nisi$^Qmp9G4X%>Xn=CqRUVd/km[[bF#;T2M$l>p+b"pVOcPXl;!eD(^nc@[gEm00oAdBJu*<pIj#qD($N1rM!Rf]<r3Q>lfS2sj.;B6%VD?V[91^UK<NnF(UaVtsd15(EmLq+e<?_pV^8`3#>Boq17;g^__c.R(iB3F):aP]3@A4;XcfH?DdQI_]r6R^io3!:EFeWX1,?\3qh+^@f'8q&E-M(^\@<MHNji6bY/WA7+K$nSJ6+eV+KTumRhUG6601+XjUT6K5^-nun/43J8m<,#H8[+#'WT"E.=j02\mJNR?"a]Q31PA@YWmt]>hqZ:'l^tKnTJ,hh&[LT*nX!Bjim"=PJiQGF.*s2YiT,op5NJ\g0DZ#8`We<g+cFhM$!5^"Sh`MY;gpIGWd0Ff4nBg!GkYpZG^5YNX!"ieB^qn,hJjb#"$7op?'WF#f[fqL#Q%3"k-,[tVg.e]hC-@Q"It0so(0Qn4^n[KD:d9_;`qS)\2qsu02=>g77higB#Xs_86-*!Q:75,aER[R4akQ5Ko(GHoO6V0In"j%bE=(L1KPk2c0`jGc1NeUX5:!9&s$O"De^Xbg1$[f%nO'9:8PiFKg+0r*_>%m\j;d860`l1&G)8lANIs+m/1IR9?8c<#i,O^G,;I#&BMg;)EJ.ts#7*N?!`q=!#-d3GB](;9J#sID'>Vb%.edr],p?#s,--R[X3CrqV*)eW`hGj(Q@``N@4sM37m)LqmnW_p@.1r%o9R7d<0>,ca!$'6%t;5W1ORquB<Ys<0K"H]mCOG:o]J"Qo=C:&9Y*W]rXcD?C,Yr`k140dX)"ofUQaA^B=RnPrLn*%XK=s:D4<dp[s"`8[*=gIm5NLLVV1P=mEtbtgItbtIPZCcS*aUa&RO3=b)5m3ksNo^$au*hmnG%g7=1$dhDDgMm<Rs04fu>;=L[,RCg'IlEhRpG\FB%YPdf>C]FT3?K76RC?qT9n*3bD@<nEPBO09_[j+apHg6mN;[S%]#%$':)VP,Wk1mOQX>l/:KA#cdk<>rp-d&+d;A-:4gTiEVp=[*e&?8VIFVY->)X/psk@6i)T0jV[=>#P^8F6:B(m4O\+c5B/9%h@sTqa@aG+,3qlP2WkQQl`)tjTgP/#%pa3.U<*_+4"X^2W.PY2EcD<Gu`WA>l^Bji.:>VGCe*7"iTMc59;U?baY1?hX(IHA(Dq!0X$*Qs,Mj^RH'lh;b+(eL9eH9SUA-lZTnI,Z`DD^p@;tBhRnH4pLEprmkMHQF52)U^TY(\_2iR,>_8d)Bh&)Z\RF[aKhI2_fm-7RG6aRh<:`Qe3eTRZ[o?L(k+@YcdkL(MQDs:"T9%,5:p'i#5F^ZJbhYU)9!!&mojo\trP\\(bO:@Q%.1LtjPukEi@gV3@GEN(]EA10[#lci3<02TreGTi6U8NR<!%YBP<FIGB5V/i:O^:<%85!:)q1'c'b6P@#KJ:0%U9M?E;=13dd)0<8D0F=5]*\2hHEJ<DM*4\D^"pm#EmF0!JJ(uFaDZ!QLBr,i-q-XhKBmnd;6eqp8-XI0L##]3]&L,LI^;ehCS0A^@u_'(!r6#lNBP4WYO)8lLH+.,/DJ#EAMj=GghUNlp5ZX$39#'4V]0*C=R&U+Q%W]K*RS.?R`HjA8?mt*nJ@e=*sZM_giMI@AX.d#L)mK:J<jK.nSZ*gY6&m?qJYoYrmES!I427_g&39.;$H&Wbg,hPk,q-B%`L'MbpjK%?/b6JT2HgBX/Co\LN`Q.bAkm@!s&!ePLY;C<0(,[+kEWeo$1VHT\/#0IlCk&=0@@X-TfgM]1\L(==Dj7CgfMeg]A&Bsd_1J'$NCp!jY5%Fn)5,k4Uj?$4b)N8@^,7.?SH>X[W7.LPW"\"c#kQD2/F0qDQUP)^i?.mOHh&4n[U/RK$3YQCjIRf:fR43(a?G)hO.<CNuS,#?Wqp%rW2SpAsXfsQgnNCH!I9PF.eCSI-n\7n$.HMUMUd-4fe]]:05-GGt(?-3DGHF6VS$(ucbjdT3'L9c;gm4\_YLqccCphM%rrL33o^T*aH4h6uJL?Z<6\=35^NVM(1#+8p4+8"RKNJg^2Z'+'/eN'lqgkdbOL'<r0d-5\Qcda'?=IWh!)=,[YQ>`4\A^Qt<<\-u#_@[iA:HNh$p:oe\[\6S3\PioF5gB:Pfn1!BJOYFJ?h:!Ed,/^*)efMgiL%e7]-L@@@"#[Z1<Hi43O(!<KH@51?uNWg'-U.KgU4g.[?E^O</Jc6a2,3_+qG?0hNtD<?r=],0p1^rIagJDXa5Of#Q'XCh7A1c1M3j%$,N#FS?h'tSi`qu7<eoiKWqK]%CmsZK%^p(0%Ao%^q/mDN<A#Erd`"f8ahMC2VRgmQgWElT!tf;e7"2X.e%20^=>Q:G=i<aRef2>l5/nT*loi4(lIXR]"ZLH'j!i/?]5D1p9!:BIBdY)JRR8UL\eXgDB0,s!36c`O3cIbrr^Ap,RF~>endstream
+endobj
+103 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 3759
+>>
+stream
+Gau0F>Beg[&q801Qo@)i'$Hb8d<XC)g3$0"FlUtDZ?nM,!0Nq-RMQ,MXn^fB$p[^T,KhpM8Sj:b#[f@<D[(6t`rD(u)s749/E#\A#94Nq.6,''_r;4%Fn+b?X(EWaAi(2ZrV2!?OXkaqBpP5KQL0!L$gug@r4ihNOi-EROmiu9"d9HNKsI'mr*I;]2R8:P;PI9%-]"77=`F.`lIp,0Fkit^I=D,5(4X6]-ebl@NGDbtgn3tPF2M#u]\\VA8H(Q4Klbk7Gr$P'NPh(B3jTq1b6e*n%`%XIDWEm?Nb*iYc"W62Y?Z#dX5O]]iq,j/70Tb`@*.Ci?ko7ZjqFDoUa!^S9\a\c>>`@T4R*%^a]9q#bW'E-Od+T`M@\,t6^kn5c&kNr^l&&X*R4+qmX's077$O>!/^@ncZ7jP#?-lL*$c0g'@*-&?K?8cX=+GBE8Jk36S%BFFF@s8RMj@I'uir>U:lCH>&DLe,6t?>[V!,*.;$aL&"L1kg8TAHT@K-3/%^n]Lg!Io.(e@dSj1?q.'gK>N+V+:^F\D+k=*@R-T=?NK?+B)XR82WrO1R!8m)UrIqDoFfjTA=a3o^k/D/^O,m6uh5@1Qg<D.dHB9fu7q(3J#=]e"54baH<J5F&2*Bp,.aLZmojP5@YbpMHu$5C\R!AqKUA##JRBPsca2JPZocfT;Xfs4oZ7bm4:4*'PTV^IYJV+gl`rX78F6WmK[\q3nI\Se>Bp)(-+9;Xrg<=')TfcUlPGqY,%T'05`c4_J;J9+\o`Y"IK10/DjVWI:rbHb_VBnuBL(>M1$G=,c:[c`\&9s]l%gm_I'(n"`qq5.,c64"'^]/sg$G&MAB@+q#CD9K@4-U>_d4fSYRMN5pr]@2Pu%:e;28Z*cW3ur7&&rNsrAb6(FSd5P2pkg7TZ!`-g@[dhFc&ltuC0S-EZAGI-HQ>*"AOWG?Q=>BSjqU6T'TZ5Zo4oq9XYbspqN<@.-(OM,dXCt6H/V/aN-9j>8,Ja!qYBe]JNEKq,AtDN-='+GC^cE-D-PDm%9k!*]-iG`(50"ZZhUQEZ?!")rKQ'2P6[7j#2?PAf<>jlQ7ps9`Ztakc/pn(0&j0n@bU[`B>Z!0"r[L,5mj.@r02N7`:q6/5,+^FP9&(ndMB2g/nM^^Ir^M,o:U5?0B;f$Q?l3TkV(AO50rUMB[-2mO,l?KFsBkGrP[o0Q5gO2#QQ-=PIrTqW![=ioc4Er:h&o`,$s9`+aP,@9I\Kg'SV/nj;TD:1a5rdSu^/AD9D6cLD;e$,2`KOV(0DJ3L]C->kX^hV$DaS@uOMGR;>_BM1S6&!4FEjOWh5$T>V)s.cRa)`N#5_Hn1&1PS"Y[H9P`9#DG.s#+^aRLM\H>Aqs+_'J<Cf.OI\(*o:S!>&U4:Ehb%]`ou,EN4s5ZChCMq,'s;ik,h"*[$3SON%HfjD4XFoh>i9p-Z\UXNpk`7LfT(>6].qr`DRDhEMITmECP/iC;lg3s4HEtU#!N[a)e)%onf3ReD-hWP"=RP[?bs(2Ej^%'To2n:T[&hR<Jq?TEoS.o(gf1_Lt/6pt]q@r7<bGK\bGDG5&A15J8Zu+ub:mj.YMDcl2JYSVp"o_OpE$fd)_:e0#FF)nh__0:$Wf_CC##;BVbmAqKsH<%/V]i`NHH`3+ULn)(=Md%1!"CP=+UZK?]W@M8FegK2J7D(g1VG:A+-aP^)0g\i:BYM7o\[J/+5M`GIcrBY7C6TPnG&*f0mf_+qBZ.TWO9W0nIg[/D4m2o*4gHhA;o`fQN*Rks,Dc!pf+J-^=$6?Nim#LrAafH,m>+8M5IK?(X(T5E)QRM0WJYPjBVnN=aY[UU2Nh3"8B'Kf@j@X,*bffSA'PU't)iZ!'l--h0O1U!s-L?"E>W:l5&<<[K*[3Ic<''H%p;h@2opi]YLX.4j(c;gu@*C`M!FqMWq0Reth0a5$^n$8$;=sSt%Rr*9W,UZ=mmb:>.tZg9;Vhihakl")_92l4<EU,p#ohLMrZ?\:F9h_Z"Y3nu"2ZB]4_tZF2jpR=i%\M00r(g\XYUTIdjM17Zc&XunUt:f<L+L,Zn,-G&^>,U/q,HIU8C)n!&j]FURCoI"QF^R?_XP7Paq2uarY%hacU'9G"YNle-&lI]Y]GEq)=?bj+qtel<[l@G\;\&PjI_i8W"r&iCOnC`(m6rM;$KL#X@G;X2sTH@7-%(?p]X!N7.?)R>++U<$7bk/s3k3(.*1r(q]_#a%E3b3Rki:@WH;SAtcX94fMg40rIIYJ'YEh.gt4c//-RO)>nc*o^L.ROM<boGVU[(#$mB!pWDVoEPd_G>4s)(]XgRI0+_Mdn8g%aN#8inr6O<V$/n@>'7?255A_pV?oK%MPC&$e.OHRHh6',/UZQ]CQ`4B5OSi1\^8[rrOBte%rRf^aKBXV1S5X*9K.j5Q^R4hQWe_I5`9-TYI@Y$\F95!90!^80)0X8GJ]QY<6-nnp?.OY\WhC('L2I3,[-B+K3cjCiC*>TkWu&'eCuO-5B@41bJRf%qB@4Q4_@UTl)D0*8kXs(2'iOCEEm37:Un\TH1k<$kM;FtTa+=g_s.7-_?`6/IBSIR+9'dk+J[s^1,;g2>9($-`J=;u`.V"@5j;a2D(lXfG59#A7>/WWn85Br#LKmaT>-'KQelk%k>2JLVF>):'@X%tsmN`I"5_n/0)1Mehi8%:NH-\4+f!/%5,0<CkG(hh\9L%<I3\*3rr3b"=$.O1J&*H>$H:Z\q.Sa`b,JTtACJ(0S.ChH2cFF6GXg/s&9N-JYR%L@@P`9QA>,L8_I/"kmm0eLl?\_l_m>BRM2UL?'=d:u#,)gQ]M,.dBs,N(#:A)'HE\+i5Y-FKU0`Ts.]s6\a3f")G`,Z8PH5q8\:j"m;"4mK0'VW1G&n.9?f-14(-MUT(=&Bn>%R6[!rjHDo6+tDFf]ICB^V:?kfk%hYnJrLE6K*_m?]QFDU'.!(c32<!\mg8+FKfLO"\p?jnt:q6gpLVE`#)E+;<ZieD:sPn=uDX4XW-Yn;a[@Z=N[ZL,eF\/p2)tKC;/7a<[;W/1c.>U]dP](16>JHZ^S%bbjfW_#TtWS>E,b77(rO8(>l5>AQmDQFgoDQe8BKo^X0/,ma\iK8r:]l%E;au]5',G;!+YM5KmMoFJ$:Z0L]up+?B#Q=P=;*jq2.3nJ]+*OKdgMUHR4</U89_mL_>B]Sl\DP:_q./:0^5rJC5R_u^U=R(C`f6LniEZCl-aj;Z8#;Q>2pV-@R:!uQNgiC4cfY7G0)a74`HNkC>21*=;ApP$E@BNU=*^<qt.*5f%C:2t;'0JKi'S9%7V78ZXhagKa%6;b]'rA15Gk0D7"H=]6WDYA845N*Pf,cKK$lHitd^?Fo[ONl7CZ`I=LVcFUi%M2L1'22dc<pQ_!l:t]]dhP]rA"e%bK!lN4+OSKUTU]oO!`<Z@0&3plAsStD`H7Cu5N-Wt,G8kerrC;4,?l>L:`<Erhc7r\`Qs!1>B^K*kP&=H>gD56bam)R$g=I_)qNQhrikhC("aVYf6]lrRbAk5*Smq?4Bbj2%(Tr:L&2RRNZWSj0T5cpf]oU]r(#?LI^eCs)hoC-T=eTOU7(+cL%9X&WK#MLab]uD2:0DYkBgbE>u3Q1=?m[tQMN+a8KIOXb8G!C/cVNpPe98fc7/[\UV.;o4d7%Q70<l&R].&FQYDnFK'uu]m<1g3S4XIn+Q]!ArFsXN%\V8\e>']Gqct@^T^]qMJFoBN7RqM$=Db'P0[8m7SMbAXdCnt1CY0\LSW:8L?brfC!Dfc+>l~>endstream
+endobj
+104 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 4316
+>>
+stream
+Gatm>>=7/T&q9;Qcs,aP0YYSYV\Ef?[m4*;[P*%@[ZYlTXK3t:o'an`I$#E^a-cRX0="&grP"CF@`!%Vr>VmFq)BTHT.FI)A2Yg$CUdnu74r6Ard.^1)&jV\R[!R*L#S.qi#>_m3R9HSg[T,i#DV:8Y"rX[EqDMT(ag+S(!ks.nFS\L:N=Is>4@Vb=e%,&-AcZ-4D!U:O_rhOZ"5$3cHd"CaR!7hqZEa4:1KcJ)n94$RTm@2`,1J.)oR4Lff62Fcgb7B2EWlKg[b7K0eD3&Rm&PHc^qYtf!7tY)Ze6(o#W5EAX$@b>o\:PJe[Om#YcP,cubD&,T2_;7],Ko_T7U)/0PU\Rjj[LjA/IVjP22`morLX-P$,"`l.Po8HAbqY%&m_Uc?X,Lc]SbgC>3D$l08-?tB6AN!i<l@b:&fPDO4<K501$0`8pU#>JP61mL1W,*[#5C=RLp)3quI4S"GN+_Gdp6[b6j`i)CH,Q&(:pMDKlT'fU4A_Vt(H.MHkIOqHDE<`ubo+anEMtTmMRPrrXs+\X-Jk#*ocfb2g+;<4ko_>l&rU"qY^hH8kU'kfJCFl[uX(rdGiaC)35Ibs^a;k,H_3E9BG:VjrS*8GWan]2t#]h.S]p2hmb2Y;<Yd0&-H#+CrDu,P!AfGbIc(gXV)(#/+8]'[);j+7;X.5;4K-,6cR;,QiYmq?h!"GifmA5Y3+W=f-Q>,<8$jXYuKKpKG?4bbn,"PEPI\N!fo7Z9=3TmGc/t&0==uA<lbSPc@-hb'8p%Fd)od^hqMe3k+DX$dUNr9\J:l9!+Obh$!1J-S+/5\P51a3?K_o_QEMp`JHI)T+s9N8I'D1'*m8O>W'OME#tP?Yj>K!*0AQ:mC=&U_hMX#NZn_T=nUR66f*MErY.dY-'tX$?7J8H%2;5aK?Hp`WCAq7NQ4T-&B(R9%q2W%7PL,8tG:M]f?iPfX@;L2o#;(5]_2_&#oq/9J^+#a?N>7O7!sZs%*j)V)C]LaT-mU>g`1"o7=Yco@#!g?"B]^"XWU)#`3XV.CO%;\^*j]fm_Ip&:A]<jWXs-(">GD7<O=55:hP=L,Qln^[<`n.Di&i9557['HT:%`\h(pb$nT(*]9>p4e\1q>@KseiZ\MH$nb%!G,N?2&EPhN?qc5`p!08o82Oh/BpqY?N']nT:[3i_q6"upGlOuA;6C^&OIP^2?21:oLsT4PcX^CkW:5!'dH[I;i+R0)B#>O/%OQUF,==P9&<oQOZ_5;\/!q`D"GA2S7iF[Fdu]6Z-^=8L.R"bn\E[fCW7:,T9?Y[hcu\6%3mR4Q!XI5.>I^PWW.Rbs1U;/[c[^6)]+U\#^gt-e_ole4'9Fu7R\g:Dt#M*pZdmoHsjC#RuJ4'YO)(HA\u^C6Zo/MX8l;]WOf5R\o)kn\h5%-etd7rS@H;['0C^XQ-JfDI8N0-HS;=>9Z*hqA\6GAdt.u&<>q8>868=I%u>A"6S>FQ[YU-pi=N`6RaK*KXMBhfZ&#"`3Kjm06];S9A0FGG.ej@$/Ar8/p[a2*A;Gc1;lE$(-<Pgf0%36%B?QE0Y]sZDMat:NSZS#X1&/IRA0"MgWh`<6?$(T2XYee9Q+$PndqWR(0<&o+8tib[V9%2L#:T]t$l7YI!ch90MMtCE/e?.j>0\X#6\+Z@#]HqP)cEUUkrX;`.Nd7Ee`H*7LHk%Kn:MV!(t+<-%\M[R#LaLlYlb^MT;;++E`+n[r)EQ=(P2X(:NhG@M6^KDC2^7-.j'1:eM3R+%FpT^>-E,8?;(*/ntL*Vqi#&G,b%IWlj66+",*.?!VHRmCaE<j"glE^TMLDq[U"AXTg!TucJ"M$OSN+OgZj1KJ_*-6,R7;q!!4Tb-97>,q>j)WqUY+D1,i:t"a9t6m'D/_A?9Yq;]4=F&&c84bQ1Nibs3L(5SI]LU05KH<o]8C2$rsuBMtE:h!fkXF6&/eXJ*F68V?"2fW6pN*L"$)Yr"VK:kID`+/p(&aHCJG0SOoI!*B^q[Apuq((s;uR"59bHB2[SXeeD$5Ci't^qf#/!)]MQ6OsskXYr`KSJ&.bn7N*oNac"'Td2/Ml4mcBY#5fl@Hil2npi@PRV!WVWlpWK)-^$j/3$j4LqO"4CIE\rr"5T6^MT[IL;Ik>lc;!*rL-AeFA'.h[B1ibQ1.UAY$Lr7A:7K426]ThIK=&;_7(_:I44*_"Ng_)%A!b2:-eP?\LbD3<Z-0ijuaK]gG4_b&?kOG68RP:@1V?5`>O(pfR:<oHbJR=:/nk2MV`m%8m7BLqQ+C)8R;aE%+.Mm7r8+3>,FHX79fV24g^]:%eg"d\17];<Q7'UCB!!ZO!h>5g@'UNR[bICX5P%"FTXN1]c4i417Kg/#WZG&1?GK+29703hS;::5s7B5V(\<#VFdpT@TgC6?:3(g/ZGs?^)$lZ=Xrm?,]X6ba+O+V,l"qcgb3o\K`M7HX:d18615EdbsC1q$sP*A],\+6]J<2+_.-%*SG-tLD>.,`mC)$"Pi[!B#"kU_pE'>5->olgH]rZR)u]PKj4-:$\+MK!+1E<.Ac5.3J`]=Bj3@5JFpfs)oXDDF9',h6@6m>4WsemG?4-$!l5nOcBho'B2!?>jE(,`9NmHPRF.*"NQ!PH"Sr]G6Z=tS(dm95TpqZ!SX:m&qV\E+5oE/+a6qMn08mldp9M;CSWOhPf,ue93!@rD!^[hhA.o2@AjnWZ#WSEI7Cs+!<2Q?pP)8g>#^flT*=*<qg*^<`58:d?6\<%@&@U.AMfDabuaOJ;@Tq#XRE:Ft`g@;j[l+:;Ac%]6T7\P7*:'1#L%@+lNh>e<=-rh5_gd>UG%0ugLd5goSRik>7]:<24?Q,tY<1$ogR:iP#=N_A_0NMmCiJV$U#UP_aMr+Vg)T;&\bAV5*6N$XBqZ?c,eJEJL837YF%Pl22J^.euUp"H"fWI#HZZ+YbpXacL1<-J2&"i-Ka4K_9_)'kcah"^A2&TY0mo[X7A??F..Y&9Q,O,GmV_T*0/XcbTK>8,2g_M?lm@p5\;BaL"g5u9A8W02;5@5o!E*FEA5Y0K,__Jo==dNR)g5!gi&$VdlpJ9R^N7ahJ87/>YH(a+@.B*@qX>S6Y7Q/H"Z2#]1L!Uf3mnP7tYOqf0dB<'DQj?tt)TFA)3*k^1KM+R?lqHdm'V`V79neQ,EjYl5Kf4eP%c\E#9LU`OL+^(<!ZB]CqM9@t(=*-.E-800"QgP`"FpV[T()Q'<%g3DFKnZH@KW]jDb@NKos2sa`129@0>]sll^Y-G93_?dY*fE?JUiMg0sZa&28&`K`W",CSlW/:P@"(MV3UU/;@J<W<#boQpe(nFXj^sTf:BkR8#`d%(^h**ncK?b>5>>Qm=AQJ)lM>W6$,s`r:]b"0c8UP_=L.>'/3]SLWJbF:hsE2p_tXQ-ZE%mrIYaOkUA\N[`2o!TO\@B(Z1BLG;fHGj7%&Ck6i!6!l4bn?@Sn(g8FiI1A(`;:*hK]b=TQ0R6GB6_m4UFr<hd:a[L2+8+9EFXRPNs[MugOK-eS1#3Us"KYh2KE7>V67-Fa@2d59^7Ii:OF!g5i%C\sCj7c/Y>-sn#WngIY"L!%^)?nU1UG@pe;mHCX,nDr_J1'G%n1P]7\Y.pT3L6,oFa`;=Y.qul/WmD+EEb+,=_gO3W,l.0e?EP?&E?[\J:Em8n)2sD'4X^i-fMU4WDmFD&?EuOJ>WoPDs'61>[sZqc(n27m*gPNB,OZ7cqOSc'Tub!bMWSGYjrO\mc,g9P-3anAB?67iiJ4l/%2icMbb?qHcWJ2hUpng+=5P):"Nu[D7%E9"*@h"9Hks#Q]\o_kGC;in37E?Y>BQc/Jo<2Z&5@C1;:)s+?'*6`nT<B+'*H3.(LIp?CklJ#=Tm#?srR`98`ioRTsG$Rp2fR\lubSESmGhBsicn!*Ui-__^^)Y[ibgP$4A84iVo)pG@cMJa\N77-1Qr"E^!*\CN><1PIiq-'YJbQeQD_h[/pkD_7VA59AZSjo/ue.Dhd:`4_T9=Mu[0hj;ORgs!(DKCdEJ/caWPaU!c&_U=6t&YbKq:N1pQ-&&?+s0VL2,M\Rei1uNJE>"0^H5OL?%no/UQ7E:kK$ZC'8!,1O$&+Q=!3'I"nWXQYnfDmiTH$M^b=l-4D+<?(RHD;nbJ'qUgcQhB#%Q^c;W`cIM-.W@[XX%V48iLI[r)ZS?9$Sa(BZa`N?&#3Ci<>;41dF$[R]]:o<;N$^!BO1W#r'PBCiC>;/^DIg8FfpG&pkuC[XXHBPre4gKPn^9bk;=cu,I)FLTR1[Ph-;X\BNnf%\nXn_D,f<R8#A:gIj^\&GI6CO&5)Kk`]H]$S%GI2]A:?>RTBGQ.p4Ja+3~>endstream
+endobj
+105 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 3730
+>>
+stream
+Gau`V8U&oK'#*O1e8:]sMp5O,EcTr,O#'PjNh"D6(RTk$[OHf&J6)!n:DLC_(<+XGDmGf3JHBTbWeqRZptO6sL0K1P\+&\g$S367=(&Rn$b+aWrq=n"YH"#$iR-/L)TNZ:5P^c)Yc@(Qb:meR\%rO_a7W^[DRXTYB,kml^Vqb]_[JpoMtgd%El`85E[g$jNIqf"CdcG)m`[S+IqI@igUV\0)K,S,gL#bIQ],c"DW#hh1,j$o_<\2t"-<KCA@-O=GV3;AVt!:R"ieFPbXI'^#HhS$CSePdSpQ2&m_U\p4)eS^S-^>$YkeN)#,\`2Rh`qPiLBG3=m;FNC:ho;EMIM(D%$/#Kr-`:%=8^^bB>40S3'Y&l1Xo+=_MQ$Q"m-qdaTa\2[W\\e3P-;L/Z7"]?4l1gEsW/on/7X)eeW8s/t>I,)pUT8$FJk:rOXGktG/o/Di5FY%^ZZ'n9B'NpVm*5YX)jKl9\`n6%/gI!`)g^mGZ"CK\$l[^,J\et7VOhLGk2-N:1c)Cq9>D_oj2b64,#^hU`!Z<4<@*6Cl55]:]>W_^pHgr1f:mHQ:1e6nQ"/P*&+#jqs^:F=Aqg_aM-m21a1)da!C+Q'tG_U'*RR]i&%I)obsEnaahr89<,:*ndQ'e]je/::R_U;0-,EN"bbb7Qk-9)GrFMjl5!BmM:lUT#M1`\O,Q-k]D<Eff>D_Q]o!r@[XG$+j;V7%o-b+jsGBjAW4)3*5Y+*Q@dH&5R"A"?T,P%n^:A=TT16m%-fJ(,RJX1+hLaiF"Jtd;@0'0*lC-i:H[^VDb&7)Cpr2&B[u?S5OHEiK!J.:H&2XLipR#`p7^^Vo[r"Lo2_'HalY76Lf!70YBc%%)[i[qB=-E0cr"T[F(4CnS%TGo#U!U-&"H5TdAP(n7I"27@#5%Nk#ph20XiS1Vs1m(de[!<_87KWJoJZ(O.*[*X(]I8!Y9E)\8M$3"kXl)8<uZ7m^L<=Q=*orf7+,RMX./%r-W-%]e/G9R55NQm,0+MpC:.4So[7"AJN.^P@WK=HTuRf!]gR"coWPH`h"Bo4-M%3U+#Vf1SH1<HN#aA;&Y,IkmV<plRMl"W\(jf&'&+<NK4G'ZO?NFS$R/4&<e4:pc6Ac+',;1u.0US0ZRWp`;*3GmYF_H?kN[9fPie%k"Ir-_Gr6(b%D`%u`#W]?s;,M*<#04J%OD)+__e21jSk2[gK,<;e_pj+p_0'R>g5La@'d7+7,lh]"^KUc9b>b<4`2Nh%A,W=8AX;^_ggf(cH0/.X]#WDkr>67u2tYUi5[,c"mn?4!;t!q4Dan0Yt8#PT4N!D@@M1AN?^S&5]Ia#Jb(?ZN!i&QZ-eoC#urM.#::1VAVr6o1f1B+.Y]d-8CXpp@"g^[0C+g1bHMr=el_-3SUKA_;3>n_NLi86CV'^q_EY/>l$+&[B`*[>FKgQD+9E!I7%_GKgkqUJ0Z$mR/UtDe&0WLSTN\RY9k=nkeBZ*A1*^3+PCLWfb;#@O-q[ACCY.qtg<_ZqNStEn]*e`&:FADMnp<2+3`h>\4NokRVD\SD^j9:UGZ[ACk5i>nIT+BhTA2/-:MY#5iHcJ>r15KEfjudSJ.Y6ihWu)=R2,`4A$W`8%m88=[sZ(cAUt\MG'.ltO9J0m6_\3X7go3?[HRB#ruG$inublY1->i_s'u:OlVA1d:nG9R*bh)<,8<.53q/0Rn\_.LBuq-6]ErP$RRW2S;fK`WZ$m328S>J[oh1BhF^F^FV6qI84l+naBhgN4J>d$bWr]03mR*i7i>)K<N&)_Gfe^ou:iQ)(Pq)=E]RZgZHJ$gapM<CcU'a:b?s9a(E]b^!YNRlqa$FNq2Ndb7!U@=nu)[d%Tm#MlTHWj]h+;s41lTG)qk/BVopcZobApRVC58@&Y3GVotNCB=]'rVVQNIFZIfBgJ2Z"+.F]837q=DeC2!Lg6pL;oq]4`0@eCnL"q=X\BTRC2Ock$G9kYAf^/.?H/jqf;eaG;-JD'j2Xae*6f!>G)3\Es4Irr_ll`)&ML^cV@,3f\[+O7,>bX/^Tf"8"A@s;]WQnP(D`pXgcAqeJk!JJ[BJ/rT$\XDk7Y,,TSr_H<q<m&1nRSI25B.Q`+<\11<:,q5'AjC7`'h[nNp4-kdQk*UM7hrd9^gkWS650q6#k_T+QQiY^'+XJ<1/kP3'(=f@3Kf+k_p+k@1]CW3H"p]3'n%,e-10[h$2=mm>k+RR.JBc@O=cO%jh:6Y[*-E.0lTVg.JZJCV\Im0.nLb!sqZDG-c@!WUW*sc[4i=5f#ToBulKk7g=@7i^1b1=dG!aXC=j)n@_R+4!P<RUN;DdgWaiCLaT=gG4IYQ+cq.P+;nQZc^-TcQdd]Kf)ZlolUf(`Cb*\<_kC6EV'h8N31)GEruXk^(.n#\XAEAaBJN!AQGlnB$QUqE\uXuBebe)3jg<=R9(>02Z]uHHYJZXOE!sAoq15rE't#Ao-DH<HTEd=a;2:DB75BU<<QNC'h%Q6E?&M06&Y>(kMoq0J'5p^aUgZ6mgBcS,lQW?q86^3^ON=8E$cik$SmfUtUd0WDnj+)8[B:*^6Ao$L,hKQ?An+8+e_6$%M98OE=J@ZBO8Rq'o<H;Md;uP7lE7=TW7EKdGj=^e2K*,iKE+3Tmi^C"l%:6cY.tfC#b.UQW3eo%-I[O!1u\s`(2idCd;l2jF5T)_>AK@r.##O\JuGPIQ>.&@f>`l[bc"`OegXfr+2ppg@HR/7\8I)V098$K2s?3V9aHFdXWOK.pO"X`L)#>:T,O[Jf%=<>24m\3><C<&aGXG8Eum>'AXTkaG/:>QT4hD4^,N&Do;']Z,LEpVa%<@mGEXWLrLUKc:'G_!j*;;U)E=laIJ4DgC<JI^(L,('%bqjm$/L9F6m.Yf5JQ9Y,((M*bJ+hO""_iaH$\?"IPl=HG*0s27PNLOlhp9tZl#-,<emLSS;c#+L5MX`(g?c#=H0&87-tVBCCT.-12A0F*IET;Jm:efWga#6(u(4%.:]P=iCgVu^i7CNC2!VaO0')gf)_.Af(^*B$+5:OeJX=2"L1T]JR5?=/rSY?dP.e[*F0Zh#ok'maN?kd=<?i8^6[J:;#YC/dZT*Z<%e0OAF]X2Xn.DYP_BiIf!:\_p*f0!jiI0*!A;gE:oadkm1Cc'$T*ke.0QQ+j[Vjj7-n!-Z)RglJ1siCk.;@45#AY%j=p6,FX-+AP&4r.iU_BZo8]9_;[Ip8*5PkV]jI\j1rS>Je/J4!V9952Yi2E9Ik*q:Ie!Li5/Ih)4it"oBPGls?R=5RSkA7VP-[P&6"q+!aX$C7*p0]i:\3lD4]m]:s2.ukDPU4E50h37hFekZ8X1dEkgPdaY'u8uniu-^Vr#/!0n$;/3Tg2QXOk/N^,+P/FKK8jM]6aVW6@<cUMi4*.dYp:)R2HfgRK8J#UeK#iME:D.#L,u#rT)Uc0'<r]ZF,*]VePZ&l(Wrm[ln"?\b39fc6dYXj!E"f:DAon]*M5C\\Br4O*Kk,VMVCoGIt/eAk\1@pF660)IX\,SWP)A7:0==1?PW11;'J`^%/.#FQ1:/2Nu_GeFu.p=-1J-`7aAQg7W',i(Pp1LZ%344rgK.gS'8*V52X6"NC=CJE#7NK#0BRBdXYIJ*Cg:Ob1D[h&<THD$[LHHceCCo/cHi08P\T%5oJB3%7KPJKNu,j7-P0M1_,iDVnu\c(rPI]b&@No$2RcXU-+$bKA7h)_MW\kI.+,?g4Ol_JuCh`0=NTgk!ke:-?+rrDWIp&Y~>endstream
+endobj
+106 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 3897
+>>
+stream
+Gau0F8U$[q'#+6E`-ZPB\R12*?`_.-/[eknbEa`*H4IM/aK!AuO>Mm<p$X7PZWKgt!Ch"?acMSr)&^Wl7:Le-^CC!WPQIB2_XAQT0MJu^JmiFQgjY"P[r;7pZQ&EkLPCE:I=+<Y.9?(oZ('#n1u5ND'22c>CtEjh2MIq+n<aNli*imE@h@=5bT;&J+>6.$b*$Bf]F"L^/M[NS8#C18a+ekU>'FoB_X1]Lq\tCYM_TA!p2+GLb]UF)i:c%&L?_"Pbk#d&Q=Js\EEG"j_f5e*%+k2p(Gs;i"5A(+/0/PinG<G($u#o5g>U-%i+<uF["(]c$oYb%6a^NFR`1!=0nahdVpEO)freqp)X2;;WI2T`$5a=fC6)'5PrbGe7DZ:0'hO96+Q41g5qLuYW:9h;J'no..7IO8c/1f<jL+5U$])\M"CpDZjoV82YNg^jm5R)@9"rH`GJ"+/*3=kS#E/SUE3B<PDK3We\7LAYG]Bfh-A4?KQkV*1[ns@m/Ad91.cNKtV)E3)a)Usf'Nju8[(pkW^rN(]D&Ldt14%8j2';2#dS/-!i#)FE#F*"$%H$f#.ko^:Zlj=1cYq^J4nR_$9b]SO4X]I,A5Tk8fD:saj%3=!eOEKD:^[]X`fM+kEjKaG%p),l7mCt1^ZH7Ifg-8i#'uL%q""ZN9=+Dd!)kg5gN:[8!^;G"i9V4_e&@lM5Ps[P*P8B_9>DAS1iL7\`j;X%p_$X*Oho:s0<;qYme1(lZl<%.Z3!e)0/5U:gBeg.#?igK71>X]7:@"F?r7)MaXDl]$JrX6SgTKXT0OaWOO)P`mVAE4:^M]`AT]u&]?P_WB&>%KW$HL-QC-FLD&0sbi)R`OW&@UH_CUEHQFE?4`;ZpW"R`b'`h<D:;6Vk9AqoFhd-OGAdd'o(<'3snC+5#SQCWLImIDeW81QYsT(Cu_d68.r.4[a\`9ARYd_@,ReLU:+_@i!(8IK7c:=VK8050B-,nl;-AqCEU:?1\fg/s(V9B]-)Sl1RA=NL[md>CBY9I+)$AHUIKs$LQ[`N<-qN5`Qg+BX`71da2'f>-[2eNq5lmHKZ"RrVPuKdXN2n^C(AH[>g*S`c`G=H&j"cM^UreP>IZ>uD[p!VPF!$%*O5D4fR=ih7XUo',FcMBYcGc4Qp9dq(iS"\o^tqoH_&bV@:iIJBS;Eogb&MdsmXW(Kq/ROo,e3p[jTW"O'qYc=Bq7kANu4USMh<5;G<)ruehg,Du'gm.X`#2r_($B[QZ"o=jAS"-0"ONO\U&#.?G;(R0h4BR1D-!%mdHa`(Mk=\su5`/_(.S:.>F],QNT<u6YM?,BhN)eh52Xq4#R[N<`2)p4NWCo2eB\fsMm!a!NEB0U1?D5B,oTE1<'pMS3=B=hn*J3%1Q/d._e)3[2_eD@g?W$q6EO>S%8d)=*p3%>:,'q=U-.c:R/%?+RUb*r<MqE\bFH+tqpKXTm"`f<A`@;#G,-)&:cA_UI->[Z?@0tj,n*Ea6g+#l_Bsn0W4A[G\FbM-=iXmf<94CPV,[pjTX3$0S&._Y=L.M*\OTZ)<1%LH0JE9+Mmu/fSTdZ!/@D;Mue7dIOE3FCebFK(R:(ulp[#I:&jXOiQDJar>>_L(Limk1.q/Q_h/(.I_XE"jfcmbR?`,dr:'UYJ(b]LT-?:J?8Q[:QS1d;!E7(SO7j,d3R74`E2GcYq\0R?h9P`PR]+dQr)]:^hd"YdL'+SmjK'@e7%H`si&+%lTc<iY(R;8N<XRORqdq,Nn7d''5Xj,R\/g#A?^iRd1S7i\5h`6*4Dn`^p!lBSTcUEqQI<d=>6CnkF9H/<Ms)iE(7Y=YZ9]*4!C)H08#.`fA\<OB=dcuB+koX#?#]nPO]0Br:Nr;5(bbqgA%5eEsINomsNB05V]iu?eC9s7]]G5PY%8DlrIlhquTn$]t)B^_XIP8Tt&2i*gfOR,+%#N^qW)"6mPb3NZd$2R#6eI7hT9Dp#ZXTf6P;SGrl[MO@7NPJWP.\CB,qG14Lih[I<'CA6_`4(BT*:sWBmH3bjR]fUhe'B4)^M@h3If#[E1.p40rOmh>jT3&<fF_@4?m3=`1)hB@fW5rFMN&akRNQRk.QKd$)c7i0N=/27l.NZn,!G6YA@r=Nc6I:Y)0(?E[j+J/ol@]dpJt94L7h\+h"<=)\>_H[l?"58.X,TH6$\+:F/iGhEND6^#%';,r)KNlPEH;VfM`QOLp,i_1j^`;'p"NOP=-9\$?0M)!8.X!Xt2qFkp3fPK[k'7b>%`b9mZ=1gGaJkpq"bMYJHjsYX6W4Jta1.EYm/A)]D,+Q8'-sL7=`KQELH:/_%eh?>?3`_)b"jgj;Mh#tYV@'P?H]&VF1$,"9!VeZB'jjDIjS#U*Pn97gMV#FeCoo!HCTO1CY/R#,*o-$o/ig7ia\muAZgaq3SZ#ti)ePafi;;43qB_GqF%Ip:"TIZ(2p6c)o?<K'`F*$I'P_O-Zi_=)1$^UOX$_:_P:))mKu9Vn#/oq@YST".7u9lNj^!4[15;Qc-5J5T#U8a^.cn0Q9C\$SZZ[fL?iSF3Kub^.MB%a"U%p+7W).1kKAGOestRlB!7omG#jrRh7T<#h`%m2APqV_hJI<Uh.A"f;tTWfhd7(D"/`6`J.QH\aJh\@LVHHH!=.gO'bRG3YSb&rs!-R#Nd$=AbYd'P3ZrM\oPnTEE@^#h3k9IhKt55HB@!#ct'_=j[%^Pr(seV3s%&l6;/sGAnM-bS>EH;l6j"=c&X]lB5eIOD'V$cV+nM#!&dUlF=1Q+<`Rrak8tn_H"/4-\qe*^0A9^%^VT)E-[)H[GCeoU>grNHF5hnP6ik<QB>.$f'OM+FbVGPf%_++2,Uibr/!gtEb&8ACZJ.Pong!5T[+J34CW<J_BN0E>%m?rF?in]/.LrCH3GI+"X1UPI\\;42=i(5@3NWF9CH"'b@B4XGe7,K#U)1+d7,,E)W(^M]0],R)C.]k]<.Td.VJ$sBJJ?d@Q[/.6p:"E@d,`O84oN>hO9--hk_sF('GZ!3:[j%R?V?,p%!+bA3(om?Q\M//S#qH,J>I3js#.Nq:7aqOk7jN]14:)N_h^D[`;e:Fiu[p-Yt$kacf_IO5=tH_fOnI8Y33aJ#hm$%UiLd$RoD25^3'lj&PS*d,9LE]TcrX^^i3IER\LNI@;s8B^L%#@?4jl\-q,^P3#Da'B<Z\3Oomk*L$4CrW6UcChFfbq8_G(MkdhSB6a%2DRT@[MUMY:2tdt1p=\b.ofs=cQ-"sk#+@XJ'uIYk:1Y@^ZX5-f\EO&!L$;=9R]-g-RXqJVHLHYZ@J)5kLrm!9QM_Rf&i8NJ.YgAX$+m=m`*QEZVpf]42-=P3.N'74c9aPR\FfrJ2RH>;\s102e.k*DCM5!dV*K`R$Y^\\eP2?cOGFj]^._[=!PMEGZsS/t+CCVBO`SdB5%?jkL]q]l0Q0'_`*lqW@S,D'ro($d^`PS_3[EDthjM#R?e#FV3]87qh]6e$&c:1i8a"7q,%OCl=[-dH$0s-G[n`$?#bl""%lA^=aLh&lJN[o!\Po,!j/Q)9e%OL%:H0XYo7#J\F+p1p;F"_5+*5G]1jA4,-%kN858')?:IH5Hj'm\8j!G[SE<AerMsO83O&H8hD'bi?Napc#;LW!Ho1Td/8=rpMTDVjPVca7hElY:EGO"o3""N3-K_nP=XR48n/58LSVbPAEI\,)$ck5t0oPjm!0ibc4'q4P4WOLWRf(/][n,L2]%bL^*qX\=uF3U]4Wu`NU^Z):sdhnsC^4[tP*P6gPiZ-j9RG+4??Rd:1\1Rop6%[MZiedO(;^ofmqKtlkR!'t0Hh>+QeD=_jD*I&nB)g4MdYn+/][8g/EhAjqF]1qbd2S>%/^)p2d;lkj/BKMj6h5O)OYk=RUX<Q*MuI0;h,Tpr:TU"CmKpijiQ_B&^W_eu~>endstream
+endobj
+xref
+0 107
+0000000000 65535 f 
+0000000073 00000 n 
+0000000114 00000 n 
+0000000221 00000 n 
+0000000333 00000 n 
+0000000539 00000 n 
+0000000764 00000 n 
+0000001008 00000 n 
+0000001257 00000 n 
+0000001461 00000 n 
+0000001704 00000 n 
+0000001909 00000 n 
+0000002125 00000 n 
+0000002341 00000 n 
+0000002616 00000 n 
+0000002843 00000 n 
+0000003068 00000 n 
+0000003285 00000 n 
+0000003543 00000 n 
+0000003774 00000 n 
+0000004009 00000 n 
+0000004229 00000 n 
+0000004428 00000 n 
+0000004650 00000 n 
+0000004866 00000 n 
+0000005064 00000 n 
+0000005295 00000 n 
+0000005515 00000 n 
+0000005746 00000 n 
+0000006025 00000 n 
+0000006268 00000 n 
+0000006511 00000 n 
+0000006908 00000 n 
+0000007161 00000 n 
+0000007367 00000 n 
+0000007599 00000 n 
+0000007844 00000 n 
+0000008094 00000 n 
+0000008305 00000 n 
+0000008567 00000 n 
+0000008822 00000 n 
+0000009013 00000 n 
+0000009204 00000 n 
+0000009395 00000 n 
+0000009586 00000 n 
+0000009840 00000 n 
+0000010098 00000 n 
+0000010364 00000 n 
+0000010593 00000 n 
+0000010857 00000 n 
+0000011199 00000 n 
+0000011469 00000 n 
+0000011672 00000 n 
+0000011861 00000 n 
+0000012051 00000 n 
+0000012249 00000 n 
+0000012449 00000 n 
+0000012650 00000 n 
+0000012887 00000 n 
+0000013109 00000 n 
+0000013341 00000 n 
+0000013583 00000 n 
+0000013803 00000 n 
+0000014052 00000 n 
+0000014252 00000 n 
+0000014495 00000 n 
+0000014748 00000 n 
+0000014994 00000 n 
+0000015221 00000 n 
+0000015423 00000 n 
+0000015691 00000 n 
+0000015895 00000 n 
+0000016268 00000 n 
+0000016484 00000 n 
+0000016692 00000 n 
+0000016965 00000 n 
+0000017224 00000 n 
+0000017482 00000 n 
+0000017701 00000 n 
+0000017909 00000 n 
+0000018149 00000 n 
+0000018382 00000 n 
+0000018600 00000 n 
+0000018859 00000 n 
+0000019073 00000 n 
+0000019299 00000 n 
+0000019517 00000 n 
+0000019733 00000 n 
+0000019939 00000 n 
+0000020147 00000 n 
+0000020489 00000 n 
+0000020707 00000 n 
+0000020910 00000 n 
+0000021115 00000 n 
+0000021318 00000 n 
+0000021537 00000 n 
+0000021744 00000 n 
+0000021981 00000 n 
+0000022250 00000 n 
+0000022321 00000 n 
+0000022642 00000 n 
+0000022738 00000 n 
+0000026037 00000 n 
+0000030165 00000 n 
+0000034017 00000 n 
+0000038426 00000 n 
+0000042249 00000 n 
+trailer
+<<
+/ID 
+[<cd845141d39fb04614d1a1446dd455c6><cd845141d39fb04614d1a1446dd455c6>]
+% ReportLab generated PDF document -- digest (http://www.reportlab.com)
+
+/Info 99 0 R
+/Root 98 0 R
+/Size 107
+>>
+startxref
+46239
+%%EOF
