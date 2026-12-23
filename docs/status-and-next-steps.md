@@ -1,7 +1,7 @@
 # Status and next steps
 
 Written 2026-12-22, updated 2026-12-23 at the close of a session. A new session starts here, then reads
-`decision-log.md` (D-001 to D-045). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md`
+`decision-log.md` (D-001 to D-046). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md`
 and the memory notes.
 
 ## Where to start
@@ -38,7 +38,6 @@ and the memory notes.
 ## Planned
 - Open for discussion: start the upload after the user leaves the player screen (or after a delay); foreground
   upload; on-device transcription on Android.
-- Technical log of the app: admin page, "App log" (D-029).
 - iPhone app: try the built-in Speech framework for transcription first (D-028).
 - Picture-in-picture recording (user request, 2026-12-22, repeated 2026-12-23): see "Second camera" above.
 - Ideas the user asked to keep for later: voice control; more looks besides Classic and Cockpit; Quick Settings tile.
@@ -52,10 +51,17 @@ and the memory notes.
 | 4 | Admin interface for plans and accounts | API only at first, or a web page; not discussed |
 | 5 | Database with a standby, and then Google Cloud or AWS | D-005 and D-006 need review (D-012). Fixed cost with a standby: about $63 AWS, $102 Google. Recommended: a standby for a paid service |
 | 6 | Sign in with Apple next to Google | Needed for the iPhone app under Apple guideline 4.8 (or an equivalent service); not confirmed |
-| 7 | Tag model | `gpt-6-luna` chosen by the agent (D-022); quality to be tested on real recordings |
-| 8 | Exact US region | USA decided (D-016); proposed `us-central1` |
+| 7 | Quality of the tags on real recordings | `gpt-6-luna` is implemented (D-022); not tested systematically |
+| 8 | Confirm the US region | Deployed in `us-central1` (agent's proposal, D-016 and D-024); not explicitly confirmed |
 | 9 | Personal analytics (D-018) | Concept in `docs/research/personal-analytics-concept.pdf`. Open: user review; merge into the design PDF; model that extracts mood, entities and topics |
-| 10 | Geolocation (D-019, D-036) | Implemented: saved with each recording and shown above the video. Precision default (approximate) not confirmed |
+
+## Before other people use the app
+- Turn off the processing log, which holds diary content (`keep_processing_log = true` in `infra/terraform.tfvars`, D-026).
+- Decide on consent or an opt-out for the technical log (D-029).
+- Decide on consent for using the detected mood (D-027). The analytics concept proposes a separate opt-in; the app
+  covers mood with the general consent to OpenAI processing.
+- Legal review (design document, section 7).
+- Write and check the procedure for restoring the database from a backup.
 
 ## Cloud project
 `design-deploy-2026-12` (region `us-central1`). Access on this computer: `gcloud` signed in by the user.
@@ -63,7 +69,7 @@ The OpenAI key is in Secret Manager (`openai-api-key`). The Terraform state is l
 A Google Play developer account is needed later (subscriptions), an Apple developer account after that.
 
 ## State of the code
-- Pull request 5 (skeleton) is merged. Current work: branch `feature/backend-mvp`, decisions D-021 to D-045. Admin page at `<api_url>/admin` (D-026), mood (D-027).
+- Pull request 5 (skeleton) is merged. Current work: branch `feature/backend-mvp`, decisions D-021 to D-045. Admin page at `<api_url>/admin` (D-026) with the technical log of the app (D-029), mood (D-027).
 - `backend/`: API and worker, see `backend/README.md`. Accounts, videos, resumable upload, playback, tags, changes feed,
   processing (audio, thumbnail, transcript, tags), search, account deletion, daily maintenance.
   Not implemented: plans, subscriptions and quotas (D-020), rate limiting, tag rename and merge, restore of a deleted

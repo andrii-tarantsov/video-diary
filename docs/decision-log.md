@@ -119,6 +119,7 @@ The open decisions are listed in `docs/status-and-next-steps.md`.
 - **Why:** further regions can be added later, so the choice need not be settled for all users now.
 - **Consequences:** every user record stores its region. Each added region has its own database and storage,
   and its own monthly fixed cost.
+- **Later:** the region choice is superseded by D-016.
 
 ## D-016. The first region is in the USA (2026-12-22, accepted; supersedes the region choice in D-015)
 - **Decided by:** user.
@@ -145,6 +146,7 @@ The open decisions are listed in `docs/status-and-next-steps.md`.
 - **Alternatives:** facial expression from video; tone of voice from audio (not researched).
 - **Consequences:** `videos.mood_model`, `videos.mood_user`; entities and topics in `video_insights`.
   Concept in `docs/research/personal-analytics-concept.pdf`. Not yet in the design document.
+- **Later:** extended by D-027 and D-043.
 
 ## D-019. Geolocation is required (2026-12-22, accepted as a requirement)
 - **Decided by:** user, in the first message of the session (geolocation must be added); details by the agent.
@@ -153,6 +155,7 @@ The open decisions are listed in `docs/status-and-next-steps.md`.
   search near a point; location is part of the tag input.
 - **Consequences:** fields exist in the design (`videos.lat`, `lon`, `precision`, `place_name`); the app and the
   server do not implement them yet.
+- **Later:** implemented by D-036.
 
 ## D-020. MVP without a website funnel and without billing (2026-12-22, accepted)
 - **Decided by:** user. The user asked whether the MVP is possible without the website question; the agent answered yes.
@@ -226,6 +229,7 @@ The open decisions are listed in `docs/status-and-next-steps.md`.
 - **Detection:** from the transcript, in the same request as the tags; only with transcripts turned on. No value when
   the words give no basis. Choosing a mood by hand works without transcripts and is synchronised when signed in.
 - **Open:** using the detected mood for any wellbeing feature needs its own privacy and consent decision.
+- **Later:** the set of moods the user can choose is extended by D-043.
 
 ## D-028. iPhone app: try the built-in transcription first (2026-12-22, requested by the user)
 - When the iPhone app is built, try to transcribe on the device with Apple's Speech framework, to get results faster.
@@ -258,7 +262,7 @@ The open decisions are listed in `docs/status-and-next-steps.md`.
 - Six background colours besides the theme's own, with a variant for the dark mode.
 - No sharp corners; screens, panels and lists appear with animations. The video is drawn on a texture view, so that
   it can have rounded corners.
-
+- **Later:** the layout is superseded by D-035; the "All tags" button is changed by D-041 and D-044.
 
 ## D-032. Isolated layers in the Android app (2026-12-22, requested by the user)
 The user wants to redesign the look without changing the internal events or the work with external services.
@@ -300,6 +304,7 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
 - **Decision:** the app opens with the ball of tags. A bar at the bottom changes between Tags, Calendar and By tag.
   On Tags a button leads to the videos of the selected tags. The first day of a week follows the region of the phone;
   a week that spans two months is split. Grouping rules are in `domain` with unit tests.
+- **Later:** the view by tag is superseded by D-038; the always open calendar by D-040.
 
 ## D-036. Each recording stores where it was made (2026-12-22, implements D-019)
 - **Decided by:** user (the location must be saved); details by the agent.
@@ -320,11 +325,6 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
 - A persistent recording ignores lifecycle events, so the screen stops it when the app is left.
 - Every new recording starts with the front camera.
 
-## Ideas, not decided: voice control
-- Speech to text, then a language model that picks one command from a fixed list, then the app runs it through
-  `domain`, as a button does. Start with search and filters; changes can be undone; deletion needs a confirmation on
-  the screen. It is a plan feature and needs a network.
-
 ## D-038. The view by tag is a list of closed folders (2026-12-22, requested by the user)
 - **Decision:** each tag is a row with its number of videos, closed by default; a tap opens or closes it. The rows are
   ordered by number (default) or alphabetically (rules of the phone's language). "No tags" stays last. Open folders and
@@ -342,15 +342,18 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
 - **Backgrounds (2026-12-22, approved by the user):** generated with `gemini-nano-banana-3` on Vertex AI in the
   project `design-deploy-2026-12` (`scripts/generate-backgrounds.py`), 9:16, 4K, about USD 0.11 per image. Gemini was
   chosen over the OpenAI image API because billing and sign-in are already in Google Cloud.
+- **Later:** the cockpit background picture is replaced by D-042.
 
 ## D-040. The calendar is closed by month (2026-12-22, requested by the user)
 - **Decision:** the calendar shows one row per month with its number of videos, all closed by default. A tap opens a
   month (weeks and thumbnails); "Expand all" and "Collapse all" act on all months. Open months survive opening a video.
   Search and filters do not open months by themselves.
+- **Later:** replaces the open calendar of D-035. The "Expand all" and "Collapse all" buttons became icons (D-044).
 
 ## D-041. Only chosen tags are pinned above the lists (2026-12-22, requested by the user)
 - Calendar and By tag show the tags that filter the list, and the date chip. The row of most used tags is removed;
   "All tags" stays at the right edge.
+- **Later:** "All tags" is removed from Calendar and By tag by D-044.
 
 ## D-042. The cockpit's recording screen is an instrument (2026-12-22, accepted by the user)
 - **Decision:** see-through panels and a sight over the live camera picture, drawn by the app: the controls and data
@@ -381,3 +384,14 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
 - **Option, not decided:** bind both cameras from the start and show or hide the small window with
   `ConcurrentCamera.setCompositionSettings` (CameraX 1.7.0), without binding anew. Costs: both cameras run during every
   recording. Not yet checked: whether 1.7.0 builds with the current Android Gradle plugin.
+
+## D-046. The design document holds the design only (2026-12-23, accepted)
+- **Decided by:** user, confirming the agent's proposal to correct the documents.
+- **Decision:** `backend-design.pdf` no longer contains copies of the status file and of this log. It separates what is
+  implemented from what is only designed.
+- **Why:** the copies were older than the files and contradicted current rules.
+
+## Ideas, not decided: voice control
+- Speech to text, then a language model that picks one command from a fixed list, then the app runs it through
+  `domain`, as a button does. Start with search and filters; changes can be undone; deletion needs a confirmation on
+  the screen. It is a plan feature and needs a network.
