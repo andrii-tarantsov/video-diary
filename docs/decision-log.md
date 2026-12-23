@@ -521,3 +521,12 @@ implemented now.
 - Consequence: every recording in every way now uses the alpha camera library. Return to CameraX 1.7.0 if recording
   misbehaves on the phone; the upgrade is a separate commit.
 
+
+## D-060: The record screen shows the whole frame, with black bars (2026-12-23)
+- Decision: the preview shows the whole recorded 16:9 frame (`PreviewView.ScaleType.FIT_CENTER`); on a taller
+  screen there are black bars above and below. The preview of a single camera is also set to 16:9.
+- Reason: the preview filled the screen and cut about 10% of the frame width on each side of a Pixel 10a, so the
+  small window of the second camera was elsewhere in the video than on the screen. The user wants to see
+  everything that is recorded.
+- Alternative: keep the full-screen preview and crop the video to the screen proportions.
+- The user may change this later: they dislike both not seeing the whole frame and the black bars.

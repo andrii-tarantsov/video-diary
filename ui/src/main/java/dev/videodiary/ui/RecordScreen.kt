@@ -229,7 +229,10 @@ private fun CameraView(
     val context = LocalContext.current
     val view = LocalView.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    val previewView = remember { PreviewView(context) }
+    // The whole recorded frame is shown, with black bars where the screen has other proportions (D-060).
+    val previewView = remember {
+        PreviewView(context).apply { scaleType = PreviewView.ScaleType.FIT_CENTER }
+    }
     val controller = remember { camera(context) }
     val state by controller.state.collectAsStateWithLifecycle()
     val isRecording = state.recording
@@ -456,8 +459,8 @@ private fun CameraView(
 }
 
 /**
- * Lets the finger move the small window. The window itself is part of the camera picture, which fills the screen
- * and is cut at its sides or at its top and bottom; this is an invisible area exactly over it.
+ * Lets the finger move the small window. The window itself is part of the camera picture, which is shown whole in
+ * the middle of the screen; this is an invisible area exactly over it.
  */
 @Composable
 private fun SmallWindowHandle(setting: TwoCameraSetting, onMove: (Float, Float) -> Unit) {
@@ -466,14 +469,16 @@ private fun SmallWindowHandle(setting: TwoCameraSetting, onMove: (Float, Float) 
         val height = constraints.maxHeight.toFloat()
         // The camera picture is 16:9, upright when the phone is upright.
         val aspect = if (height >= width) 9f / 16f else 16f / 9f
-        val frameWidth = maxOf(width, height * aspect)
+        val frameWidth = minOf(width, height * aspect)
         val frameHeight = frameWidth / aspect
+        val frameLeft = (width - frameWidth) / 2
+        val frameTop = (height - frameHeight) / 2
         val window = Size(frameWidth * WINDOW_SCALE, frameHeight * WINDOW_SCALE)
         val margin = with(LocalDensity.current) { 12.dp.toPx() }
 
         fun inside(centre: Offset) = Offset(
-            centre.x.coerceIn(window.width / 2, width - window.width / 2),
-            centre.y.coerceIn(window.height / 2, height - window.height / 2),
+            centre.x.coerceIn(frameLeft + window.width / 2, frameLeft + frameWidth - window.width / 2),
+            centre.y.coerceIn(frameTop + window.height / 2, frameTop + frameHeight - window.height / 2),
         )
 
         var centre by remember(width, height) {
@@ -484,15 +489,15 @@ private fun SmallWindowHandle(setting: TwoCameraSetting, onMove: (Float, Float) 
                         Offset(saved.first * width, saved.second * height)
                     } else {
                         // The lower right corner, above the buttons.
-                        Offset(width - window.width / 2 - margin, height * 0.78f - window.height / 2)
+                        Offset(frameLeft + frameWidth - window.width / 2 - margin, height * 0.78f - window.height / 2)
                     },
                 ),
             )
         }
         LaunchedEffect(centre) {
             onMove(
-                (centre.x - (width - frameWidth) / 2) / frameWidth * 2 - 1,
-                1 - (centre.y - (height - frameHeight) / 2) / frameHeight * 2,
+                (centre.x - frameLeft) / frameWidth * 2 - 1,
+                1 - (centre.y - frameTop) / frameHeight * 2,
             )
         }
         val (windowWidth, windowHeight) = with(LocalDensity.current) { window.width.toDp() to window.height.toDp() }

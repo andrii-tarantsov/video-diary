@@ -201,13 +201,23 @@ class CameraController(
         } else {
             CameraSelector.DEFAULT_BACK_CAMERA
         }
-        val preview = Preview.Builder().build().also { it.surfaceProvider = surface }
+        val preview = preview16x9(surface)
         val videoCapture = recorder()
         provider.bindToLifecycle(owner, selector, preview, videoCapture)
         this.preview = preview
         this.selector = selector
         capture = videoCapture
     }
+
+    /** The preview has the proportions of the video, so that it shows what is recorded. */
+    private fun preview16x9(surface: Preview.SurfaceProvider) = Preview.Builder()
+        .setResolutionSelector(
+            ResolutionSelector.Builder()
+                .setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)
+                .build(),
+        )
+        .build()
+        .also { it.surfaceProvider = surface }
 
     /** A front and a back camera that the phone can run at the same time, or null. */
     private fun concurrentPair(provider: ProcessCameraProvider): Pair<CameraSelector, CameraSelector>? =
@@ -227,15 +237,7 @@ class CameraController(
         surface: Preview.SurfaceProvider,
         cameras: Pair<CameraSelector, CameraSelector>,
     ) {
-        // The reference recommends 16:9 for the preview with a 16:9 video quality.
-        val preview = Preview.Builder()
-            .setResolutionSelector(
-                ResolutionSelector.Builder()
-                    .setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)
-                    .build(),
-            )
-            .build()
-        preview.surfaceProvider = surface
+        val preview = preview16x9(surface)
         val videoCapture = recorder()
         val useCases = UseCaseGroup.Builder().addUseCase(preview).addUseCase(videoCapture).build()
         fun config(camera: CameraSelector, settings: CompositionSettings) =
