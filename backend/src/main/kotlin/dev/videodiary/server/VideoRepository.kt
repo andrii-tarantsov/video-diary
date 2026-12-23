@@ -183,6 +183,7 @@ class VideoRepository(private val db: DataSource) {
         c.prepareStatement(
             "UPDATE videos SET deleted_at = now(), updated_at = now(), version = version + 1 WHERE id = ?",
         ).use { it.bind(id); it.executeUpdate() }
+        c.prepareStatement("DELETE FROM transcript_chunks WHERE video_id = ?").use { it.bind(id); it.executeUpdate() }
         ChangeResult.Done(video.copy(version = video.version + 1))
     }
 

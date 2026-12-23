@@ -57,6 +57,8 @@ class Services(
     val queue: ProcessingQueue,
     val processing: ProcessingRepository,
     val clientEvents: ClientEventRepository,
+    /** Null while no AI provider is configured. */
+    val insights: Insights? = null,
 )
 
 /** An error that is reported to the client as application/problem+json. */
@@ -134,11 +136,62 @@ fun Application.videoDiaryModule(services: Services, admin: AdminConfig? = null)
                 }
                 call.respond(io { services.videos.search(call.account().id, text, call.limit()) })
             }
+            insightRoutes(services)
             get("/v1/changes") {
                 val since = call.cursor("since")
                 call.respond(io { services.videos.changes(call.account().id, since, call.limit()) })
             }
         }
+    }
+}
+
+private const val MAX_AUDIO_BYTES = 25L * 1024 * 1024
+private const val MAX_TRANSCRIPT_LENGTH = 50_000
+
+/** The ways to get tags without waiting for the video file, and questions about the diary. */
+private fun Route.insightRoutes(services: Services) {
+    fun RoutingCall.insights(): Insights {
+        val account = account()
+        account.require(Entitlements.AI_PROCESSING)
+        if (!account.aiProcessingEnabled) {
+            throw ProblemException(HttpStatusCode.Forbidden, "ai_disabled", "AI processing is turned off")
+        }
+        return services.insights
+            ?: throw ProblemException(HttpStatusCode.ServiceUnavailable, "ai_unavailable", "No AI provider is configured")
+    }
+    post("/v1/videos/{id}/audio") {
+        val insights = call.insights()
+        val video = call.video(services)
+        if ((call.request.headers[HttpHeaders.ContentLength]?.toLongOrNull() ?: 0) > MAX_AUDIO_BYTES) {
+            invalid("The audio is limited to $MAX_AUDIO_BYTES bytes")
+        }
+        val bytes = call.receive<ByteArray>()
+        if (bytes.isEmpty() || bytes.size > MAX_AUDIO_BYTES) invalid("The audio is limited to $MAX_AUDIO_BYTES bytes")
+        val times = io { insights.analyseAudio(call.account().id, call.videoId(), video.location?.placeName, bytes) }
+        call.respond(AnalysisResult(call.video(services), times.transcriptionMs, times.tagsMs))
+    }
+    post("/v1/videos/{id}/analysis") {
+        val insights = call.insights()
+        val request = call.receive<PhoneAnalysis>()
+        if (request.transcript.length > MAX_TRANSCRIPT_LENGTH) invalid("transcript is too long")
+        request.tags?.let { tags -> validateTags(tags.map { it.name }) }
+        if (request.mood != null && request.mood !in MOODS) invalid("mood must be one of $MOODS")
+        val video = call.video(services)
+        val times = io { insights.analyseText(call.account().id, call.videoId(), video.location?.placeName, request) }
+        call.respond(AnalysisResult(call.video(services), times.transcriptionMs, times.tagsMs))
+    }
+    // What a phone needs to ask the text model itself, so that both ways use the same instructions.
+    get("/v1/tagging") { call.respond(io { call.insights().taggingSetup(call.account().id) }) }
+    post("/v1/ask") {
+        val insights = call.insights()
+        val request = call.receive<AskRequest>()
+        if (request.q.isBlank() || request.q.length > MAX_QUERY_LENGTH) {
+            invalid("q must have between 1 and $MAX_QUERY_LENGTH characters")
+        }
+        if (request.embeddings !in insights.embeddingProviders) {
+            invalid("embeddings must be one of ${insights.embeddingProviders}")
+        }
+        call.respond(io { insights.ask(call.account().id, request) })
     }
 }
 

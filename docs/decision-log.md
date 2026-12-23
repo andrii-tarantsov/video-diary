@@ -497,3 +497,16 @@ implemented now.
 - Most recordings are not in English. On-phone recognition is tried with the language code `ru-RU`, whatever the
   documentation says about support (this widens D-053, which covered English only).
 - Audio may be sent over mobile data while the video waits for Wi-Fi.
+
+## D-058 Server side of the processing variants and of search (2026-12-23)
+
+**Decided by:** the agent, within D-056 and D-057.
+**Decisions:**
+- `POST /v1/videos/{id}/audio` (audio only, synchronous answer) and `POST /v1/videos/{id}/analysis` (transcript,
+  optionally with tags, made on the phone). Steps done this way are not repeated by the worker.
+- Search by meaning stores vectors as `real[]` in PostgreSQL and compares them in the server: exact search over one
+  account. Alternative: pgvector (proposed by the research report), worth it when an account has many thousands of
+  passages; it needs the extension in the test and CI databases.
+- Recordings are indexed when a question is asked (only new or changed ones), which also covers existing transcripts.
+- Both embedding models (OpenAI `text-embedding-3-small`, Google `gemini-embedding-001`) are selectable per question.
+- The answer is written by `gpt-6-luna` from the 8 best passages; the order merges closeness of meaning and keywords.

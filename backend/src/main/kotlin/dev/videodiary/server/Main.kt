@@ -45,6 +45,13 @@ fun main() {
     }
 
     val project = env("GOOGLE_CLOUD_PROJECT")
+    val insights = System.getenv("OPENAI_API_KEY")?.let(::OpenAiClient)?.let { openAi ->
+        Insights(
+            processing, SearchRepository(database), VideoRepository(database),
+            OpenAiTranscriber(openAi), OpenAiTagger(openAi), OpenAiAnswerer(openAi),
+            mapOf("openai" to OpenAiEmbedder(openAi), "google" to VertexEmbedder(project, env("REGION"), credentials)),
+        )
+    }
     val services = Services(
         accounts = AccountRepository(database, env("REGION")),
         videos = VideoRepository(database),
@@ -58,6 +65,7 @@ fun main() {
         ),
         processing = processing,
         clientEvents = ClientEventRepository(database),
+        insights = insights,
     )
     // The admin page exists only if addresses are allowed to use it.
     val adminEmails = System.getenv("ADMIN_EMAILS").orEmpty().split(',').map { it.trim().lowercase() }

@@ -54,6 +54,8 @@ locals {
   services = [
     "artifactregistry", "cloudscheduler", "cloudtasks", "iam", "iamcredentials", "identitytoolkit", "run", "secretmanager",
     "sqladmin", "storage",
+    # Embeddings of Google models for search.
+    "aiplatform",
   ]
 }
 
@@ -187,6 +189,19 @@ resource "google_secret_manager_secret_iam_member" "openai" {
   secret_id = google_secret_manager_secret.openai.id
   role      = "roles/secretmanager.secretAccessor"
   member    = google_service_account.worker.member
+}
+
+# The API transcribes and tags right after a recording and answers questions about the diary.
+resource "google_secret_manager_secret_iam_member" "openai_api" {
+  secret_id = google_secret_manager_secret.openai.id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = google_service_account.api.member
+}
+
+resource "google_project_iam_member" "vertex" {
+  project = var.project
+  role    = "roles/aiplatform.user"
+  member  = google_service_account.api.member
 }
 
 resource "google_storage_bucket_iam_member" "objects" {
@@ -356,6 +371,18 @@ resource "google_cloud_run_v2_service" "api" {
           value = env.value
         }
       }
+      dynamic "env" {
+        for_each = var.openai_key_added ? [google_secret_manager_secret.openai.secret_id] : []
+        content {
+          name = "OPENAI_API_KEY"
+          value_source {
+            secret_key_ref {
+              secret  = env.value
+              version = "latest"
+            }
+          }
+        }
+      }
       env {
         name = "DB_PASSWORD"
         value_source {
@@ -373,7 +400,7 @@ resource "google_cloud_run_v2_service" "api" {
   }
   depends_on = [
     google_secret_manager_secret_iam_member.database, google_secret_manager_secret_version.database,
-    google_project_iam_member.sql,
+    google_project_iam_member.sql, google_secret_manager_secret_iam_member.openai_api,
   ]
 }
 

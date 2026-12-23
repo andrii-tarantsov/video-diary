@@ -137,7 +137,7 @@ class OpenAiTagger(private val client: OpenAiClient) : Tagger {
         return Analysis(tags, answer.mood.takeIf { it in MOODS })
     }
 
-    private companion object {
+    companion object {
         const val MODEL = "gpt-6-luna"
         const val MAX_TAGS = 7
         const val MAX_NAME_LENGTH = 100

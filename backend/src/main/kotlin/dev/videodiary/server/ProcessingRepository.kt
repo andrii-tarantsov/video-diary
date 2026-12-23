@@ -132,6 +132,13 @@ class ProcessingRepository(private val db: DataSource) {
         Unit
     }
 
+    /** Makes phones fetch a record again after results were stored outside the processing of the file. */
+    fun touch(video: UUID) = db.transaction { c ->
+        c.prepareStatement("UPDATE videos SET updated_at = now(), version = version + 1 WHERE id = ?")
+            .use { it.bind(video); it.executeUpdate() }
+        Unit
+    }
+
     /** Replaces the automatic tags. A tag that the user has set stays a user tag. */
     fun saveAutoTags(account: UUID, video: UUID, tags: List<SuggestedTag>) = db.transaction { c ->
         c.prepareStatement("DELETE FROM video_tags WHERE video_id = ? AND source = 'auto'")
