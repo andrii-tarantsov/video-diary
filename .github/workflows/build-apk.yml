@@ -191,3 +191,43 @@ jobs:
               --title "Video Diary, build $GITHUB_RUN_NUMBER" \
               --notes "Commit $COMMIT" --latest
           fi
+
+  deploy-server:
+    # Only main reaches the server; Google Cloud refuses a token for any other ref (infra/ci.tf).
+    needs: server-test
+    if: github.ref == 'refs/heads/main' && vars.GCP_WORKLOAD_PROVIDER != ''
+    runs-on: ubuntu-latest
+    # One deployment at a time; a running one is never cancelled.
+    concurrency:
+      group: deploy-server
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PROJECT: ${{ vars.GCP_PROJECT }}
+      REGION: us-central1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Sign in to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_ACCOUNT }}
+
+      - name: Build and push the image
+        run: |
+          IMAGE="$REGION-docker.pkg.dev/$PROJECT/server/video-diary-server:${GITHUB_SHA::7}"
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build -f backend/Dockerfile -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      # The worker first: it applies new database migrations and understands the tasks of the old API.
+      - name: Deploy
+        run: |
+          for SERVICE in video-diary-worker video-diary-api; do
+            gcloud run deploy "$SERVICE" --image "$IMAGE" --project "$PROJECT" --region "$REGION" --quiet
+          done

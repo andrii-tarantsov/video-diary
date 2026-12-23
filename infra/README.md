@@ -1,5 +1,25 @@
 # Deployment to Google Cloud
 
+## Server versions
+A push to `main` deploys the server: the job `deploy-server` in `.github/workflows/build-apk.yml` builds the image,
+tags it with the commit and switches both Cloud Run services to it, after the server tests passed. It signs in without
+a stored key (Workload Identity Federation, `ci.tf`); only the `main` branch of this repository is admitted.
+The repository variables `GCP_PROJECT`, `GCP_WORKLOAD_PROVIDER` and `GCP_DEPLOY_ACCOUNT` hold the identifiers.
+
+A server change that must be tried on a phone before the merge is deployed by hand (steps 4 and 5 below, with
+`gcloud run deploy SERVICE --image IMAGE` in place of step 5): committed and tested code, one branch at a time.
+The next push to `main` replaces it.
+
+## Infrastructure
+Terraform does not change the image of an existing service (`ignore_changes`). The state is in the bucket
+`design-deploy-2026-12-tfstate`, with object versioning and a lock while a change runs. It contains the database
+password. The bucket was created by hand:
+
+    gcloud storage buckets create gs://BUCKET --project PROJECT --location us-central1 \
+      --uniform-bucket-level-access --public-access-prevention
+    gcloud storage buckets update gs://BUCKET --versioning
+
+## First setup
 Run on 2026-12-22 for the project `design-deploy-2026-12`.
 
 1. The project owner signs in: `gcloud auth login` and `gcloud auth application-default login`.
@@ -27,5 +47,3 @@ Run on 2026-12-22 for the project `design-deploy-2026-12`.
 Alerts (`monitoring.tf`) go to `alert_email`, set in `terraform.tfvars` (ignored by git): OpenAI errors, 5xx answers and
 an unreachable API. The OpenAI account needs a positive credit balance; transcription fails without it.
 
-The Terraform state contains the generated database password. It is ignored by git; a remote state bucket has to be
-set up before a second person or CI deploys.

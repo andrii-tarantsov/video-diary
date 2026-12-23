@@ -1,5 +1,10 @@
 terraform {
   required_version = ">= 1.9"
+  # Shared by everyone who deploys; locked while a change runs. The bucket is created by hand (see README.md).
+  backend "gcs" {
+    bucket = "design-deploy-2026-12-tfstate"
+    prefix = "video-diary"
+  }
   required_providers {
     google = { source = "hashicorp/google" }
     random = { source = "hashicorp/random" }
@@ -14,8 +19,9 @@ variable "region" {
 }
 
 variable "image" {
-  description = "Full name of the server image in Artifact Registry, including the tag"
+  description = "Server image with its tag. Used when a service is created; later versions are deployed by GitHub Actions"
   type        = string
+  default     = ""
 }
 
 variable "openai_key_added" {
@@ -281,6 +287,10 @@ resource "google_cloud_run_v2_service" "worker" {
       }
     }
   }
+  # GitHub Actions deploys new images (ci.tf).
+  lifecycle {
+    ignore_changes = [template[0].containers[0].image, client, client_version]
+  }
   depends_on = [
     google_secret_manager_secret_iam_member.database, google_secret_manager_secret_iam_member.openai,
     google_secret_manager_secret_version.database, google_project_iam_member.sql,
@@ -356,6 +366,10 @@ resource "google_cloud_run_v2_service" "api" {
         }
       }
     }
+  }
+  # GitHub Actions deploys new images (ci.tf).
+  lifecycle {
+    ignore_changes = [template[0].containers[0].image, client, client_version]
   }
   depends_on = [
     google_secret_manager_secret_iam_member.database, google_secret_manager_secret_version.database,

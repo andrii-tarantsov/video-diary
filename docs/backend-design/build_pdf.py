@@ -489,8 +489,8 @@ S += bullets([
 # ---- 8 operations
 S += [P("8. Operations", H1)]
 S += bullets([
-    "Infrastructure as code (Terraform, infra/): bucket, service accounts, Cloud SQL, queue, Cloud Run, scheduler, alerts. One environment; the state is local.",
-    "Deployment is manual (infra/README.md): Cloud Build makes the image, terraform apply installs it. GitHub Actions tests the server and publishes the APK. Planned: deployment from CI and a second environment.",
+    "Infrastructure as code (Terraform, infra/): bucket, service accounts, Cloud SQL, queue, Cloud Run, scheduler, alerts. One environment; the state is in Cloud Storage.",
+    "A push to main deploys the server from GitHub Actions after its tests (Workload Identity Federation, main branch only). Terraform is run by hand. Planned: a second environment.",
     "Alerts by email: OpenAI errors, 5xx answers, unreachable API. Planned: queue age, failed jobs, a dashboard.",
     "Backups: Cloud SQL automated backups with point-in-time recovery. The restore procedure is not written yet.",
     "Daily maintenance (Cloud Scheduler): delete accounts marked for deletion, purge deleted videos after 30 days, expire stale uploads, delete old technical events and unused tags."])
@@ -538,7 +538,7 @@ S += [P("10. Open decisions and unverified items", H1),
              ["Legal (GDPR, retention, data processing agreements)", "Not assessed", "Before public launch"]],
             [52, 76, 46]),
       P("11. Implementation phases", H1),
-      P("Phases 0 to 2 are implemented except CI deployment and quotas. Phases 3 and 4 are planned, except account deletion."),
+      P("Phases 0 to 2 are implemented except quotas. Phases 3 and 4 are planned, except account deletion."),
       table([["Phase", "Content", "Done when"],
              ["0 Foundation", "GCP projects, Terraform, CI deploy, Cloud SQL, buckets, service accounts, auth verification, /health", "Authenticated GET /v1/me works in production"],
              ["1 Core", "Videos CRUD, upload session and complete, playback URLs, tags, changes feed; app uploads in the background and syncs", "A video recorded on the phone appears on a second phone"],

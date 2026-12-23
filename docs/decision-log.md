@@ -391,6 +391,16 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
   implemented from what is only designed.
 - **Why:** the copies were older than the files and contradicted current rules.
 
+## D-047. The server is deployed from main by GitHub Actions; the Terraform state is in Cloud Storage (2026-12-23, accepted)
+- **Decided by:** user, confirming the agent's proposal.
+- **Why:** several agents can work in parallel (user). A hand deployment from their branches replaces the other's
+  server version, a second working copy has no local state, and there will be no second developer (user).
+- **Decision:** a push to `main` deploys the image after the server tests. GitHub signs in by Workload Identity
+  Federation with the rights to push the image and update the two services. Terraform stays manual.
+- **Alternatives:** hand deployment as before; Terraform run by CI (needs far wider rights, in a public repository).
+- **Consequences:** a server change tried on a phone before the merge is still deployed by hand, one branch at a time.
+  A separate test environment is not decided.
+
 ## Ideas, not decided: voice control
 - Speech to text, then a language model that picks one command from a fixed list, then the app runs it through
   `domain`, as a button does. Start with search and filters; changes can be undone; deletion needs a confirmation on

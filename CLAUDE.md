@@ -17,6 +17,8 @@ This app was created with android-toolkit (`~/projects/android-toolkit`, see its
 - Verify a change on the emulator, including screenshots, before reporting it as done.
 
 ## This app
+- The server is deployed by merging into `main`. A hand deployment from a branch is for a phone test only, one branch
+  at a time (`infra/README.md`).
 - Application id `dev.videodiary`, repository `andrii-tarantsov/video-diary`, APK file `video-diary.apk`.
 - The Help screen shows the version and build number (`versionCode` = GitHub Actions run number).
 - The full cycle (requirements, branch, emulator test, pull request, pre-release, merge, release) is in `~/projects/android-toolkit/CLAUDE.md`, section "Standard cycle".

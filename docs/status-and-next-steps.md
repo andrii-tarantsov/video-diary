@@ -1,7 +1,7 @@
 # Status and next steps
 
 Written 2026-12-22, updated 2026-12-23 at the close of a session. A new session starts here, then reads
-`decision-log.md` (D-001 to D-046). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md`
+`decision-log.md` (D-001 to D-047). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md`
 and the memory notes.
 
 ## Where to start
@@ -65,7 +65,9 @@ and the memory notes.
 
 ## Cloud project
 `design-deploy-2026-12` (region `us-central1`). Access on this computer: `gcloud` signed in by the user.
-The OpenAI key is in Secret Manager (`openai-api-key`). The Terraform state is local, in `infra/`.
+The OpenAI key is in Secret Manager (`openai-api-key`). The Terraform state is in the bucket `design-deploy-2026-12-tfstate`.
+The server is deployed by GitHub Actions on a push to `main` (D-047, `infra/README.md`). The job has not run yet: it
+runs for the first time when pull request 6 is merged; check its result then.
 A Google Play developer account is needed later (subscriptions), an Apple developer account after that.
 
 ## State of the code
@@ -78,7 +80,7 @@ A Google Play developer account is needed later (subscriptions), an Apple develo
   Google sign-in, background synchronisation, AI consent, transcript, notes from other phones,
   search in transcripts, account deletion.
   Not implemented: search by location (D-036).
-- `infra/`: Terraform for all cloud resources, applied on 2026-12-22.
+- `infra/`: Terraform for all cloud resources, applied on 2026-12-23.
 - Verified on the deployed system with the user's phone: Google sign-in, upload, processing, transcript, tags.
   Not verified: sign-in on the admin page, firing of the alerts.
 - Open topic (user, 2026-12-22): faster results and more accurate transcription.
