@@ -145,11 +145,33 @@ class SyncFlowTest {
             }
             screenshot("s9-runs")
             assertTrue("No time was recorded", device.hasObject(By.textContains("tags after")))
-            repeat(6) {
-                if (!device.hasObject(By.desc("A. Server (as before)"))) device.swipe(500, 700, 500, 1900, 30)
-            }
-            tap(By.desc("A. Server (as before)"))
+            backToServerWay()
+
+            // Recognition during the recording: an emulator may have no recognizer, the recording must be saved anyway.
+            tap(By.desc("Settings"))
+            tap(By.desc("How tags are made"))
+            tap(By.desc("D. Phone, while recording"))
             waitFor(By.desc("Back")).click()
+            tap(By.desc("Record"))
+            tap(By.desc("Start recording").enabled(true))
+            waitFor(By.desc("Stop recording"))
+            Thread.sleep(3_000)
+            waitFor(By.desc("Stop recording")).click()
+            waitFor(By.text("Saved"))
+            screenshot("s10-live-saved")
+            device.pressBack()
+            tap(By.desc("Settings"))
+            tap(By.desc("How tags are made"))
+            var reported = false
+            repeat(20) {
+                if (!reported) {
+                    reported = device.wait(Until.hasObject(By.textStartsWith("D. ")), 2_000) &&
+                        device.hasObject(By.textContains("s video:"))
+                    if (!reported) device.swipe(500, 1700, 500, 900, 30)
+                }
+            }
+            screenshot("s11-live-result")
+            backToServerWay()
 
             // The uploaded videos are marked in the gallery.
             waitFor(By.desc("Synchronised"))
@@ -202,6 +224,17 @@ class SyncFlowTest {
             screenshot("s6-account-deleted")
             assertNull("A video of the other phone is still shown", listed)
         }
+    }
+
+    /** Chooses way A in the open list of ways and leaves the settings. */
+    private fun backToServerWay() {
+        // The heading of the list shows the chosen way; with it on screen, the first choice is fully visible.
+        repeat(8) {
+            if (!device.hasObject(By.desc("How tags are made"))) device.swipe(500, 900, 500, 1500, 40)
+        }
+        device.waitForIdle()
+        tap(By.desc("A. Server (as before)"))
+        waitFor(By.desc("Back")).click()
     }
 
     /** An element found during a change of screens can be redrawn before the tap; it is then looked up again. */

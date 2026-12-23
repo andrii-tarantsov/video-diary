@@ -178,8 +178,10 @@ fun DiaryApp(
             startAtOnce = quickRecord || autoRecord.enabled,
             logNumber = notes.size + 1,
             onClose = { screen = Screen.Library },
-            onRecorded = { file, createdAt, place, later ->
+            startLiveText = notesModel::startLiveText,
+            onRecorded = { file, createdAt, place, later, live ->
                 notesModel.saveRecording(
+                    live = live,
                     file = file,
                     createdAt = createdAt,
                     location = place,

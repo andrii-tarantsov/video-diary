@@ -52,7 +52,10 @@ interface SyncService {
     suspend fun search(text: String): Set<String>?
 
     /** Makes text, tags and mood of a new recording in the way chosen in the settings. */
-    fun processRecording(noteId: Long, liveText: String?)
+    fun processRecording(noteId: Long, live: LiveText?)
+
+    /** Starts recognition for a recording that is about to begin, if the chosen way needs it. */
+    fun startLiveText(): LiveText?
 
     /** How long the recent recordings took until their tags, newest first, for comparing the ways. */
     val processingRuns: StateFlow<List<String>>

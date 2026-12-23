@@ -510,3 +510,14 @@ implemented now.
 - Recordings are indexed when a question is asked (only new or changed ones), which also covers existing transcripts.
 - Both embedding models (OpenAI `text-embedding-3-small`, Google `gemini-embedding-001`) are selectable per question.
 - The answer is written by `gpt-6-luna` from the 8 best passages; the order merges closeness of meaning and keywords.
+
+## D-059: Newer build tools and an alpha camera library for recognition during recording (2026-12-23)
+- Decision: Android Gradle Plugin 9.1.1 (built-in Kotlin), Gradle 9.3.1, compileSdk 37, KSP 2.3.16, CameraX
+  1.8.0-alpha01. The sound reaches the recognizer through a `PassthroughAudioProcessor`, which leaves the recorded
+  track unchanged, and a pipe (ML Kit `AudioSource.fromPfd` in streaming mode, or the system recognizer).
+  targetSdk is unchanged.
+- Reason: way D needs `Recorder.Builder.setAudioProcessors`, which exists from CameraX 1.8.0-alpha01, and that
+  release requires compileSdk 37 and Android Gradle Plugin 9.1.0 or newer (its AAR metadata).
+- Consequence: every recording in every way now uses the alpha camera library. Return to CameraX 1.7.0 if recording
+  misbehaves on the phone; the upgrade is a separate commit.
+

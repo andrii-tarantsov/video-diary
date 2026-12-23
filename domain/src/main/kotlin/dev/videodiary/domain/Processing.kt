@@ -13,8 +13,6 @@ enum class ProcessingMode(val label: String, val description: String) {
     companion object {
         fun of(name: String?) = entries.firstOrNull { it.name == name } ?: Server
 
-        /** The ways that this build offers. D needs newer build tools. */
-        val available get() = entries.filter { it != PhoneLive }
     }
 }
 
@@ -48,3 +46,15 @@ data class DiaryAnswer(
     /** Ids of the notes on which the answer rests. */
     val sources: List<String>,
 )
+
+/** Speech recognition that runs while a recording is made. */
+interface LiveText {
+    /** 16-bit PCM of the recording. Called on the audio thread; returns without waiting. */
+    fun feed(pcm: java.nio.ByteBuffer, sampleRate: Int, channels: Int)
+
+    /** The end of the sound; returns the text. */
+    suspend fun finish(): String
+
+    /** The recording is not kept. */
+    fun cancel()
+}

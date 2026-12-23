@@ -2,7 +2,9 @@ package dev.videodiary.sync
 
 import android.content.Context
 import dev.videodiary.data.SettingsStore
+import dev.videodiary.domain.LiveText
 import dev.videodiary.domain.ProcessingMode
+import kotlinx.coroutines.TimeoutCancellationException
 import dev.videodiary.domain.Recognizer
 import dev.videodiary.speech.AudioTrack
 import dev.videodiary.speech.PhoneSpeech
@@ -33,8 +35,15 @@ internal class QuickProcessing(
     private val state = MutableStateFlow(prefs.getString(RUNS, "").orEmpty().lines().filter { it.isNotEmpty() })
     val runs: StateFlow<List<String>> = state
 
-    /** [liveText] is what the recognizer heard during the recording, null if it did not run or failed. */
-    suspend fun process(noteId: Long, liveText: String?) {
+    fun startLive(): LiveText? {
+        if (ProcessingMode.of(settings.processingMode.value) != ProcessingMode.PhoneLive) return null
+        return runCatching { speech.live(Recognizer.of(settings.recognizer.value), settings.speechLanguage.value) }
+            .onFailure { log("processing", "live recognition did not start: ${it.message}") }
+            .getOrNull()
+    }
+
+    /** [liveText] is the recognition that ran during the recording, if one did. */
+    suspend fun process(noteId: Long, liveText: LiveText?) {
         val mode = ProcessingMode.of(settings.processingMode.value)
         val recognizer = Recognizer.of(settings.recognizer.value)
         val language = settings.speechLanguage.value
@@ -62,7 +71,18 @@ internal class QuickProcessing(
                 }
                 ProcessingMode.PhoneAfter, ProcessingMode.PhoneLive, ProcessingMode.PhoneChatGpt -> {
                     val speechStarted = System.currentTimeMillis()
-                    val live = liveText?.takeIf { mode == ProcessingMode.PhoneLive && it.isNotBlank() }
+                    var live: String? = null
+                    if (liveText != null) {
+                        try {
+                            live = liveText.finish().ifBlank { null }
+                        } catch (e: TimeoutCancellationException) {
+                            steps += "live recognition did not end"
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            steps += "live recognition: ${e.message.orEmpty().take(120)}"
+                        }
+                    }
                     if (mode == ProcessingMode.PhoneLive && live == null) steps += "no live text, read the file"
                     val text = live ?: speech.transcribe(file, recognizer, language)
                     steps += "${recognizer.label} $language: ${since(speechStarted)}, ${text.length} characters"

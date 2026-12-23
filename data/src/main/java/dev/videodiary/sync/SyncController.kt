@@ -1,6 +1,7 @@
 package dev.videodiary.sync
 
 import android.app.Activity
+import dev.videodiary.domain.LiveText
 import dev.videodiary.domain.DiaryAnswer
 import dev.videodiary.domain.Recognizer
 import dev.videodiary.domain.SearchModel
@@ -141,11 +142,13 @@ class SyncController private constructor(
 
     override val processingRuns: StateFlow<List<String>> get() = quick.runs
 
-    override fun processRecording(noteId: Long, liveText: String?) {
+    override fun startLiveText() = quick.startLive()
+
+    override fun processRecording(noteId: Long, live: LiveText?) {
         if (user.value == null) return
         scope.launch {
             // Not under the lock of the synchronisation: a long upload must not delay the tags.
-            quick.process(noteId, liveText)
+            quick.process(noteId, live)
             request()
         }
     }

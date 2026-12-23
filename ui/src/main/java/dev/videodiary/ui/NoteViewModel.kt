@@ -7,6 +7,7 @@ import dev.videodiary.domain.NoteRepository
 import dev.videodiary.domain.SyncService
 import dev.videodiary.domain.VideoNote
 import dev.videodiary.domain.GeoPoint
+import dev.videodiary.domain.LiveText
 import java.io.File
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withTimeoutOrNull
@@ -27,15 +28,18 @@ class NoteViewModel(
     val notes: StateFlow<List<VideoNote>> = repository.observeNotes()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    fun saveRecording(file: File, createdAt: Long, location: GeoPoint?, better: Flow<GeoPoint>, onSaved: (Long) -> Unit, onFailed: () -> Unit) {
+    fun startLiveText(): LiveText? = sync?.startLiveText()
+
+    fun saveRecording(file: File, createdAt: Long, location: GeoPoint?, better: Flow<GeoPoint>, live: LiveText?, onSaved: (Long) -> Unit, onFailed: () -> Unit) {
         appScope.launch {
             val id = repository.addRecording(file, createdAt, location)
             if (id == null) {
+                live?.cancel()
                 onFailed()
                 return@launch
             }
             sync?.syncNow()
-            sync?.processRecording(id, liveText = null)
+            sync?.processRecording(id, live)
             onSaved(id)
             // A short recording can end before the position or the name of the place is known.
             if (location?.placeName == null) {

@@ -84,7 +84,7 @@ story = [
         ["C. Phone, after Stop", "On the phone", "OpenAI, called by the API server", "Text only",
          "In the app; not tried on a phone"],
         ["D. Phone, while recording", "On the phone", "OpenAI, called by the API server", "Text only",
-         "Not built yet: needs compileSdk 37 and Android Gradle Plugin 9.1"],
+         "In the app; uses an alpha camera library; not tried on a phone"],
         ["E. Phone and ChatGPT sign-in", "On the phone", "OpenAI, called by the phone", "Text only",
          "In the app; sign-in on Android is not documented, not tried"],
     ], [34, 33, 36, 30, 41]),

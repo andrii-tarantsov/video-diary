@@ -70,7 +70,7 @@ internal fun ProcessingSection(settings: ProcessingSettings) {
         Text(settings.mode.label + if (open) "" else ". Tap to change and compare.", style = MaterialTheme.typography.bodySmall)
     }
     if (!open) return
-    ProcessingMode.available.forEach { mode ->
+    ProcessingMode.entries.forEach { mode ->
         Choice(mode.label, mode.description, mode == settings.mode) { settings.onMode(mode) }
     }
     if (settings.mode.onPhone) {

@@ -102,9 +102,10 @@ Google Cloud CLI, Terraform 1.17.3, ffmpeg 9.1. PDFs are built with reportlab. T
 - Backend checks: see `backend/README.md`. The test database is the container `video-diary-test-db`.
 
 ## Processing variants and search (2026-12-23, D-056 to D-058)
-- In the app: ways A, B, C and E (Settings, "How tags are made"), the time from Stop to tags per recording, and
+- In the app: ways A to E (Settings, "How tags are made"), the time from Stop to tags per recording, and
   answers to questions ("Search or ask", button "Answer my question"). Diagrams: `docs/processing-variants.pdf`.
 - The server of this branch is deployed (image tag `8d1c6d1`), before the merge.
-- Not built: way D (CameraX 1.8.0-alpha01 needs compileSdk 37 and Android Gradle Plugin 9.1).
+- Way D works on top of CameraX 1.8.0-alpha01 (D-059). On the emulator ML Kit answers "not available on this
+  device" (error 8) and the failure is listed with the recording.
 - Not tried on a phone: the recognizers (ML Kit, system), the ChatGPT sign-in, the Google embedding model.
 

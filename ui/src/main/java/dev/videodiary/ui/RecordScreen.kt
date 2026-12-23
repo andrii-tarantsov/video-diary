@@ -16,6 +16,7 @@ import androidx.camera.view.PreviewView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.videodiary.capture.CameraController
 import dev.videodiary.domain.GeoPoint
+import dev.videodiary.domain.LiveText
 import kotlinx.coroutines.flow.Flow
 import dev.videodiary.capture.hasPermission
 import androidx.compose.animation.core.RepeatMode
@@ -118,7 +119,8 @@ fun RecordScreen(
     /** The number of the video being recorded. */
     logNumber: Int,
     onClose: () -> Unit,
-    onRecorded: (File, Long, GeoPoint?, Flow<GeoPoint>) -> Unit,
+    onRecorded: (File, Long, GeoPoint?, Flow<GeoPoint>, LiveText?) -> Unit,
+    startLiveText: () -> LiveText?,
 ) {
     val context = LocalContext.current
     var cameraGranted by remember {
@@ -168,6 +170,7 @@ fun RecordScreen(
             startAtOnce = startAtOnce,
             onClose = onClose,
             onRecorded = onRecorded,
+            startLiveText = startLiveText,
         )
     } else {
         PermissionRequest(
@@ -220,7 +223,8 @@ private fun CameraView(
     twoCameras: TwoCameraSetting,
     startAtOnce: Boolean,
     onClose: () -> Unit,
-    onRecorded: (File, Long, GeoPoint?, Flow<GeoPoint>) -> Unit,
+    onRecorded: (File, Long, GeoPoint?, Flow<GeoPoint>, LiveText?) -> Unit,
+    startLiveText: () -> LiveText?,
 ) {
     val context = LocalContext.current
     val view = LocalView.current
@@ -258,11 +262,14 @@ private fun CameraView(
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { controller.stop() }
 
     fun startRecording() {
+        val live = startLiveText()
+        controller.onAudio = live?.let { it::feed }
         controller.start(previewView.display?.rotation ?: android.view.Surface.ROTATION_0) { finished ->
+            controller.onAudio = null
             if (finished.storageFull) {
                 Toast.makeText(context, "Not enough storage", Toast.LENGTH_LONG).show()
             }
-            onRecorded(finished.file, finished.createdAt, place, locationPoints(context, exactLocation))
+            onRecorded(finished.file, finished.createdAt, place, locationPoints(context, exactLocation), live)
         }
     }
 

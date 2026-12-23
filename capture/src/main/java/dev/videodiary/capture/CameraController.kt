@@ -3,6 +3,11 @@ package dev.videodiary.capture
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.media.AudioFormat
+import androidx.camera.video.AudioProcessor
+import androidx.camera.video.ExperimentalAudioApi
+import androidx.camera.video.PassthroughAudioProcessor
+import java.nio.ByteBuffer
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.CompositionSettings
 import androidx.camera.core.ConcurrentCamera
@@ -68,6 +73,10 @@ class CameraController(
 ) {
     private val mutableState = MutableStateFlow(CaptureState())
     val state: StateFlow<CaptureState> = mutableState
+
+    /** Receives the sound of a recording: 16-bit PCM, rate, channels. Called on the audio thread; must not block. */
+    @Volatile
+    var onAudio: ((ByteBuffer, Int, Int) -> Unit)? = null
 
     private var provider: ProcessCameraProvider? = null
     private var capture: VideoCapture<Recorder>? = null
@@ -159,8 +168,28 @@ class CameraController(
         .setZOrder(1)
         .build()
 
+    /** Gives the sound to [onAudio] and leaves the recorded track unchanged. */
+    @androidx.annotation.OptIn(ExperimentalAudioApi::class)
+    private inner class AudioTap : PassthroughAudioProcessor() {
+        private var rate = 0
+        private var channels = 0
+        private var pcm16 = false
+
+        override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat) {
+            rate = inputAudioFormat.sampleRate
+            channels = inputAudioFormat.channelCount
+            pcm16 = inputAudioFormat.encoding == AudioFormat.ENCODING_PCM_16BIT
+        }
+
+        override fun onAudioBuffer(audioBuffer: ByteBuffer) {
+            if (pcm16) onAudio?.invoke(audioBuffer, rate, channels)
+        }
+    }
+
+    @androidx.annotation.OptIn(ExperimentalAudioApi::class)
     private fun recorder() = VideoCapture.withOutput(
         Recorder.Builder()
+            .setAudioProcessors(listOf(AudioTap()))
             .setQualitySelector(QualitySelector.from(Quality.HD, FallbackStrategy.lowerQualityOrHigherThan(Quality.HD)))
             .build(),
     )

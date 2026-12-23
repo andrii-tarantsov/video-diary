@@ -18,7 +18,12 @@ import com.google.mlkit.genai.speechrecognition.SpeechRecognizerOptions
 import com.google.mlkit.genai.speechrecognition.SpeechRecognizerResponse
 import com.google.mlkit.genai.speechrecognition.speechRecognizerOptions
 import com.google.mlkit.genai.speechrecognition.speechRecognizerRequest
+import dev.videodiary.domain.LiveText
 import dev.videodiary.domain.Recognizer
+import java.nio.ByteBuffer
+import java.util.concurrent.Executors
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
 import java.io.File
 import java.util.Locale
 import kotlin.coroutines.resume
@@ -38,7 +43,7 @@ class PhoneSpeech(private val context: Context) {
             return withTimeout(TIMEOUT) {
                 if (recognizer == Recognizer.System) {
                     withContext(Dispatchers.Default) { AudioTrack.decode(video, temporary) }
-                    system(temporary, language)
+                    ParcelFileDescriptor.open(temporary, ParcelFileDescriptor.MODE_READ_ONLY).use { system(it, language) }
                 } else {
                     withContext(Dispatchers.IO) { AudioTrack.copy(video, temporary) }
                     mlKit(recognizer, language) { AudioSource.fromFile(temporary) }
@@ -46,6 +51,53 @@ class PhoneSpeech(private val context: Context) {
             }
         } finally {
             temporary.delete()
+        }
+    }
+
+    /** Recognition of sound that is written while the recording runs. */
+    fun live(recognizer: Recognizer, language: String): LiveText {
+        val (read, write) = ParcelFileDescriptor.createPipe()
+        val result = CoroutineScope(Dispatchers.Default).async {
+            read.use {
+                if (recognizer == Recognizer.System) {
+                    system(read, language)
+                } else {
+                    mlKit(recognizer, language) { AudioSource.fromPfd(read, AudioSource.Mode.STREAMING) }
+                }
+            }
+        }
+        return object : LiveText {
+            private val output = ParcelFileDescriptor.AutoCloseOutputStream(write)
+            private val writer = Executors.newSingleThreadExecutor()
+            private var converter: PcmConverter? = null
+
+            override fun feed(pcm: ByteBuffer, sampleRate: Int, channels: Int) {
+                // The buffer is reused by the camera after this call.
+                val copy = ByteBuffer.allocateDirect(pcm.remaining()).order(pcm.order()).put(pcm.duplicate())
+                copy.flip()
+                if (writer.isShutdown) return
+                writer.execute {
+                    val convert = converter ?: PcmConverter(sampleRate, channels).also { converter = it }
+                    // A recognizer that stopped reading breaks the pipe; its error is reported by finish.
+                    runCatching { output.write(convert.convert(copy)) }
+                }
+            }
+
+            override suspend fun finish(): String {
+                close()
+                return withTimeout(TIMEOUT) { result.await() }
+            }
+
+            override fun cancel() {
+                result.cancel()
+                close()
+            }
+
+            private fun close() {
+                if (writer.isShutdown) return
+                writer.execute { runCatching { output.close() } }
+                writer.shutdown()
+            }
         }
     }
 
@@ -124,10 +176,10 @@ class PhoneSpeech(private val context: Context) {
         .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
         .putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
 
-    private suspend fun system(pcm: File, language: String): String {
+    /** [audio] is 16-bit PCM, 16 kHz, mono; a file or the reading end of a pipe. */
+    private suspend fun system(audio: ParcelFileDescriptor, language: String): String {
         check(Build.VERSION.SDK_INT >= 33) { "The system recognizer reads files from Android 13 on" }
         return withContext(Dispatchers.Main) {
-            val descriptor = ParcelFileDescriptor.open(pcm, ParcelFileDescriptor.MODE_READ_ONLY)
             val recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
             try {
                 suspendCancellableCoroutine { continuation ->
@@ -163,7 +215,7 @@ class PhoneSpeech(private val context: Context) {
                     })
                     recognizer.startListening(
                         intent(language)
-                            .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, descriptor)
+                            .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, audio)
                             .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
                             .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, 16_000)
                             .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)
@@ -172,7 +224,6 @@ class PhoneSpeech(private val context: Context) {
                 }
             } finally {
                 recognizer.destroy()
-                descriptor.close()
             }
         }
     }
