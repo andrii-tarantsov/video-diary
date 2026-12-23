@@ -65,7 +65,11 @@ private val helpSections = listOf(
         "Videos are uploaded on Wi-Fi only, unless you change it. Without an account the app works on this phone only.",
     "Transcripts and search" to "If you turn on transcripts in the settings, the app writes down what you say in new " +
         "recordings and suggests tags. Open the tags of a video to read the transcript. The search field on the main " +
-        "screen finds videos by the words you said.",
+        "screen finds videos by the words you said. To get an answer instead, write a question there and tap " +
+        "Answer my question; the recordings the answer comes from are listed under it.",
+    "How tags are made" to "In the settings, under How tags are made, you can compare ways: the server does everything, " +
+        "only the sound is sent first, the phone turns speech into text, or the phone uses your ChatGPT plan. " +
+        "The time each recording needed for its tags is listed there.",
     "Play and delete" to "Tap a video to play it full screen. " +
         "The bin icon deletes the video after you confirm, also from your account.",
     "Storage" to "Videos are kept inside the app. Uninstalling the app deletes every recording " +

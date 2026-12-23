@@ -80,13 +80,13 @@ story = [
         ["A. Server (as today)", "OpenAI, called by the worker", "OpenAI, called by the worker", "The whole video",
          "Works"],
         ["B. Audio first", "OpenAI, called by the API server", "OpenAI, called by the API server", "Audio only",
-         "Server written and tested; app not yet"],
+         "In the app; not tried on a phone"],
         ["C. Phone, after Stop", "On the phone", "OpenAI, called by the API server", "Text only",
-         "Server written and tested; app not yet"],
+         "In the app; not tried on a phone"],
         ["D. Phone, while recording", "On the phone", "OpenAI, called by the API server", "Text only",
-         "Server written and tested; app not yet. Needs an alpha camera library"],
+         "Not built yet: needs compileSdk 37 and Android Gradle Plugin 9.1"],
         ["E. Phone and ChatGPT sign-in", "On the phone", "OpenAI, called by the phone", "Text only",
-         "Server written and tested; app not yet. Sign-in on Android is not documented"],
+         "In the app; sign-in on Android is not documented, not tried"],
     ], [34, 33, 36, 30, 41]),
     Spacer(1, 6),
     P("In every variant the video itself is also uploaded for backup, on Wi-Fi only if that setting is on. In B to E "
@@ -174,7 +174,7 @@ story += variant(
      ("api", "openai", "question and the 8 best passages"),
      ("openai", "api", "answer with references"),
      ("api", "app", "answer and matching recordings")],
-    ["State, 2026-12-23: server written and tested; app screen not yet; not deployed yet.",
+    ["State, 2026-12-23: in the app, tested on the emulator with a local server; deployed.",
      "Each account is searched separately."])
 
 build(OUT, "Video Diary: processing variants", "Video Diary - processing variants (2026-12-23)", story)

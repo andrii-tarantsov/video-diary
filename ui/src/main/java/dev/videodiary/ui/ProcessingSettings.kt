@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,7 +58,18 @@ internal fun ProcessingSection(settings: ProcessingSettings) {
     var recognizerState by remember(settings.recognizer, settings.language) { mutableStateOf<String?>(null) }
     var signInError by remember { mutableStateOf<String?>(null) }
 
-    Text("How tags are made", style = MaterialTheme.typography.titleMedium)
+    var open by rememberSaveable { mutableStateOf(false) }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button) { open = !open }
+            .semantics(mergeDescendants = true) { contentDescription = "How tags are made" }
+            .padding(vertical = 8.dp),
+    ) {
+        Text("How tags are made", style = MaterialTheme.typography.titleMedium)
+        Text(settings.mode.label + if (open) "" else ". Tap to change and compare.", style = MaterialTheme.typography.bodySmall)
+    }
+    if (!open) return
     ProcessingMode.available.forEach { mode ->
         Choice(mode.label, mode.description, mode == settings.mode) { settings.onMode(mode) }
     }

@@ -275,7 +275,8 @@ fun LibraryScreen(
                     }
                 }
 
-                if (visible.isEmpty()) {
+                // An answer to a question stands above the list, even when no words of the question are in a recording.
+                if (visible.isEmpty() && asked == null) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         PopIn { EmptyState(emptyMessage(state)) }
                     }

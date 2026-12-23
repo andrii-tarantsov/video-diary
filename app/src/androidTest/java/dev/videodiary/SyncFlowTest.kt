@@ -66,7 +66,8 @@ class SyncFlowTest {
             screenshot("s1-settings")
             waitFor(By.desc("Back")).click()
 
-            waitFor(By.desc("Record")).click()
+            tap(By.desc("Record"))
+            tap(By.desc("Start recording").enabled(true))
             waitFor(By.desc("Stop recording"))
             Thread.sleep(3_000)
             waitFor(By.desc("Stop recording")).click()
@@ -115,6 +116,41 @@ class SyncFlowTest {
             waitFor(By.text("No videos match the search, tags and dates."))
             waitFor(By.desc("Clear search")).click()
 
+            // A question is answered from the diary, with the recordings on which the answer rests.
+            waitFor(By.clazz("android.widget.EditText")).text = "What did I say?"
+            tap(By.text("Answer my question"))
+            waitFor(By.textStartsWith("Fixed answer:"), timeout = 60_000)
+            screenshot("s3a-answer")
+            waitFor(By.desc("Clear search")).click()
+
+            // Audio first: the tags come back without waiting for the upload of the video.
+            tap(By.desc("Settings"))
+            tap(By.desc("How tags are made"))
+            tap(By.desc("B. Audio first"))
+            screenshot("s7-ways")
+            waitFor(By.desc("Back")).click()
+            tap(By.desc("Record"))
+            tap(By.desc("Start recording").enabled(true))
+            waitFor(By.desc("Stop recording"))
+            Thread.sleep(3_000)
+            waitFor(By.desc("Stop recording")).click()
+            waitFor(By.text("Saved"))
+            waitFor(By.text("quick tag"), timeout = 90_000)
+            screenshot("s8-audio-first")
+            device.pressBack()
+            tap(By.desc("Settings"))
+            tap(By.desc("How tags are made"))
+            repeat(6) {
+                if (!device.hasObject(By.textContains("tags after"))) device.swipe(500, 1700, 500, 500, 30)
+            }
+            screenshot("s9-runs")
+            assertTrue("No time was recorded", device.hasObject(By.textContains("tags after")))
+            repeat(6) {
+                if (!device.hasObject(By.desc("A. Server (as before)"))) device.swipe(500, 700, 500, 1900, 30)
+            }
+            tap(By.desc("A. Server (as before)"))
+            waitFor(By.desc("Back")).click()
+
             // The uploaded videos are marked in the gallery.
             waitFor(By.desc("Synchronised"))
             screenshot("s3b-gallery-marks")
@@ -122,7 +158,8 @@ class SyncFlowTest {
             // A video recorded without a network is uploaded when the network returns.
             network(false)
             try {
-                waitFor(By.desc("Record")).click()
+                tap(By.desc("Record"))
+                tap(By.desc("Start recording").enabled(true))
                 waitFor(By.desc("Stop recording"))
                 Thread.sleep(2_000)
                 waitFor(By.desc("Stop recording")).click()

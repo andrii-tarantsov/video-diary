@@ -33,6 +33,9 @@ Look
 Account (optional)
 - Google sign-in, upload (Wi-Fi only by default), synchronisation between phones.
 - Transcripts, automatic tags, suggested mood and search in transcripts, after the user turns transcripts on.
+- Questions to the diary, answered with the recordings the answer comes from.
+- Selectable ways to make tags (server, audio first, speech to text on the phone, the user's ChatGPT plan) with the
+  time of each, for comparison.
 - A technical log of the synchronisation is sent to the server while signed in.
 
 Without an account everything is stored only on the phone.
