@@ -455,6 +455,12 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
 - **Decision:** research transcription on the phone for English, accepting that other languages are not
   covered by it. Nothing in the app changes yet.
 
+## D-054. The record screen waits for the record button (2026-12-23)
+- **Decided by:** user; that the widget and the app shortcut still record at once is the agent's choice.
+- **Decision:** opened from the app, the record screen shows the picture and records on a tap of the record
+  button, so that the second camera and the place of the small window can be set up first. A setting "Start
+  recording automatically", off by default, restores the start without a tap.
+
 ## Ideas, not decided: voice control
 - Speech to text, then a language model that picks one command from a fixed list, then the app runs it through
   `domain`, as a button does. Start with search and filters; changes can be undone; deletion needs a confirmation on

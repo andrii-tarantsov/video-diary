@@ -6,7 +6,8 @@ is planned (D-012); the current stage is an MVP (D-020).
 ## Features
 
 Recording
-- One tap on Record opens the front camera and starts recording; a home screen widget and an app shortcut do the same.
+- Record opens the camera and waits, so that both cameras and the small window can be set up first; a setting makes
+  the recording start by itself. The home screen widget and the app shortcut always record at once.
 - Pause and switching between the front and back camera while recording; a blinking REC indicator.
 - Picture in picture on phones that can run both cameras at once, switched on and off with "2 CAM" also
   during a recording: the back camera fills the picture and the front one is in a small window that can be

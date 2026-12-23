@@ -74,6 +74,7 @@ fun SettingsScreen(
     /** Returns false if the home screen cannot add a widget on request. */
     onAddWidget: () -> Boolean,
     location: LocationSettings,
+    autoRecord: AutoRecordSetting,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -103,6 +104,23 @@ fun SettingsScreen(
             SyncSection(account, actions)
             LocationSection(location)
             Text("Quick recording", style = MaterialTheme.typography.titleMedium)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(value = autoRecord.enabled, role = Role.Switch, onValueChange = autoRecord.onChange)
+                    .padding(vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Start recording automatically", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        "Off: the camera opens and waits for the record button. " +
+                            "The home screen widget always records at once.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                Switch(checked = autoRecord.enabled, onCheckedChange = null)
+            }
             TextButton(onClick = {
                 if (!onAddWidget()) {
                     Toast.makeText(context, "Add the widget from the home screen", Toast.LENGTH_LONG).show()

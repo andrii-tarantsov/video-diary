@@ -59,16 +59,22 @@ fun DiaryApp(
     recordRequests: Int,
     location: LocationSettings,
     twoCameras: TwoCameraSetting,
+    autoRecord: AutoRecordSetting,
 ) {
     val context = LocalContext.current
     val notes by notesModel.notes.collectAsStateWithLifecycle()
     val libraryState by library.state.collectAsStateWithLifecycle()
     val accountState by account.state.collectAsStateWithLifecycle()
     var screen by remember { mutableStateOf<Screen>(Screen.Library) }
+    // The record screen was opened by the widget or the shortcut, which always record at once.
+    var quickRecord by remember { mutableStateOf(false) }
 
     // The widget or the shortcut was tapped. On the record screen nothing changes.
     LaunchedEffect(recordRequests) {
-        if (recordRequests > 0) screen = Screen.Record
+        if (recordRequests > 0) {
+            quickRecord = true
+            screen = Screen.Record
+        }
     }
     LaunchedEffect(account) {
         account.failures.collect { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
@@ -120,7 +126,10 @@ fun DiaryApp(
                 onToggleFolder = library::toggleFolder,
                 onToggleMonth = library::toggleMonth,
                 onAllMonths = library::setAllMonthsOpen,
-                onRecord = { screen = Screen.Record },
+                onRecord = {
+                    quickRecord = false
+                    screen = Screen.Record
+                },
                 onHelp = { screen = Screen.Help },
                 onSettings = { screen = Screen.Settings },
                 onOpen = { note -> screen = Screen.Note(note.id, justRecorded = false) },
@@ -150,6 +159,7 @@ fun DiaryApp(
             actions = account,
             onAddWidget = onAddWidget,
             location = location,
+            autoRecord = autoRecord,
             onBack = { screen = Screen.Library },
         )
         }
@@ -160,6 +170,7 @@ fun DiaryApp(
             camera = camera,
             location = location,
             twoCameras = twoCameras,
+            startAtOnce = quickRecord || autoRecord.enabled,
             logNumber = notes.size + 1,
             onClose = { screen = Screen.Library },
             onRecorded = { file, createdAt, place, later ->

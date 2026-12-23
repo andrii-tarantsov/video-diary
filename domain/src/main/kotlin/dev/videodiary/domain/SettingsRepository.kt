@@ -18,6 +18,10 @@ interface SettingsRepository {
     val exactLocation: StateFlow<Boolean>
     fun setExactLocation(value: Boolean)
 
+    /** Start recording as soon as the record screen of the app opens. */
+    val autoRecord: StateFlow<Boolean>
+    fun setAutoRecord(value: Boolean)
+
     /** Record with the front and the back camera at the same time, on phones that can. */
     val twoCameras: StateFlow<Boolean>
     fun setTwoCameras(value: Boolean)

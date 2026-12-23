@@ -26,9 +26,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 private val helpSections = listOf(
-    "Record" to "Tap Record on the main screen. The front camera opens and the recording starts " +
-        "at once, and REC with a blinking dot shows that it is running. Tap the round button to stop. " +
-        "The video follows the way you hold the phone. " +
+    "Record" to "Tap Record on the main screen. The front camera opens; set up what you want and tap the red " +
+        "button to start. In Settings you can make the recording start by itself. " +
         "The button on the left pauses the recording, the one on the right changes between the front and the back " +
         "camera; both work while recording. \"2 CAM\" at the top shows both cameras at once: the back " +
         "one fills the picture and your face is in a small window that you can drag. It works during a recording " +

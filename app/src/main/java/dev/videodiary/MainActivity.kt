@@ -19,6 +19,7 @@ import dev.videodiary.ui.AccountViewModel
 import dev.videodiary.ui.LibraryViewModel
 import dev.videodiary.ui.LocationSettings
 import dev.videodiary.ui.NoteViewModel
+import dev.videodiary.ui.AutoRecordSetting
 import dev.videodiary.ui.TwoCameraSetting
 import dev.videodiary.capture.CameraController
 import androidx.lifecycle.viewmodel.initializer
@@ -46,6 +47,7 @@ class MainActivity : ComponentActivity() {
             val backgroundName by container.settings.background.collectAsStateWithLifecycle()
             val exactLocation by container.settings.exactLocation.collectAsStateWithLifecycle()
             val twoCameras by container.settings.twoCameras.collectAsStateWithLifecycle()
+            val autoRecord by container.settings.autoRecord.collectAsStateWithLifecycle()
             val theme = ColorTheme.of(themeName)
             val skinName by container.settings.skin.collectAsStateWithLifecycle()
             val skin = Skin.of(skinName)
@@ -88,6 +90,7 @@ class MainActivity : ComponentActivity() {
                         position = { container.settings.windowPosition },
                         onMoved = { container.settings.windowPosition = it },
                     ),
+                    autoRecord = AutoRecordSetting(autoRecord, container.settings::setAutoRecord),
                     skin = skin,
                     onSkinChange = { container.settings.setSkin(it.name) },
                     theme = theme,

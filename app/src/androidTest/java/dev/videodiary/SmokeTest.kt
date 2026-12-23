@@ -191,6 +191,8 @@ class SmokeTest {
             waitFor(By.descStartsWith("Note "))
             screenshot("9c-cockpit-folders")
             waitFor(By.desc("Record")).click()
+            waitFor(By.text("STANDBY"))
+            waitFor(By.desc("Start recording")).clickWhenEnabled()
             waitFor(By.desc("Stop recording"))
             waitFor(By.textStartsWith("LOG "))
             waitFor(By.text("FRONT CAM"))
@@ -254,15 +256,33 @@ class SmokeTest {
             SystemClock.sleep(12_000)
             screenshot("10e-file-end")
             deleteSaved()
-            // Back to one camera, so that the other tests start as usual.
+            // Opened from the app, both cameras and the window are set up before anything is recorded.
             waitFor(By.desc("Record")).click()
-            waitFor(By.desc("Stop recording"))
+            waitFor(By.text("2 CAM ON"))
+            val placed = waitFor(By.desc("Small picture")).visibleCenter
+            device.swipe(placed.x, placed.y, device.displayWidth * 3 / 4, device.displayHeight / 3, 40)
             SystemClock.sleep(2_000)
-            waitFor(By.desc("Two cameras")).click()
-            waitFor(By.desc("Switch camera"))
+            assertFalse(device.hasObject(By.desc("Stop recording")))
+            screenshot("10f-set-up-before-recording")
+            waitFor(By.desc("Start recording")).clickWhenEnabled()
+            waitFor(By.desc("Stop recording"))
+            SystemClock.sleep(3_000)
+            screenshot("10g-recording-after-set-up")
             waitFor(By.desc("Stop recording")).click()
             deleteSaved()
+            // Back to one camera, so that the other tests start as usual.
+            waitFor(By.desc("Record")).click()
+            waitFor(By.desc("Two cameras")).click()
+            waitFor(By.desc("Switch camera"))
+            waitFor(By.desc("Back")).click()
+            waitFor(By.desc("Record"))
         }
+    }
+
+    /** The record button is grey until the camera is open. */
+    private fun UiObject2.clickWhenEnabled() {
+        assertTrue(wait(Until.enabled(true), 30_000))
+        click()
     }
 
     private fun deleteSaved() {
@@ -289,8 +309,9 @@ class SmokeTest {
     }
 
     private fun startRecording() {
-        // One tap: the recording starts by itself.
+        // By default the camera only opens; the recording waits for the record button.
         waitFor(By.desc("Record")).click()
+        waitFor(By.desc("Start recording")).clickWhenEnabled()
         waitFor(By.desc("Stop recording"))
         SystemClock.sleep(4_000)
     }

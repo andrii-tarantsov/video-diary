@@ -42,6 +42,14 @@ class SettingsStore(context: Context) : SyncMemory, SettingsRepository {
         exactLocationState.value = value
     }
 
+    private val autoRecordState = MutableStateFlow(prefs.getBoolean(KEY_AUTO_RECORD, false))
+    override val autoRecord: StateFlow<Boolean> = autoRecordState
+
+    override fun setAutoRecord(value: Boolean) {
+        prefs.edit().putBoolean(KEY_AUTO_RECORD, value).apply()
+        autoRecordState.value = value
+    }
+
     private val twoCamerasState = MutableStateFlow(prefs.getBoolean(KEY_TWO_CAMERAS, false))
     override val twoCameras: StateFlow<Boolean> = twoCamerasState
 
@@ -89,6 +97,7 @@ class SettingsStore(context: Context) : SyncMemory, SettingsRepository {
         const val KEY_BACKGROUND = "background"
         const val KEY_EXACT_LOCATION = "exact_location"
         const val KEY_LOCATION_ASKED = "location_asked"
+        const val KEY_AUTO_RECORD = "auto_record"
         const val KEY_TWO_CAMERAS = "two_cameras"
         const val KEY_WINDOW_X = "window_x"
         const val KEY_WINDOW_Y = "window_y"

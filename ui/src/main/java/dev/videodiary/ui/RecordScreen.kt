@@ -94,6 +94,12 @@ import androidx.compose.foundation.gestures.detectDragGestures
 
 private val PERMISSIONS = arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
 
+/** Whether the record screen starts recording by itself when it is opened from the app. */
+class AutoRecordSetting(
+    val enabled: Boolean,
+    val onChange: (Boolean) -> Unit,
+)
+
 /** The remembered choice to record with both cameras, and where the small window was put. */
 class TwoCameraSetting(
     val enabled: Boolean,
@@ -107,6 +113,8 @@ fun RecordScreen(
     camera: (Context) -> CameraController,
     location: LocationSettings,
     twoCameras: TwoCameraSetting,
+    /** Start recording without a tap on the record button. */
+    startAtOnce: Boolean,
     /** The number of the video being recorded. */
     logNumber: Int,
     onClose: () -> Unit,
@@ -157,6 +165,7 @@ fun RecordScreen(
             exactLocation = location.exact,
             logNumber = logNumber,
             twoCameras = twoCameras,
+            startAtOnce = startAtOnce,
             onClose = onClose,
             onRecorded = onRecorded,
         )
@@ -209,6 +218,7 @@ private fun CameraView(
     exactLocation: Boolean,
     logNumber: Int,
     twoCameras: TwoCameraSetting,
+    startAtOnce: Boolean,
     onClose: () -> Unit,
     onRecorded: (File, Long, GeoPoint?, Flow<GeoPoint>) -> Unit,
 ) {
@@ -268,9 +278,10 @@ private fun CameraView(
         controller.setDual(enabled)
     }
 
-    // One tap: the recording starts as soon as the camera is ready.
-    LaunchedEffect(state.ready, mayStart) {
-        if (state.ready && mayStart && !isRecording) startRecording()
+    // One tap: the recording starts as soon as the camera is ready. Without it the picture is shown and waits,
+    // so that the cameras and the small window can be set up first.
+    LaunchedEffect(state.ready, mayStart, startAtOnce) {
+        if (startAtOnce && state.ready && mayStart && !isRecording) startRecording()
     }
 
     // System Back: while recording, stop the recording first.
