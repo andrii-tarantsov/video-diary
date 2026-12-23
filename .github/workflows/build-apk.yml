@@ -75,6 +75,8 @@ jobs:
         with:
           name: video-diary-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          # Only hands the APK to the release job; the releases keep the builds.
+          retention-days: 1
 
   server-test:
     runs-on: ubuntu-latest
