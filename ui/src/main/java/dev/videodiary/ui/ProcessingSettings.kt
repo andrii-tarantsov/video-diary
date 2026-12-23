@@ -58,7 +58,7 @@ internal fun ProcessingSection(settings: ProcessingSettings) {
     var signInError by remember { mutableStateOf<String?>(null) }
 
     Text("How tags are made", style = MaterialTheme.typography.titleMedium)
-    ProcessingMode.entries.forEach { mode ->
+    ProcessingMode.available.forEach { mode ->
         Choice(mode.label, mode.description, mode == settings.mode) { settings.onMode(mode) }
     }
     if (settings.mode.onPhone) {

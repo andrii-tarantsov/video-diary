@@ -12,6 +12,9 @@ enum class ProcessingMode(val label: String, val description: String) {
 
     companion object {
         fun of(name: String?) = entries.firstOrNull { it.name == name } ?: Server
+
+        /** The ways that this build offers. D needs newer build tools. */
+        val available get() = entries.filter { it != PhoneLive }
     }
 }
 

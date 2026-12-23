@@ -53,6 +53,24 @@ fun main() {
         openAi?.let(::OpenAiTagger) ?: Tagger { _, _, _ -> Analysis(listOf(SuggestedTag("auto tag", 0.9f)), "good") },
         keepLog = true,
     )
+    val insights = Insights(
+        processing, SearchRepository(db), VideoRepository(db),
+        openAi?.let(::OpenAiTranscriber)
+            ?: Transcriber { TranscriptText("This is a fixed transcript of the dev server.", "en", "dev", "dev") },
+        openAi?.let(::OpenAiTagger) ?: object : Tagger {
+            override val model = "dev"
+            override fun suggest(text: String, placeName: String?, existing: List<String>) =
+                Analysis(listOf(SuggestedTag("quick tag", 0.9f)), "good")
+        },
+        openAi?.let(::OpenAiAnswerer) ?: Answerer { _, passages -> Answer(true, "Fixed answer: ${passages.first().text}", listOf(1)) },
+        mapOf(
+            "openai" to (openAi?.let(::OpenAiEmbedder) ?: object : Embedder {
+                override val model = "dev"
+                override fun documents(texts: List<String>) = texts.map { floatArrayOf(1f, 0f) }
+                override fun query(text: String) = floatArrayOf(1f, 0f)
+            }),
+        ),
+    )
     val worker = Executors.newSingleThreadExecutor()
     val maintenance = Maintenance(db, store)
     Executors.newSingleThreadScheduledExecutor().scheduleWithFixedDelay({ maintenance.run() }, 2, 2, TimeUnit.SECONDS)
@@ -60,7 +78,7 @@ fun main() {
         AccountRepository(db, "dev"), VideoRepository(db),
         { token -> token.takeIf { it.startsWith("user-") }?.let { Identity("dev", it, "$it@example.com", emailVerified = true) } },
         store, { account, video -> worker.execute { processor.process(account, video, lastAttempt = true) } }, processing,
-        ClientEventRepository(db),
+        ClientEventRepository(db), insights,
     )
     embeddedServer(Netty, port = 8080) {
         // Any "user-<name>" of this list opens the admin page with that token.
