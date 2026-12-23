@@ -4,7 +4,8 @@ This app was created with android-toolkit (`~/projects/android-toolkit`, see its
 
 - Build: `./gradlew assembleDebug`
 - Tests on the local emulator: `~/projects/android-toolkit/bin/test-on-emulator.sh`
-- Changes go through a pull request into `main`. GitHub Actions tests it and publishes a pre-release APK;
+- Changes go through a pull request into `main`. GitHub Actions runs the unit and server tests and publishes a pre-release APK
+  (the emulator test runs only locally, so run it before the pull request is updated);
   give the user its download link. Merge only after the user approves the build on the phone;
   the merge publishes the release.
 - Never change the signing key: installed copies could no longer be updated.

@@ -401,6 +401,13 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
 - **Consequences:** a server change tried on a phone before the merge is still deployed by hand, one branch at a time.
   A separate test environment is not decided.
 
+## D-048. The emulator test runs on the Mac mini only (2026-12-23, accepted)
+- **Decided by:** user.
+- **Decision:** the emulator smoke test is removed from the GitHub workflow. Agents run it with
+  `~/projects/android-toolkit/bin/test-on-emulator.sh`.
+- **Why:** the local emulator does the same check, and on GitHub it took about half of the job minutes.
+- **Consequences:** nothing on GitHub stops the release of an APK whose emulator test was skipped.
+
 ## Ideas, not decided: voice control
 - Speech to text, then a language model that picks one command from a fixed list, then the app runs it through
   `domain`, as a button does. Start with search and filters; changes can be undone; deletion needs a confirmation on
