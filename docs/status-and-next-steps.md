@@ -29,6 +29,10 @@ and the memory notes.
   battery use and heat.
 
 ## Planned
+- On-device transcription (English): `docs/research/on-device-transcription.pdf`. Proposed: a test build that
+  measures time and quality on the phone. Waiting for the user's decision.
+- RAG search: `docs/research/rag-search-research.pdf`. Proposed: a retrieval quality test on invented
+  recordings. Waiting for the user's decision.
 - Faster tags: research in `docs/research/tag-latency-research.pdf` (2026-12-23). Recommended: send the audio
   first and return the tags in the same response. Waiting for the user's decision.
 - Open for discussion: start the upload after the user leaves the player screen (or after a delay); foreground
