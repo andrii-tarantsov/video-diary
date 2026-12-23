@@ -443,6 +443,13 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
   more battery use and heat, not measured. Toolchain: compileSdk 36, AGP 8.9.3, Gradle 8.11.1, Kotlin
   2.2.20, Room 2.7.2.
 
+## D-052. One button for all months, in the top bar (2026-12-23, requested by the user)
+- **Decided by:** user (the two buttons must not take a whole row); the form by the agent.
+- **Decision:** one button next to the date filter, on the calendar view only: it opens all months if all
+  are closed, otherwise it closes them (replaces the two icons of D-044). The first item of the grid holds
+  the search field and the filter chips, so that a new chip is seen. A list preview shows the frame about
+  one second in, as the server does: with two cameras the very first frame can be black.
+
 ## Ideas, not decided: voice control
 - Speech to text, then a language model that picks one command from a fixed list, then the app runs it through
   `domain`, as a button does. Start with search and filters; changes can be undone; deletion needs a confirmation on

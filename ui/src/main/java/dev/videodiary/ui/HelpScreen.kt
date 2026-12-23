@@ -52,7 +52,7 @@ private val helpSections = listOf(
         "Record. The recording starts at once.",
     "Three views" to "The app opens with Tags: a ball with every tag. Turn it with a finger, tap tags and then " +
         "Show videos. Calendar lists the months, closed at first; tap a month " +
-        "or use the expand all and collapse all icons to see the videos by week. By tag shows one folder per tag with the number of its videos; " +
+        "or use the icon at the top to open or close all months and see the videos by week. By tag shows one folder per tag with the number of its videos; " +
         "tap a folder to open or close it, and sort the folders by number or alphabet. The bar at the bottom " +
         "changes the view.",
     "Find" to "With several tags chosen you see the videos that have at least one of them. Tap a chosen tag again " +

@@ -110,6 +110,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import androidx.compose.ui.platform.LocalContext
+import coil.request.videoFrameMillis
+import coil.request.ImageRequest
 import dev.videodiary.domain.VideoNote
 import dev.videodiary.domain.TagCount
 import dev.videodiary.domain.Tags
@@ -162,6 +165,16 @@ fun LibraryScreen(
                 colors = skinTopBarColors(),
                 title = { Text("Video Diary", fontWeight = FontWeight.SemiBold) },
                 actions = {
+                    // One button for all months: it opens them if all are closed, and closes them otherwise.
+                    if (view == LibraryView.CALENDAR && state.weeks.isNotEmpty()) {
+                        val anyOpen = state.weeks.any { it.month.toString() in state.openMonths }
+                        IconButton(onClick = { onAllMonths(!anyOpen) }) {
+                            Icon(
+                                imageVector = if (anyOpen) Icons.Filled.UnfoldLess else Icons.Filled.UnfoldMore,
+                                contentDescription = if (anyOpen) "Collapse all" else "Expand all",
+                            )
+                        }
+                    }
                     IconButton(onClick = onOpenCalendar) {
                         Icon(Icons.Outlined.CalendarMonth, contentDescription = "Filter by date")
                     }
@@ -228,27 +241,23 @@ fun LibraryScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (hasServer) {
-                    item(key = "search", span = { GridItemSpan(maxLineSpan) }) {
-                        if (state.signedIn) {
-                            Box(Modifier.animateItem()) { SearchField(query, onQueryChange, state.searchFailed) }
-                        }
-                    }
-                }
-
-                // Only what filters the list is pinned here.
-                if (dayRange != null || selectedTags.isNotEmpty()) {
-                    item(key = "tags", span = { GridItemSpan(maxLineSpan) }) {
-                        LazyRow(
-                            modifier = Modifier.animateItem().padding(bottom = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            if (dayRange != null) {
-                                item { DateChip(dayRange, onClear = onClearDates) }
-                            }
-                            itemsIndexed(selectedTags, key = { _, tag -> tag }) { index, tag ->
-                                PopIn(delayMillis = index * 60, modifier = Modifier.animateItem()) {
-                                    TagChip(tag = tag, selected = true, onClick = { onToggleTag(tag) })
+                // Always the first item, also when empty: a list at the top then stays at the top, and what is added
+                // here is seen. Only what filters the list is pinned here.
+                item(key = "top", span = { GridItemSpan(maxLineSpan) }) {
+                    Column {
+                        if (hasServer && state.signedIn) SearchField(query, onQueryChange, state.searchFailed)
+                        if (dayRange != null || selectedTags.isNotEmpty()) {
+                            LazyRow(
+                                modifier = Modifier.padding(vertical = 4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                if (dayRange != null) {
+                                    item { DateChip(dayRange, onClear = onClearDates) }
+                                }
+                                itemsIndexed(selectedTags, key = { _, tag -> tag }) { index, tag ->
+                                    PopIn(delayMillis = index * 60, modifier = Modifier.animateItem()) {
+                                        TagChip(tag = tag, selected = true, onClick = { onToggleTag(tag) })
+                                    }
                                 }
                             }
                         }
@@ -269,21 +278,6 @@ fun LibraryScreen(
 
                 if (current == LibraryView.CALENDAR) {
                     val months = state.weeks.groupBy { it.month }
-                    if (months.isNotEmpty()) {
-                        item(key = "all months", span = { GridItemSpan(maxLineSpan) }) {
-                            Row(
-                                modifier = Modifier.animateItem().fillMaxWidth(),
-                                horizontalArrangement = Arrangement.End,
-                            ) {
-                                IconButton(onClick = { onAllMonths(true) }) {
-                                    Icon(Icons.Filled.UnfoldMore, contentDescription = "Expand all")
-                                }
-                                IconButton(onClick = { onAllMonths(false) }) {
-                                    Icon(Icons.Filled.UnfoldLess, contentDescription = "Collapse all")
-                                }
-                            }
-                        }
-                    }
                     months.entries.forEachIndexed { index, (month, weeks) ->
                         val open = month.toString() in state.openMonths
                         item(key = "month $month", span = { GridItemSpan(maxLineSpan) }) {
@@ -554,7 +548,11 @@ private fun NoteCard(
             .semantics(mergeDescendants = true) { contentDescription = "Note $label" },
     ) {
         AsyncImage(
-            model = image,
+            // From about a second in, as on the server: the very first frame of a recording can be black.
+            model = ImageRequest.Builder(LocalContext.current)
+                .data(image)
+                .videoFrameMillis(minOf(1000L, note.durationMs / 2))
+                .build(),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),
