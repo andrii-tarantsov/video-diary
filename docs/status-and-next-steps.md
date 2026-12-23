@@ -1,25 +1,47 @@
 # Status and next steps
 
-Written 2026-12-22, updated at the end of the same day. A new session starts here, then reads `decision-log.md`
-(D-001 to D-045). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md` and the memory notes.
+Written 2026-12-22, updated 2026-12-23 at the close of a session. A new session starts here, then reads
+`decision-log.md` (D-001 to D-045). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md`
+and the memory notes.
 
 ## Where to start
-**Goal now: an MVP the user can test on the phone (D-020).** It is deployed (D-024) and on the branch
-`feature/backend-mvp` (pull request 6). What is left:
+**Goal: an MVP the user tests on the phone (D-020).** It is deployed (D-024) and on the branch `feature/backend-mvp`
+(pull request 6, not merged). The user installs pre-release builds and reports what to change.
 
-1. The user installs the pre-release APK, signs in with Google, turns on transcripts and records a video.
-2. Check the upload, transcript and tags in the service logs; judge the quality on real recordings.
-3. The scheduled maintenance job ran successfully when started by hand (2026-12-22 00:54 UTC).
-4. Merge pull request 6 after the user approves the build.
-5. Go through the open decisions with the user, one at a time; record each answer in `decision-log.md`.
+- Latest build reported to the user: **45**
+  (https://github.com/andrii-tarantsov/video-diary/releases/download/pr-6-build-45/video-diary.apk). The user has not
+  commented on builds 43 to 45 except: the way out of full screen was not obvious (changed in 45, not confirmed).
+- Server: image `5db23bb` deployed on 2026-12-23 (API and worker), with migration V6 (more moods).
+- Merge only after the user approves the build.
+
+## Waiting for the user's answer
+| # | Question | Context |
+|---|---|---|
+| A | Second camera: build the variant "chosen before the recording starts", and record in telemetry whether the phone supports it? | D-045 and "Second camera" below |
+| B | The set of moods beyond the five: keep the twelve chosen by the agent, or all face emoji from Unicode's "Smileys & Emotion" group? Send mood as a text code or a number? | User: "we will think tomorrow"; D-043 |
+| C | Remove the row numbers `[0]`, `[1]` of the folder rows in the Cockpit look? | They are decoration only; the user is thinking |
+| D | Remove the heading "All tags (N)" on the Tags view? | It only shows the number of tags |
+| E | Exact location by default? | Now approximate; the instrument then shows 2 decimals |
+| F | Should a filter or search open the calendar months by itself? | Now closed (D-040) |
+
+## Second camera (picture in picture), state on 2026-12-23
+- CameraX writes both cameras into one file since 1.5.0 (composition mode). The app uses 1.4.1.
+- Switching it on during a running recording failed on the emulator; the persistent recording documentation only
+  describes a change from one camera to another. The code is not in the app (commit "Take the second camera out").
+- `ConcurrentCamera.setCompositionSettings` (1.7.0) changes the window after binding; nothing is documented about doing
+  this during a recording, and whether 1.7.0 builds with the current Android Gradle plugin is not checked.
+- Support depends on the phone and is checked at run time (`availableConcurrentCameraInfos`). No current statistic of
+  the share of phones was found: an unverified estimate of about 23% from 2022, and "under 10%" without a method in a
+  developer forum.
+- The user expects the official documentation to cover the exact scenario before any code is written.
 
 ## Planned
 - Open for discussion: start the upload after the user leaves the player screen (or after a delay); foreground
   upload; on-device transcription on Android.
 - Technical log of the app: admin page, "App log" (D-029).
 - iPhone app: try the built-in Speech framework for transcription first (D-028).
-- Picture-in-picture recording (user request, 2026-12-22): record the front and back cameras at the same time, one
-  in a large view and one in a small window, as in a video call, and let the user swap them. Feasibility not studied.
+- Picture-in-picture recording (user request, 2026-12-22, repeated 2026-12-23): see "Second camera" above.
+- Ideas the user asked to keep for later: voice control; more looks besides Classic and Cockpit; Quick Settings tile.
 
 ## Open decisions
 | # | Question | State and agent's recommendation |
@@ -41,7 +63,7 @@ The OpenAI key is in Secret Manager (`openai-api-key`). The Terraform state is l
 A Google Play developer account is needed later (subscriptions), an Apple developer account after that.
 
 ## State of the code
-- Pull request 5 (skeleton) is merged. Current work: branch `feature/backend-mvp`, decisions D-021 to D-027. Admin page at `<api_url>/admin` (D-026), mood (D-027).
+- Pull request 5 (skeleton) is merged. Current work: branch `feature/backend-mvp`, decisions D-021 to D-045. Admin page at `<api_url>/admin` (D-026), mood (D-027).
 - `backend/`: API and worker, see `backend/README.md`. Accounts, videos, resumable upload, playback, tags, changes feed,
   processing (audio, thumbnail, transcript, tags), search, account deletion, daily maintenance.
   Not implemented: plans, subscriptions and quotas (D-020), rate limiting, tag rename and merge, restore of a deleted
@@ -65,6 +87,8 @@ Google Cloud CLI, Terraform 1.17.3, ffmpeg 9.1. PDFs are built with reportlab. T
 ## Working agreements (user, 2026-12-22)
 - Format: research for the user to read is a PDF in `docs/research/`; decisions, the decision log and handoffs are Markdown.
   The backend design stays a PDF.
+- The user reads on the move and often dictates, so words arrive garbled: ask when unsure. Show pictures by opening them
+  in the browser pane or by a GitHub link; files sent to the chat were not visible to the user.
 - The user is impatient with long answers: act first, report briefly, ask one question at the end as its own paragraph.
 - Google Play and the Apple App Store are called "marketplace" in chat and documents; nothing Russian is mentioned anywhere.
 - Git: commit every change at once (user rule); `screenshots/` and `smoke-result.txt` are ignored local test output.
