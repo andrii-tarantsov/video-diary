@@ -35,6 +35,7 @@ class NoteViewModel(
                 return@launch
             }
             sync?.syncNow()
+            sync?.processRecording(id, liveText = null)
             onSaved(id)
             // A short recording can end before the position or the name of the place is known.
             if (location?.placeName == null) {

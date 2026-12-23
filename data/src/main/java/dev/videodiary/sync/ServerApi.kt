@@ -12,6 +12,9 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.asRequestBody
+import java.io.File
 import okhttp3.RequestBody.Companion.toRequestBody
 
 @Serializable
@@ -82,6 +85,40 @@ data class RemotePlayback(
 data class RemoteTranscript(val status: String, val text: String? = null)
 
 @Serializable
+data class RemoteSuggestedTag(val name: String, val confidence: Float)
+
+/** A transcript made on the phone, with tags and mood if the phone also asked the text model. */
+@Serializable
+data class RemoteAnalysis(
+    val transcript: String,
+    val language: String?,
+    val model: String,
+    val tags: List<RemoteSuggestedTag>? = null,
+    val mood: String? = null,
+)
+
+@Serializable
+data class RemoteAnalysisResult(
+    val video: RemoteVideo,
+    @SerialName("transcription_ms") val transcriptionMs: Long,
+    @SerialName("tags_ms") val tagsMs: Long,
+)
+
+@Serializable
+data class RemoteTaggingSetup(
+    val model: String,
+    val instructions: String,
+    val schema: String,
+    @SerialName("existing_tags") val existingTags: List<String>,
+)
+
+@Serializable
+data class RemoteAsk(val q: String, val embeddings: String)
+
+@Serializable
+data class RemoteAnswer(val answer: String? = null, val sources: List<String> = emptyList())
+
+@Serializable
 data class RemoteSearchHit(@SerialName("video_id") val videoId: String)
 
 @Serializable
@@ -141,6 +178,18 @@ class ServerApi(baseUrl: String, private val token: suspend () -> String) {
     suspend fun search(text: String): RemoteSearch =
         call("POST", "v1/search", json.encodeToString(mapOf("q" to text)), query = mapOf("limit" to "200"))
 
+    suspend fun sendAudio(id: String, audio: File): RemoteAnalysisResult = json.decodeFromString(
+        request("POST", "v1/videos/$id/audio", content = audio.asRequestBody("audio/mp4".toMediaType())),
+    )
+
+    suspend fun sendAnalysis(id: String, analysis: RemoteAnalysis): RemoteAnalysisResult =
+        call("POST", "v1/videos/$id/analysis", json.encodeToString(analysis))
+
+    suspend fun taggingSetup(): RemoteTaggingSetup = call("GET", "v1/tagging")
+
+    suspend fun ask(question: String, embeddings: String): RemoteAnswer =
+        call("POST", "v1/ask", json.encodeToString(RemoteAsk(question, embeddings)))
+
     suspend fun changes(since: String?): RemoteChanges =
         call("GET", "v1/changes", query = mapOf("limit" to "200", "since" to since))
 
@@ -164,12 +213,13 @@ class ServerApi(baseUrl: String, private val token: suspend () -> String) {
         body: String? = null,
         ifMatch: Int? = null,
         query: Map<String, String?> = emptyMap(),
+        content: RequestBody? = null,
     ): String {
         val url = base.newBuilder().addPathSegments(path)
         query.forEach { (name, value) -> if (value != null) url.addQueryParameter(name, value) }
         val request = Request.Builder().url(url.build())
             .header("Authorization", "Bearer ${token()}")
-            .method(method, body?.toRequestBody("application/json".toMediaType()))
+            .method(method, content ?: body?.toRequestBody("application/json".toMediaType()))
         if (ifMatch != null) request.header("If-Match", "\"$ifMatch\"")
         return withContext(Dispatchers.IO) {
             http.newCall(request.build()).execute().use { response ->

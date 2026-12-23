@@ -109,6 +109,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
 import coil.compose.AsyncImage
 import androidx.compose.ui.platform.LocalContext
 import coil.request.videoFrameMillis
@@ -133,6 +137,10 @@ fun LibraryScreen(
     onQueryChange: (String) -> Unit,
     /** Search exists only in a build with a server. */
     hasServer: Boolean,
+    asked: LibraryViewModel.Asked?,
+    onAsk: () -> Unit,
+    /** The note with this server id is opened. */
+    notesById: Map<String, VideoNote>,
     thumbnail: suspend (VideoNote) -> File?,
     onToggleTag: (String) -> Unit,
     view: LibraryView,
@@ -245,7 +253,10 @@ fun LibraryScreen(
                 // here is seen. Only what filters the list is pinned here.
                 item(key = "top", span = { GridItemSpan(maxLineSpan) }) {
                     Column {
-                        if (hasServer && state.signedIn) SearchField(query, onQueryChange, state.searchFailed)
+                        if (hasServer && state.signedIn) {
+                            SearchField(query, onQueryChange, state.searchFailed, onAsk)
+                            if (query.isNotBlank()) AnswerCard(asked, onAsk, notesById, onOpen)
+                        }
                         if (dayRange != null || selectedTags.isNotEmpty()) {
                             LazyRow(
                                 modifier = Modifier.padding(vertical = 4.dp),
@@ -445,14 +456,16 @@ private fun FolderRow(
 
 /** Searches in transcripts and tags on the server. */
 @Composable
-private fun SearchField(query: String, onChange: (String) -> Unit, failed: Boolean) {
+private fun SearchField(query: String, onChange: (String) -> Unit, failed: Boolean, onAsk: () -> Unit) {
     OutlinedTextField(
         value = query,
         onValueChange = { onChange(it.take(200)) },
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(50),
-        label = { Text("Search what you said") },
+        label = { Text("Search or ask") },
         singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { onAsk() }),
         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
         trailingIcon = {
             if (query.isNotEmpty()) {
@@ -468,6 +481,33 @@ private fun SearchField(query: String, onChange: (String) -> Unit, failed: Boole
             null
         },
     )
+}
+
+/** The button that asks the diary, and the answer with the recordings it rests on. */
+@Composable
+private fun AnswerCard(
+    asked: LibraryViewModel.Asked?,
+    onAsk: () -> Unit,
+    notesById: Map<String, VideoNote>,
+    onOpen: (VideoNote) -> Unit,
+) {
+    if (asked == null) {
+        TextButton(onClick = onAsk) { Text("Answer my question") }
+        return
+    }
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        when {
+            asked.busy -> Text("Looking through your diary…")
+            asked.failed -> Text("No answer. Check the connection and that AI processing is on.")
+            else -> {
+                val answer = asked.answer ?: return
+                Text(answer.text, style = MaterialTheme.typography.bodyLarge)
+                answer.sources.mapNotNull(notesById::get).forEach { note ->
+                    TextButton(onClick = { onOpen(note) }) { Text("From ${Tags.defaultTag(note.createdAt)}") }
+                }
+            }
+        }
+    }
 }
 
 @Composable

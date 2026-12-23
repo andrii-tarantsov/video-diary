@@ -1,6 +1,12 @@
 package dev.videodiary.sync
 
 import android.app.Activity
+import dev.videodiary.domain.DiaryAnswer
+import dev.videodiary.domain.Recognizer
+import dev.videodiary.domain.SearchModel
+import dev.videodiary.speech.PhoneSpeech
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.coroutineScope
@@ -67,6 +73,10 @@ class SyncController private constructor(
         onEvent = telemetry::log,
     )
     private val http = OkHttpClient()
+    private val speech = PhoneSpeech(context)
+    private val chatGpt = ChatGpt(context)
+    private val quick = QuickProcessing(context, settings, api, engine, speech, chatGpt, ::logEvent)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val mutex = Mutex()
 
     override val status: StateFlow<SyncStatus> = state
@@ -128,6 +138,29 @@ class SyncController private constructor(
 
     /** Ids of the notes in which the words are said or written, null if the server did not answer. */
     override suspend fun search(text: String): Set<String>? = orNull { api.search(text).items.map { it.videoId }.toSet() }
+
+    override val processingRuns: StateFlow<List<String>> get() = quick.runs
+
+    override fun processRecording(noteId: Long, liveText: String?) {
+        if (user.value == null) return
+        scope.launch {
+            // Not under the lock of the synchronisation: a long upload must not delay the tags.
+            quick.process(noteId, liveText)
+            request()
+        }
+    }
+
+    override suspend fun ask(question: String): DiaryAnswer? = orNull {
+        val result = api.ask(question, SearchModel.of(settings.searchModel.value).id)
+        DiaryAnswer(result.answer ?: "No recordings with a transcript yet.", result.sources)
+    }
+
+    override val chatGptSignedIn: StateFlow<Boolean> get() = chatGpt.signedIn
+    override suspend fun signInChatGpt(host: Any): String? = chatGpt.signIn(host as Activity)
+    override fun signOutChatGpt() = chatGpt.signOut()
+
+    override suspend fun prepareRecognizer(): String =
+        speech.prepare(Recognizer.of(settings.recognizer.value), settings.speechLanguage.value)
 
     /** Asks the server to repeat the steps that are not done, for example after AI processing was turned on. */
     override suspend fun reprocess(uuid: String) {

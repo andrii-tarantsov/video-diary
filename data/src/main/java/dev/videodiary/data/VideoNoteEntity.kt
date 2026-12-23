@@ -100,6 +100,9 @@ interface SyncDao {
     )
     suspend fun unsynced(): List<VideoNoteEntity>
 
+    @Query("SELECT * FROM video_notes WHERE id = :id AND deletedAt IS NULL")
+    suspend fun byId(id: Long): VideoNoteEntity?
+
     @Query("SELECT * FROM video_notes WHERE uuid = :uuid")
     suspend fun find(uuid: String): VideoNoteEntity?
 

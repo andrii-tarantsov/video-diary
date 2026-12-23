@@ -75,6 +75,8 @@ fun SettingsScreen(
     onAddWidget: () -> Boolean,
     location: LocationSettings,
     autoRecord: AutoRecordSetting,
+    /** Null in a build without a server. */
+    processing: ProcessingSettings?,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -102,6 +104,7 @@ fun SettingsScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
             SyncSection(account, actions)
+            processing?.let { ProcessingSection(it) }
             LocationSection(location)
             Text("Quick recording", style = MaterialTheme.typography.titleMedium)
             Row(

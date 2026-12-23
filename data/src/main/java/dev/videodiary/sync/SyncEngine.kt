@@ -78,6 +78,19 @@ class SyncEngine(
         return SyncResult(uploadsWaiting = waiting, processing = pull())
     }
 
+    /** Makes the server record of a note without waiting for its file. Returns null if the note is gone. */
+    suspend fun register(id: Long): VideoNoteEntity? {
+        val note = dao.byId(id) ?: return null
+        if (note.remoteId == null) adopt(note, create(note, File(note.filePath)), base = Tags.decode(note.tags))
+        return dao.find(note.uuid)
+    }
+
+    /** Takes over results that the server returned outside a synchronisation. */
+    suspend fun take(uuid: String, video: RemoteVideo) {
+        val note = dao.find(uuid) ?: return
+        adopt(note, video, base = Tags.decode(note.syncedTags))
+    }
+
     /** Returns false if the video file still has to be uploaded. */
     private suspend fun push(note: VideoNoteEntity, uploadsAllowed: Boolean): Boolean {
         val file = File(note.filePath)

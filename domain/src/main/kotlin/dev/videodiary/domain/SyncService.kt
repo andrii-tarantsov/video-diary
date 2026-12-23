@@ -51,6 +51,23 @@ interface SyncService {
     /** Ids of the notes in which the words are said or written, null if the server did not answer. */
     suspend fun search(text: String): Set<String>?
 
+    /** Makes text, tags and mood of a new recording in the way chosen in the settings. */
+    fun processRecording(noteId: Long, liveText: String?)
+
+    /** How long the recent recordings took until their tags, newest first, for comparing the ways. */
+    val processingRuns: StateFlow<List<String>>
+
+    /** Answer to a question about the diary, null if the server did not answer. */
+    suspend fun ask(question: String): DiaryAnswer?
+
+    /** Signed in with ChatGPT for way E. [host] is the screen that can open the browser. */
+    val chatGptSignedIn: StateFlow<Boolean>
+    suspend fun signInChatGpt(host: Any): String?
+    fun signOutChatGpt()
+
+    /** Downloads what the recognizer on the phone needs and reports its state. */
+    suspend fun prepareRecognizer(): String
+
     /** Asks the server to repeat the steps that are not done. */
     suspend fun reprocess(uuid: String)
 

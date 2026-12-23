@@ -7,6 +7,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.videodiary.domain.DiaryAnswer
+import kotlinx.coroutines.launch
 import dev.videodiary.domain.NoteRepository
 import dev.videodiary.domain.SyncService
 import dev.videodiary.domain.TagCount
@@ -154,7 +156,26 @@ class LibraryViewModel(
         saved[OPEN] = ArrayList(if (folder in open) open - folder else open + folder)
     }
 
+    /** Answer to the text of the search field; [busy] while the server works. */
+    data class Asked(val busy: Boolean = false, val answer: DiaryAnswer? = null, val failed: Boolean = false)
+
+    var asked by mutableStateOf<Asked?>(null)
+        private set
+
+    fun ask() {
+        val service = sync ?: return
+        val question = query.trim()
+        if (question.isEmpty()) return
+        asked = Asked(busy = true)
+        viewModelScope.launch {
+            val answer = service.ask(question)
+            // The question was changed meanwhile.
+            if (query.trim() == question) asked = Asked(answer = answer, failed = answer == null)
+        }
+    }
+
     fun onQueryChange(text: String) {
+        asked = null
         query = text
         saved[QUERY] = text
     }

@@ -22,6 +22,16 @@ interface SettingsRepository {
     val autoRecord: StateFlow<Boolean>
     fun setAutoRecord(value: Boolean)
 
+    /** Names of [ProcessingMode] and [Recognizer], a language tag, and the id of a [SearchModel]. */
+    val processingMode: StateFlow<String?>
+    fun setProcessingMode(name: String)
+    val recognizer: StateFlow<String?>
+    fun setRecognizer(name: String)
+    val speechLanguage: StateFlow<String>
+    fun setSpeechLanguage(tag: String)
+    val searchModel: StateFlow<String?>
+    fun setSearchModel(id: String)
+
     /** Record with the front and the back camera at the same time, on phones that can. */
     val twoCameras: StateFlow<Boolean>
     fun setTwoCameras(value: Boolean)

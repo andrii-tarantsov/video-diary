@@ -60,6 +60,7 @@ fun DiaryApp(
     location: LocationSettings,
     twoCameras: TwoCameraSetting,
     autoRecord: AutoRecordSetting,
+    processing: ProcessingSettings?,
 ) {
     val context = LocalContext.current
     val notes by notesModel.notes.collectAsStateWithLifecycle()
@@ -113,6 +114,9 @@ fun DiaryApp(
                 query = library.query,
                 onQueryChange = library::onQueryChange,
                 hasServer = accountState != null,
+                asked = library.asked,
+                onAsk = library::ask,
+                notesById = notes.associateBy { it.uuid },
                 thumbnail = library::thumbnail,
                 onToggleTag = library::toggleTag,
                 view = view,
@@ -160,6 +164,7 @@ fun DiaryApp(
             onAddWidget = onAddWidget,
             location = location,
             autoRecord = autoRecord,
+            processing = processing,
             onBack = { screen = Screen.Library },
         )
         }

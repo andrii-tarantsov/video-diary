@@ -1,5 +1,7 @@
 package dev.videodiary.data
 
+import dev.videodiary.domain.SPEECH_LANGUAGES
+
 import android.content.Context
 import dev.videodiary.domain.SettingsRepository
 import dev.videodiary.sync.SyncMemory
@@ -50,6 +52,36 @@ class SettingsStore(context: Context) : SyncMemory, SettingsRepository {
         autoRecordState.value = value
     }
 
+    private fun stored(key: String) = MutableStateFlow(prefs.getString(key, null))
+
+    private val processingModeState = stored(KEY_PROCESSING_MODE)
+    override val processingMode: StateFlow<String?> = processingModeState
+    override fun setProcessingMode(name: String) {
+        prefs.edit().putString(KEY_PROCESSING_MODE, name).apply()
+        processingModeState.value = name
+    }
+
+    private val recognizerState = stored(KEY_RECOGNIZER)
+    override val recognizer: StateFlow<String?> = recognizerState
+    override fun setRecognizer(name: String) {
+        prefs.edit().putString(KEY_RECOGNIZER, name).apply()
+        recognizerState.value = name
+    }
+
+    private val speechLanguageState = MutableStateFlow(prefs.getString(KEY_SPEECH_LANGUAGE, null) ?: SPEECH_LANGUAGES[0])
+    override val speechLanguage: StateFlow<String> = speechLanguageState
+    override fun setSpeechLanguage(tag: String) {
+        prefs.edit().putString(KEY_SPEECH_LANGUAGE, tag).apply()
+        speechLanguageState.value = tag
+    }
+
+    private val searchModelState = stored(KEY_SEARCH_MODEL)
+    override val searchModel: StateFlow<String?> = searchModelState
+    override fun setSearchModel(id: String) {
+        prefs.edit().putString(KEY_SEARCH_MODEL, id).apply()
+        searchModelState.value = id
+    }
+
     private val twoCamerasState = MutableStateFlow(prefs.getBoolean(KEY_TWO_CAMERAS, false))
     override val twoCameras: StateFlow<Boolean> = twoCamerasState
 
@@ -98,6 +130,10 @@ class SettingsStore(context: Context) : SyncMemory, SettingsRepository {
         const val KEY_EXACT_LOCATION = "exact_location"
         const val KEY_LOCATION_ASKED = "location_asked"
         const val KEY_AUTO_RECORD = "auto_record"
+        const val KEY_PROCESSING_MODE = "processing_mode"
+        const val KEY_RECOGNIZER = "recognizer"
+        const val KEY_SPEECH_LANGUAGE = "speech_language"
+        const val KEY_SEARCH_MODEL = "search_model"
         const val KEY_TWO_CAMERAS = "two_cameras"
         const val KEY_WINDOW_X = "window_x"
         const val KEY_WINDOW_Y = "window_y"
