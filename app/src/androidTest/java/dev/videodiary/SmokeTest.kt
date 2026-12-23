@@ -224,6 +224,46 @@ class SmokeTest {
         }
     }
 
+    /** Both cameras at once: the mode is switched on, then a recording is made with it. */
+    @Test
+    fun recordsWithTwoCameras() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val intent = Intent(context, MainActivity::class.java).setAction(ACTION_RECORD)
+        ActivityScenario.launch<MainActivity>(intent).use {
+            waitFor(By.desc("Stop recording"))
+            SystemClock.sleep(3_000)
+            // The running recording keeps its one camera; the choice is for the next one.
+            waitFor(By.desc("Two cameras")).click()
+            waitFor(By.desc("Stop recording")).click()
+            deleteSaved()
+            waitFor(By.desc("Record")).click()
+            waitFor(By.desc("Stop recording"))
+            waitFor(By.text("2 CAM ON"))
+            // Cameras that run together cannot be switched.
+            assertFalse(device.hasObject(By.desc("Switch camera")))
+            SystemClock.sleep(4_000)
+            screenshot("10-two-cameras")
+            waitFor(By.desc("Stop recording")).click()
+            waitFor(By.text("Saved"))
+            SystemClock.sleep(1_500)
+            screenshot("10b-two-cameras-saved")
+            deleteSaved()
+            // Back to one camera, so that the other tests start as usual.
+            waitFor(By.desc("Record")).click()
+            waitFor(By.desc("Stop recording"))
+            SystemClock.sleep(2_000)
+            waitFor(By.desc("Two cameras")).click()
+            waitFor(By.desc("Stop recording")).click()
+            deleteSaved()
+        }
+    }
+
+    private fun deleteSaved() {
+        waitFor(By.desc("Delete")).click()
+        waitFor(By.text("Delete")).click()
+        waitFor(By.desc("Record"))
+    }
+
     /** Picks a look in the settings and returns to the list. */
     private fun chooseLook(name: String) {
         waitFor(By.desc("Settings")).click()

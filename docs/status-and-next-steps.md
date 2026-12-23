@@ -1,7 +1,7 @@
 # Status and next steps
 
 Written 2026-12-22, updated 2026-12-23 at the close of a session. A new session starts here, then reads
-`decision-log.md` (D-001 to D-049). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md`
+`decision-log.md` (D-001 to D-050). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md`
 and the memory notes.
 
 ## Where to start
@@ -17,29 +17,20 @@ and the memory notes.
 ## Waiting for the user's answer
 | # | Question | Context |
 |---|---|---|
-| A | Second camera: build the variant "chosen before the recording starts", and record in telemetry whether the phone supports it? | D-045 and "Second camera" below |
 | B | The set of moods beyond the five: keep the twelve chosen by the agent, or all face emoji from Unicode's "Smileys & Emotion" group? Send mood as a text code or a number? | User: "we will think tomorrow"; D-043 |
 | C | Remove the row numbers `[0]`, `[1]` of the folder rows in the Cockpit look? | They are decoration only; the user is thinking |
 | D | Remove the heading "All tags (N)" on the Tags view? | It only shows the number of tags |
 | E | Exact location by default? | Now approximate; the instrument then shows 2 decimals |
 | F | Should a filter or search open the calendar months by itself? | Now closed (D-040) |
 
-## Second camera (picture in picture), state on 2026-12-23
-- CameraX writes both cameras into one file since 1.5.0 (composition mode). The app uses 1.4.1.
-- Switching it on during a running recording failed on the emulator; the persistent recording documentation only
-  describes a change from one camera to another. The code is not in the app (commit "Take the second camera out").
-- `ConcurrentCamera.setCompositionSettings` (1.7.0) changes the window after binding; nothing is documented about doing
-  this during a recording, and whether 1.7.0 builds with the current Android Gradle plugin is not checked.
-- Support depends on the phone and is checked at run time (`availableConcurrentCameraInfos`). No current statistic of
-  the share of phones was found: an unverified estimate of about 23% from 2022, and "under 10%" without a method in a
-  developer forum.
-- The user expects the official documentation to cover the exact scenario before any code is written.
+## Second camera (picture in picture)
+- Implemented (D-050), verified on the emulator only. To check on the phone (Pixel 10a): whether "2 CAM" is
+  available, the position of the window, sound, and the orientation of both pictures.
 
 ## Planned
 - Open for discussion: start the upload after the user leaves the player screen (or after a delay); foreground
   upload; on-device transcription on Android.
 - iPhone app: try the built-in Speech framework for transcription first (D-028).
-- Picture-in-picture recording (user request, 2026-12-22, repeated 2026-12-23): see "Second camera" above.
 - Ideas the user asked to keep for later: voice control; more looks besides Classic and Cockpit; Quick Settings tile.
 
 ## Open decisions

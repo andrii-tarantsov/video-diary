@@ -8,6 +8,8 @@ is planned (D-012); the current stage is an MVP (D-020).
 Recording
 - One tap on Record opens the front camera and starts recording; a home screen widget and an app shortcut do the same.
 - Pause and switching between the front and back camera while recording; a blinking REC indicator.
+- Picture in picture on phones that can run both cameras at once: the back camera in a small window of
+  the same video file. Switched on with "2 CAM" on the recording screen, from the next recording.
 - A recording is saved as soon as it stops, including when it is interrupted.
 - Screen and video orientation follow the way the phone is held.
 - The place of each recording is saved if permitted, rounded to about 1 km unless "Exact location" is on.

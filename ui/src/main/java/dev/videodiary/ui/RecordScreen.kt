@@ -62,6 +62,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,10 +86,14 @@ import java.io.File
 
 private val PERMISSIONS = arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
 
+/** The remembered choice to record with both cameras at once. */
+class TwoCameraSetting(val enabled: Boolean, val onChange: (Boolean) -> Unit)
+
 @Composable
 fun RecordScreen(
     camera: (Context) -> CameraController,
     location: LocationSettings,
+    twoCameras: TwoCameraSetting,
     /** The number of the video being recorded. */
     logNumber: Int,
     onClose: () -> Unit,
@@ -137,6 +143,7 @@ fun RecordScreen(
             mayStart = !asking,
             exactLocation = location.exact,
             logNumber = logNumber,
+            twoCameras = twoCameras,
             onClose = onClose,
             onRecorded = onRecorded,
         )
@@ -188,6 +195,7 @@ private fun CameraView(
     mayStart: Boolean,
     exactLocation: Boolean,
     logNumber: Int,
+    twoCameras: TwoCameraSetting,
     onClose: () -> Unit,
     onRecorded: (File, Long, GeoPoint?, Flow<GeoPoint>) -> Unit,
 ) {
@@ -207,7 +215,11 @@ private fun CameraView(
         if (mayStart) locationPoints(context, exactLocation).collect { place = it }
     }
 
-    LaunchedEffect(Unit) { controller.open(lifecycleOwner, previewView.surfaceProvider) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) { controller.open(lifecycleOwner, previewView.surfaceProvider, twoCameras.enabled) }
+    LaunchedEffect(state.dualFailed) {
+        if (state.dualFailed) Toast.makeText(context, "Could not open both cameras", Toast.LENGTH_LONG).show()
+    }
 
     // The screen must not turn off while the user is talking to the camera.
     DisposableEffect(view) {
@@ -233,6 +245,22 @@ private fun CameraView(
     }
 
     fun stopRecording() = controller.stop()
+
+    // The mode is chosen before a recording: a running one keeps the cameras it started with.
+    fun toggleTwoCameras() {
+        if (!state.dualSupported) {
+            Toast.makeText(context, "This phone cannot record with two cameras at once", Toast.LENGTH_LONG).show()
+            return
+        }
+        val enabled = !twoCameras.enabled
+        twoCameras.onChange(enabled)
+        if (isRecording) {
+            val text = if (enabled) "Two cameras from the next recording" else "One camera from the next recording"
+            Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+        } else {
+            scope.launch { controller.open(lifecycleOwner, previewView.surfaceProvider, enabled) }
+        }
+    }
 
     // One tap: the recording starts as soon as the camera is ready.
     LaunchedEffect(state.ready, mayStart) {
@@ -265,6 +293,8 @@ private fun CameraView(
                 onRecord = { if (isRecording) stopRecording() else startRecording() },
                 onPause = { if (state.paused) controller.resume() else controller.pause() },
                 onSwitch = { controller.switchCamera(lifecycleOwner) },
+                twoCameras = twoCameras.enabled,
+                onTwoCameras = { toggleTwoCameras() },
             )
         }
 
@@ -284,6 +314,8 @@ private fun CameraView(
                     )
                 }
                 Spacer(Modifier.weight(1f))
+                TwoCameraButton(twoCameras.enabled, state.dualSupported) { toggleTwoCameras() }
+                Spacer(Modifier.width(8.dp))
                 if (isRecording) {
                     Surface(
                         shape = skinShape(RoundedCornerShape(50)),
@@ -394,6 +426,29 @@ private fun CameraView(
                 )
             }
         }
+    }
+}
+
+/** The switch of the two-camera mode in the upper bar. */
+@Composable
+private fun TwoCameraButton(enabled: Boolean, supported: Boolean, onClick: () -> Unit) {
+    Surface(
+        modifier = Modifier
+            .alpha(if (supported) 1f else 0.4f)
+            .clip(RoundedCornerShape(50))
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = "Two cameras" },
+        shape = RoundedCornerShape(50),
+        color = if (enabled && supported) Color.White else Color.Black.copy(alpha = 0.5f),
+    ) {
+        Text(
+            text = if (enabled && supported) "2 CAM ON" else "2 CAM OFF",
+            color = if (enabled && supported) Color.Black else Color.White,
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        )
     }
 }
 

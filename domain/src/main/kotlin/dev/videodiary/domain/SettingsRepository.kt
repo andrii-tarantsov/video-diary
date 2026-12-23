@@ -18,6 +18,10 @@ interface SettingsRepository {
     val exactLocation: StateFlow<Boolean>
     fun setExactLocation(value: Boolean)
 
+    /** Record with the front and the back camera at the same time, on phones that can. */
+    val twoCameras: StateFlow<Boolean>
+    fun setTwoCameras(value: Boolean)
+
     /** The permission for the location is asked for once without the user's request. */
     var locationAsked: Boolean
 }

@@ -419,6 +419,16 @@ Each layer is a Gradle module, so a dependency in the wrong direction does not c
 - **Why:** no reason was given.
 - **Consequences:** the design, the research and this log are readable by anyone.
 
+## D-050. Picture in picture: the mode is chosen before the recording (2026-12-23, accepted)
+- **Decided by:** user ("record with two cameras at once, picture in picture"); the details by the agent.
+- **Decision:** CameraX 1.5.3 composition mode, both cameras bound before the recording starts, as in the
+  reference of `CompositionSettings`. The switch is on the recording screen, is remembered and applies from
+  the next recording (during a running one). No camera switching in this mode. The window is 30% of the
+  picture, upper left. Each opening of the camera logs `dual_supported` in the technical log.
+- **Why:** this scenario is documented. Changing the cameras of a running recording failed (D-045).
+- **Alternatives:** CameraX 1.7.0 with both cameras always open and the window shown or hidden (needs
+  compileSdk 36 and a newer Android Gradle plugin; behaviour during a recording is not documented).
+
 ## Ideas, not decided: voice control
 - Speech to text, then a language model that picks one command from a fixed list, then the app runs it through
   `domain`, as a button does. Start with search and filters; changes can be undone; deletion needs a confirmation on

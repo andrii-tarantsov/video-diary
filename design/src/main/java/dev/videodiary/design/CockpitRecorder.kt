@@ -87,11 +87,14 @@ fun CockpitRecorder(
     onRecord: () -> Unit,
     onPause: () -> Unit,
     onSwitch: () -> Unit,
+    twoCameras: Boolean,
+    dualSupported: Boolean,
+    onTwoCameras: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
         Sight(readouts.levels.lastOrNull() ?: 0f)
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 12.dp, vertical = 8.dp)) {
-            TopPanel(readouts, recording, paused, onBack)
+            TopPanel(readouts, recording, paused, onBack, twoCameras, dualSupported, onTwoCameras)
             Spacer(Modifier.weight(1f))
             VoiceWave(readouts.levels)
             Spacer(Modifier.height(8.dp))
@@ -120,7 +123,15 @@ private fun Readout(text: String, color: Color = Text1, size: Int = 12, modifier
 }
 
 @Composable
-private fun TopPanel(readouts: RecorderReadouts, recording: Boolean, paused: Boolean, onBack: () -> Unit) {
+private fun TopPanel(
+    readouts: RecorderReadouts,
+    recording: Boolean,
+    paused: Boolean,
+    onBack: () -> Unit,
+    twoCameras: Boolean,
+    dualSupported: Boolean,
+    onTwoCameras: () -> Unit,
+) {
     Column(Modifier.fillMaxWidth().glass().padding(horizontal = 12.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -152,6 +163,19 @@ private fun TopPanel(readouts: RecorderReadouts, recording: Boolean, paused: Boo
             )
             Spacer(Modifier.width(10.dp))
             Readout(readouts.timer, Text1, 24)
+            Spacer(Modifier.weight(1f))
+            val chip = CutCornerShape(6.dp)
+            Box(
+                modifier = Modifier
+                    .alpha(if (dualSupported) 1f else 0.4f)
+                    .clip(chip)
+                    .border(1.5.dp, if (twoCameras) Warm else Line.copy(alpha = 0.8f), chip)
+                    .clickable(onClick = onTwoCameras)
+                    .semantics { contentDescription = "Two cameras" }
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+            ) {
+                Readout(if (twoCameras) "2CAM ON" else "2CAM OFF", if (twoCameras) Warm else Line)
+            }
         }
         Spacer(Modifier.height(6.dp))
         Box(Modifier.fillMaxWidth().height(1.dp).background(Line.copy(alpha = 0.35f)))

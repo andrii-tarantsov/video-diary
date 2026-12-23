@@ -58,6 +58,7 @@ fun DiaryApp(
     onAddWidget: () -> Boolean,
     recordRequests: Int,
     location: LocationSettings,
+    twoCameras: TwoCameraSetting,
 ) {
     val context = LocalContext.current
     val notes by notesModel.notes.collectAsStateWithLifecycle()
@@ -158,6 +159,7 @@ fun DiaryApp(
         Screen.Record -> RecordScreen(
             camera = camera,
             location = location,
+            twoCameras = twoCameras,
             logNumber = notes.size + 1,
             onClose = { screen = Screen.Library },
             onRecorded = { file, createdAt, place, later ->

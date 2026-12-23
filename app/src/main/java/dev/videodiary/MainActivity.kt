@@ -19,6 +19,7 @@ import dev.videodiary.ui.AccountViewModel
 import dev.videodiary.ui.LibraryViewModel
 import dev.videodiary.ui.LocationSettings
 import dev.videodiary.ui.NoteViewModel
+import dev.videodiary.ui.TwoCameraSetting
 import dev.videodiary.capture.CameraController
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -44,6 +45,7 @@ class MainActivity : ComponentActivity() {
             val themeName by container.settings.theme.collectAsStateWithLifecycle()
             val backgroundName by container.settings.background.collectAsStateWithLifecycle()
             val exactLocation by container.settings.exactLocation.collectAsStateWithLifecycle()
+            val twoCameras by container.settings.twoCameras.collectAsStateWithLifecycle()
             val theme = ColorTheme.of(themeName)
             val skinName by container.settings.skin.collectAsStateWithLifecycle()
             val skin = Skin.of(skinName)
@@ -75,7 +77,12 @@ class MainActivity : ComponentActivity() {
                     library = library,
                     notesModel = notes,
                     account = account,
-                    camera = { context -> CameraController(context, container.videosDir) },
+                    camera = { context ->
+                        CameraController(context, container.videosDir) { name, detail ->
+                            container.sync?.logEvent(name, detail)
+                        }
+                    },
+                    twoCameras = TwoCameraSetting(twoCameras, container.settings::setTwoCameras),
                     skin = skin,
                     onSkinChange = { container.settings.setSkin(it.name) },
                     theme = theme,

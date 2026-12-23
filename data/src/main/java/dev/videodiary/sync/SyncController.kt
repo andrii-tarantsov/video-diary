@@ -182,6 +182,9 @@ class SyncController private constructor(
         WorkManager.getInstance(context).enqueueUniqueWork(name, policy, request)
     }
 
+    /** Adds a technical event of another part of the app. It is sent with the next synchronisation. */
+    fun logEvent(name: String, detail: String) = telemetry.log(name, detail = detail)
+
     /** Technical events of this phone, for sharing with the developer. */
     override fun technicalLog(): String = telemetry.history()
 
