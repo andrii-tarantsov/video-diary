@@ -31,6 +31,7 @@ kotlin { jvmToolchain(17) }
 dependencies {
     api(project(":domain"))
     implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
 
     // Local storage
     implementation("androidx.room:room-runtime:2.7.2")
