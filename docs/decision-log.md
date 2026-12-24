@@ -551,3 +551,10 @@ implemented now.
 - Details (the agent): the geocoder's locality, else sub-admin area (district), else admin area (province). The tag
   is added once and can be removed; recordings made earlier are not changed. The shade is 25 % black instead of
   60 %; it is there so that the white buttons stay visible on a light picture.
+
+## D-064: Noise reduction with RNNoise, switchable (2026-12-24)
+- Decision (the user): add a noise reduction library and compare recordings with and without it.
+- Details (the agent): RNNoise 0.2 (BSD) with the model of its release, built with NDK 30.0.16248370 and CMake
+  4.4.5, as a CameraX `AudioProcessor` before the encoder; the recorder records at 48 kHz, which RNNoise requires.
+  "Reduce noise" in Settings, off by default. The speech recognizer of the phone gets the cleaned sound.
+- Reason: the CameraX recorder has no setting for the audio source or for noise suppression.

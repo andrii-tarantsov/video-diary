@@ -50,6 +50,10 @@ class SmokeTest {
 
             waitFor(By.desc("Settings")).click()
             waitFor(By.text("Theme"))
+            // The recordings of this test are made with the noise reduction.
+            if (!device.hasObject(By.text("Reduce noise"))) swipeUp()
+            waitFor(By.text("Reduce noise")).click()
+            if (!device.hasObject(By.text("Ocean"))) swipeUp()
             waitFor(By.text("Ocean")).click()
             SystemClock.sleep(500)
             screenshot("1c-settings")
@@ -327,6 +331,12 @@ class SmokeTest {
         if (found == null) screenshot("failure")
         assertNotNull("Not found on screen: $selector", found)
         return found!!
+    }
+
+    private fun swipeUp() {
+        device.swipe(500, 1700, 500, 900, 100)
+        // A tap while the list still moves only stops it.
+        Thread.sleep(2_000)
     }
 
     private fun screenshot(name: String) {

@@ -64,6 +64,7 @@ fun DiaryApp(
     location: LocationSettings,
     twoCameras: TwoCameraSetting,
     autoRecord: AutoRecordSetting,
+    noise: NoiseSetting,
     processing: ProcessingSettings?,
     /** A technical event of the screens, without diary content. */
     onEvent: (String, String) -> Unit,
@@ -183,6 +184,7 @@ fun DiaryApp(
             onAddWidget = onAddWidget,
             location = location,
             autoRecord = autoRecord,
+            noise = noise,
             processing = processing,
             onBack = { screen = Screen.Library },
         )

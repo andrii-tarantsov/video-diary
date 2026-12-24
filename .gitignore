@@ -21,3 +21,4 @@ docs/design/cockpit/record-hud/originals/
 
 # Written by google-github-actions/auth
 gha-creds-*.json
+.cxx/

@@ -104,12 +104,12 @@ class SyncController private constructor(
         // Every setting at the start and after each change, so that a report tells how the app was set up.
         val names = listOf(
             "way", "recognizer", "language", "search_model", "developer", "two_cameras", "auto_record",
-            "exact_location", "wifi_only", "skin", "theme", "background",
+            "exact_location", "wifi_only", "skin", "theme", "background", "noise_reduction",
         )
         val values = listOf<Flow<Any?>>(
             settings.processingMode, settings.recognizer, settings.speechLanguage, settings.searchModel,
             settings.developerMode, settings.twoCameras, settings.autoRecord, settings.exactLocation,
-            settings.wifiOnly, settings.skin, settings.theme, settings.background,
+            settings.wifiOnly, settings.skin, settings.theme, settings.background, settings.noiseReduction,
         )
         scope.launch {
             combine(values) { now -> names.indices.joinToString(" ") { "${names[it]}=${now[it]}" } }

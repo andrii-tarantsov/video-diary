@@ -75,6 +75,7 @@ fun SettingsScreen(
     onAddWidget: () -> Boolean,
     location: LocationSettings,
     autoRecord: AutoRecordSetting,
+    noise: NoiseSetting,
     /** Null in a build without a server. */
     processing: ProcessingSettings?,
     onBack: () -> Unit,
@@ -129,6 +130,23 @@ fun SettingsScreen(
                     Toast.makeText(context, "Add the widget from the home screen", Toast.LENGTH_LONG).show()
                 }
             }) { Text("Add record button to home screen") }
+            Text("Sound", style = MaterialTheme.typography.titleMedium)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(value = noise.enabled, role = Role.Switch, onValueChange = noise.onChange)
+                    .padding(vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Reduce noise", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        "Removes street and room noise while recording (RNNoise).",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                Switch(checked = noise.enabled, onCheckedChange = null)
+            }
             Text("Look", style = MaterialTheme.typography.titleMedium)
             Skin.values().forEach { skin ->
                 Row(

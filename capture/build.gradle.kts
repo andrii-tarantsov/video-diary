@@ -7,6 +7,14 @@ android {
     namespace = "dev.videodiary.capture"
     compileSdk = 37
     defaultConfig { minSdk = 26 }
+    // The noise reduction is a C library (src/main/cpp).
+    ndkVersion = "30.0.16248370"
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "4.4.5"
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

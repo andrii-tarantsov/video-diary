@@ -60,6 +60,14 @@ class SettingsStore(context: Context) : SyncMemory, SettingsRepository {
         developerModeState.value = value
     }
 
+    private val noiseReductionState = MutableStateFlow(prefs.getBoolean(KEY_NOISE, false))
+    override val noiseReduction: StateFlow<Boolean> = noiseReductionState
+
+    override fun setNoiseReduction(value: Boolean) {
+        prefs.edit().putBoolean(KEY_NOISE, value).apply()
+        noiseReductionState.value = value
+    }
+
     private fun stored(key: String) = MutableStateFlow(prefs.getString(key, null))
 
     private val processingModeState = stored(KEY_PROCESSING_MODE)
@@ -138,6 +146,7 @@ class SettingsStore(context: Context) : SyncMemory, SettingsRepository {
         const val KEY_EXACT_LOCATION = "exact_location"
         const val KEY_LOCATION_ASKED = "location_asked"
         const val KEY_AUTO_RECORD = "auto_record"
+        const val KEY_NOISE = "noise_reduction"
         const val KEY_DEVELOPER = "developer_mode"
         const val KEY_PROCESSING_MODE = "processing_mode"
         const val KEY_RECOGNIZER = "recognizer"

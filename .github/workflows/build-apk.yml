@@ -36,7 +36,7 @@ jobs:
           # The runner already has the SDK, but sdkmanager is not on PATH, so call it by path.
           SDKMANAGER="$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -n 1)"
           yes | "$SDKMANAGER" --licenses > /dev/null || true
-          "$SDKMANAGER" --install "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
+          "$SDKMANAGER" --install "platforms;android-37.0" "build-tools;36.0.0" "ndk;30.0.16248370" "cmake;4.4.5" > /dev/null
 
       # Keeps the same debug key across builds, so that an update installs over an older build.
       - name: Cache debug signing key

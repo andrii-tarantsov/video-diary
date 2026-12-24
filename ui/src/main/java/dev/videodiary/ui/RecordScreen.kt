@@ -95,6 +95,12 @@ import androidx.compose.foundation.gestures.detectDragGestures
 
 private val PERMISSIONS = arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
 
+/** Whether noise is removed from the sound of a recording. */
+class NoiseSetting(
+    val enabled: Boolean,
+    val onChange: (Boolean) -> Unit,
+)
+
 /** Whether the record screen starts recording by itself when it is opened from the app. */
 class AutoRecordSetting(
     val enabled: Boolean,

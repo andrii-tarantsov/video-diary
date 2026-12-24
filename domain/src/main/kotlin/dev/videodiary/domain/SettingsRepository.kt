@@ -26,6 +26,10 @@ interface SettingsRepository {
     val developerMode: StateFlow<Boolean>
     fun setDeveloperMode(value: Boolean)
 
+    /** Remove noise from the sound while recording. */
+    val noiseReduction: StateFlow<Boolean>
+    fun setNoiseReduction(value: Boolean)
+
     /** Names of [ProcessingMode] and [Recognizer], a language tag, and the id of a [SearchModel]. */
     val processingMode: StateFlow<String?>
     fun setProcessingMode(name: String)

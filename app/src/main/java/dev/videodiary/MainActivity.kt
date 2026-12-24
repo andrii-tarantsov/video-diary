@@ -24,6 +24,7 @@ import dev.videodiary.ui.LibraryViewModel
 import dev.videodiary.ui.LocationSettings
 import dev.videodiary.ui.NoteViewModel
 import dev.videodiary.ui.AutoRecordSetting
+import dev.videodiary.ui.NoiseSetting
 import dev.videodiary.ui.TwoCameraSetting
 import dev.videodiary.capture.CameraController
 import androidx.lifecycle.viewmodel.initializer
@@ -52,6 +53,7 @@ class MainActivity : ComponentActivity() {
             val exactLocation by container.settings.exactLocation.collectAsStateWithLifecycle()
             val twoCameras by container.settings.twoCameras.collectAsStateWithLifecycle()
             val autoRecord by container.settings.autoRecord.collectAsStateWithLifecycle()
+            val noiseReduction by container.settings.noiseReduction.collectAsStateWithLifecycle()
             val theme = ColorTheme.of(themeName)
             val processing = container.sync?.let { sync ->
                 val mode by container.settings.processingMode.collectAsStateWithLifecycle()
@@ -113,9 +115,12 @@ class MainActivity : ComponentActivity() {
                     notesModel = notes,
                     account = account,
                     camera = { context ->
-                        CameraController(context, container.videosDir) { name, detail ->
-                            container.sync?.logEvent(name, detail)
-                        }
+                        CameraController(
+                            context,
+                            container.videosDir,
+                            onEvent = { name, detail -> container.sync?.logEvent(name, detail) },
+                            reduceNoise = { container.settings.noiseReduction.value },
+                        )
                     },
                     twoCameras = TwoCameraSetting(
                         enabled = twoCameras,
@@ -124,6 +129,7 @@ class MainActivity : ComponentActivity() {
                         onMoved = { container.settings.windowPosition = it },
                     ),
                     autoRecord = AutoRecordSetting(autoRecord, container.settings::setAutoRecord),
+                    noise = NoiseSetting(noiseReduction, container.settings::setNoiseReduction),
                     processing = processing,
                     skin = skin,
                     onSkinChange = { container.settings.setSkin(it.name) },

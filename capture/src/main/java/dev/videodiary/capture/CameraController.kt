@@ -71,6 +71,8 @@ class CameraController(
     private val folder: File,
     /** Technical events (name, detail) for the developer. */
     private val onEvent: (String, String) -> Unit = { _, _ -> },
+    /** Remove noise from the sound of a recording. */
+    private val reduceNoise: () -> Boolean = { false },
 ) {
     private val mutableState = MutableStateFlow(CaptureState())
     val state: StateFlow<CaptureState> = mutableState
@@ -191,7 +193,9 @@ class CameraController(
     @androidx.annotation.OptIn(ExperimentalAudioApi::class)
     private fun recorder() = VideoCapture.withOutput(
         Recorder.Builder()
-            .setAudioProcessors(listOf(AudioTap()))
+            // The recognizer gets the sound as it is recorded, so the tap comes after the noise reduction.
+            .setAudioProcessors(listOf(NoiseReductionProcessor(reduceNoise, onEvent), AudioTap()))
+            .setTargetAudioSampleRate(NOISE_REDUCTION_RATE)
             .setQualitySelector(QualitySelector.from(Quality.HD, FallbackStrategy.lowerQualityOrHigherThan(Quality.HD)))
             .build(),
     )
@@ -318,7 +322,8 @@ class CameraController(
             if (event is VideoRecordEvent.Finalize) {
                 onEvent(
                     "record",
-                    "finalized error=${event.error} ms=$recordedMs bytes=${file.length()} " +
+                    "finalized error=${event.error} audio=${event.recordingStats.audioStats.audioState} " +
+                        "ms=$recordedMs bytes=${file.length()} " +
                         "window=${"%.2f".format(Locale.US, windowX)},${"%.2f".format(Locale.US, windowY)}",
                 )
                 recording = null
