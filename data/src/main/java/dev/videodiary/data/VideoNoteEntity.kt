@@ -70,6 +70,9 @@ interface VideoNoteDao {
     suspend fun insert(entity: VideoNoteEntity): Long
 
     // Targeted updates, so that columns unknown to the UI (e.g. remoteId) are never overwritten.
+    @Query("SELECT * FROM video_notes WHERE id = :id AND deletedAt IS NULL")
+    suspend fun note(id: Long): VideoNoteEntity?
+
     @Query("UPDATE video_notes SET tags = :tags, updatedAt = :now WHERE id = :id")
     suspend fun updateTags(id: Long, tags: String, now: Long)
 

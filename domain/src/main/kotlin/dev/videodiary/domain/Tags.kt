@@ -20,6 +20,9 @@ object Tags {
     /** True for automatic date tags; they are not offered as suggestions. */
     fun isDefaultTag(tag: String): Boolean = defaultTagPattern.matches(tag)
 
+    /** The tag of the place of a recording: the town from a place name such as "Town, Country". */
+    fun placeTag(placeName: String?): String? = placeName?.substringBefore(',')?.trim()?.ifEmpty { null }
+
     fun normalize(raw: String): String = raw.replace(SEPARATOR, "").trim()
 
     fun encode(tags: List<String>): String =

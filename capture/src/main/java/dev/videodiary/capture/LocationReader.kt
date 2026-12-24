@@ -74,7 +74,8 @@ class LocationReader(private val context: Context) {
         runCatching {
             val address = Geocoder(context, Locale.getDefault())
                 .getFromLocation(location.latitude, location.longitude, 1)?.firstOrNull()
-            listOfNotNull(address?.locality ?: address?.adminArea, address?.countryName)
+            // The town; if the geocoder names none, the district before the province.
+            listOfNotNull(address?.locality ?: address?.subAdminArea ?: address?.adminArea, address?.countryName)
                 .joinToString(", ").ifEmpty { null }
         }.getOrNull()
     }

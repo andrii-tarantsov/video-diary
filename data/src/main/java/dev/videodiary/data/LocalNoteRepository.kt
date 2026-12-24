@@ -28,7 +28,7 @@ class LocalNoteRepository(private val dao: VideoNoteDao) : NoteRepository {
                 filePath = file.absolutePath,
                 createdAt = createdAt,
                 durationMs = info.durationMs,
-                tags = Tags.encode(listOf(Tags.defaultTag(createdAt))),
+                tags = Tags.encode(listOfNotNull(Tags.defaultTag(createdAt), Tags.placeTag(location?.placeName))),
                 uuid = UUID.randomUUID().toString(),
                 updatedAt = System.currentTimeMillis(),
                 width = info.width,
@@ -42,6 +42,13 @@ class LocalNoteRepository(private val dao: VideoNoteDao) : NoteRepository {
     }
 
     override suspend fun setLocation(id: Long, location: GeoPoint) {
+        // The name of the place may be found after the note was saved. Its tag is added only then, once, so that
+        // a tag that the user removed does not come back.
+        val note = dao.note(id)
+        val tag = Tags.placeTag(location.placeName)
+        if (note != null && note.placeName == null && tag != null) {
+            dao.updateTags(id, Tags.encode(Tags.decode(note.tags) + tag), System.currentTimeMillis())
+        }
         dao.setLocation(id, location.lat, location.lon, location.exact, location.placeName, System.currentTimeMillis())
     }
 

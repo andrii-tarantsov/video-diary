@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#5B5BD6</color>
+    <!-- The shade of the video player while its buttons are shown; Media3 sets it to 60 % black. -->
+    <color name="exo_black_opacity_60">#40000000</color>
 </resources>

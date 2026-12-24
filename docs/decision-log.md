@@ -544,3 +544,10 @@ implemented now.
   recognizer checks, ChatGPT sign-in, questions (time and number of sources only) and crashes. All events are kept
   in the database and written to the server log.
 - Kept from D-029: no diary content (no transcripts, tags, questions or answers).
+
+## D-063: The town as the place, a tag for it, and a lighter player shade (2026-12-24)
+- Decision (the user): the place name is the town where possible, not the province; every recording with a known
+  place gets the town as a tag; the dark shade of the video player is lighter.
+- Details (the agent): the geocoder's locality, else sub-admin area (district), else admin area (province). The tag
+  is added once and can be removed; recordings made earlier are not changed. The shade is 25 % black instead of
+  60 %; it is there so that the white buttons stay visible on a light picture.
