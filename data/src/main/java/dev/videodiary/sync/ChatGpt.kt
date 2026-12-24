@@ -5,6 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.util.Base64
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import kotlinx.coroutines.flow.first
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.security.MessageDigest
@@ -83,9 +86,10 @@ class ChatGpt(context: Context) {
                         val line = socket.getInputStream().bufferedReader().readLine().orEmpty()
                         val path = line.split(' ').getOrNull(1).orEmpty()
                         if (path.startsWith("/auth/callback")) callback = Uri.parse("http://127.0.0.1$path")
-                        val page = "Sign-in received. Return to Video Diary."
+                        val page = "<!doctype html><meta name=viewport content='width=device-width'>" +
+                            "<p style='font:24px sans-serif'>Sign-in received. Return to Video Diary to finish.</p>"
                         socket.getOutputStream().write(
-                            ("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nConnection: close\r\n" +
+                            ("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n" +
                                 "Content-Length: ${page.length}\r\n\r\n$page").toByteArray(),
                         )
                     }
@@ -96,6 +100,9 @@ class ChatGpt(context: Context) {
                 val client = answer.getQueryParameter("client_id") ?: registered
                     ?: return@withContext "OpenAI returned no client id"
                 prefs.edit().putString(CLIENT, client).apply()
+                // The browser is still in front, and Android 15 and newer refuses the network to an app in the
+                // background: https://developer.android.com/about/versions/15/behavior-changes-all
+                (activity as LifecycleOwner).lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
                 token(
                     FormBody.Builder().add("grant_type", "authorization_code").add("client_id", client)
                         .add("code", answer.getQueryParameter("code").orEmpty()).add("code_verifier", verifier)
