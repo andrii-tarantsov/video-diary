@@ -225,6 +225,43 @@ class SyncFlowTest {
             screenshot("s5-remote-player")
             waitFor(By.desc("Back")).click()
 
+            // The files that the server has can be removed from the phone; the videos then play from the server.
+            val files = File(instrumentation.targetContext.filesDir, "videos")
+            val before = files.listFiles()!!.size
+            tap(By.desc("Settings"))
+            tap(By.text("Delete local copies"))
+            screenshot("s12-delete-copies")
+            tap(By.text("Delete copies"))
+            waitFor(By.textContains("Deleted "), timeout = 90_000)
+            screenshot("s13-copies-deleted")
+            assertTrue("No file was removed", files.listFiles()!!.size < before)
+            waitFor(By.desc("Back")).click()
+            waitFor(By.desc("Calendar view")).click()
+            // Without the tag filter, the second video is one that was recorded on this phone.
+            tap(By.text(tag))
+            waitFor(By.desc("Record"))
+            Thread.sleep(2_000)
+            screenshot("s14-gallery-without-files")
+            waitFor(By.descStartsWith("Note "))
+            device.findObjects(By.descStartsWith("Note "))[1].click()
+            waitFor(By.desc("Delete"))
+            Thread.sleep(3_000)
+            screenshot("s15-played-from-server")
+            waitFor(By.desc("Back")).click()
+            waitFor(By.desc("Record"))
+            Thread.sleep(1_000)
+
+            // One more recording, so that the phone has a file of its own again.
+            tap(By.desc("Record"))
+            tap(By.desc("Start recording").enabled(true))
+            waitFor(By.desc("Stop recording"))
+            Thread.sleep(2_000)
+            waitFor(By.desc("Stop recording")).click()
+            waitFor(By.text("Saved"))
+            device.pressBack()
+            waitFor(By.desc("Record"))
+            Thread.sleep(1_000)
+
             // After the deletion of the account the videos of this phone stay, the others are gone.
             tap(By.desc("Settings"))
             waitFor(By.text("Delete account")).click()

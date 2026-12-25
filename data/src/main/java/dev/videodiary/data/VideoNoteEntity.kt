@@ -164,6 +164,16 @@ interface SyncDao {
     )
     suspend fun resetAll()
 
+    /** Notes whose processed video is on the server and also on this phone. */
+    @Query(
+        "SELECT * FROM video_notes WHERE deletedAt IS NULL AND uploaded = 1 AND remoteStatus = 'ready' " +
+            "AND filePath != ''",
+    )
+    suspend fun withServerCopy(): List<VideoNoteEntity>
+
+    @Query("UPDATE video_notes SET filePath = '' WHERE id = :id")
+    suspend fun forgetFile(id: Long)
+
     /** Notes that exist on the server only, and markers of deletions. */
     @Query("DELETE FROM video_notes WHERE filePath = '' OR deletedAt IS NOT NULL")
     suspend fun removeWithoutFile()

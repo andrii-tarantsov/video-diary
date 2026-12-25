@@ -1,5 +1,7 @@
 package dev.videodiary.ui
 
+import kotlinx.coroutines.async
+import dev.videodiary.domain.LocalCopies
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -26,6 +28,8 @@ interface AccountActions {
     fun deleteAccount()
     fun syncNow()
     fun setWifiOnly(value: Boolean)
+    suspend fun localCopies(): LocalCopies
+    suspend fun deleteLocalCopies(): LocalCopies
     fun setAiProcessing(enabled: Boolean)
     fun reprocess(uuid: String)
     fun technicalLog(): String
@@ -54,6 +58,10 @@ class AccountViewModel(private val sync: SyncService?) : ViewModel(), AccountAct
     override fun signOut() = run { it.signOut() }
     override fun deleteAccount() = run { it.deleteAccount() }
     override fun syncNow() = run { it.syncNow() }
+    override suspend fun localCopies() = sync?.localCopies() ?: LocalCopies()
+    // In the scope of the model: leaving the screen does not stop the removal halfway.
+    override suspend fun deleteLocalCopies() =
+        viewModelScope.async { sync?.deleteLocalCopies() ?: LocalCopies() }.await()
     override fun setWifiOnly(value: Boolean) = run { it.setWifiOnly(value) }
     override fun setAiProcessing(enabled: Boolean) = run { it.setAiProcessing(enabled) }
     override fun reprocess(uuid: String) = run { it.reprocess(uuid) }

@@ -609,3 +609,11 @@ Decisions of the user; numbers chosen by the agent. All apply to every platform.
 ## D-070: The mood face is the first item of the row of tags (2026-12-25, requested by the user)
 - The mood takes no row of its own. A tap on the face opens the faces to choose from under the row of tags; they close
   after a choice. Changes the layout of D-065. Applies to every platform.
+
+## D-071: Delete local copies (2026-12-25, requested by the user)
+The request is the function; the form below was chosen by the agent.
+- One action in Settings, with the number and size of the files and a confirmation. No automatic removal.
+- It removes the files of videos whose processing on the server is complete, after the server confirms its copy and
+  the preview is cached. Notes, tags and transcripts stay; playback then needs a network.
+- After that the server holds the only copy. Deleting the account also deletes these videos, and the dialog says so.
+- Applies to every platform.

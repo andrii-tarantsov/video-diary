@@ -20,6 +20,9 @@ data class SyncStatus(
     val aiInPlan: Boolean = true,
 )
 
+/** Video files on this phone that the server also has: how many and their size. */
+data class LocalCopies(val count: Int = 0, val bytes: Long = 0)
+
 /** The user closed the sign-in dialog. */
 class SignInCancelled : Exception()
 
@@ -39,6 +42,15 @@ interface SyncService {
 
     /** Deletes the account with everything on the server. Recordings made on this phone stay here. */
     suspend fun deleteAccount()
+
+    /** The files that [deleteLocalCopies] would remove. */
+    suspend fun localCopies(): LocalCopies
+
+    /**
+     * Removes the video files that the server has. The notes stay, and their videos are then played from the server.
+     * A file stays if the server does not confirm its copy now. Returns what was removed.
+     */
+    suspend fun deleteLocalCopies(): LocalCopies
 
     /** Sends local changes and fetches changes as soon as there is a network. */
     fun syncNow()

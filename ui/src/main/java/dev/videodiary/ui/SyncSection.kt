@@ -1,5 +1,9 @@
 package dev.videodiary.ui
 
+import kotlinx.coroutines.launch
+import dev.videodiary.domain.LocalCopies
+import androidx.compose.runtime.rememberCoroutineScope
+import android.text.format.Formatter
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.saveable.rememberSaveable
 import dev.videodiary.design.PopIn
@@ -81,6 +85,7 @@ fun SyncSection(account: AccountState?, actions: AccountActions) {
         }
         val context = LocalContext.current
         TextButton(onClick = { shareLog(context, actions.technicalLog()) }) { Text("Share technical log") }
+        if (status.backupInPlan) LocalCopiesButton(status, actions)
         DeleteAccountButton(actions::deleteAccount)
     }
 }
@@ -91,6 +96,54 @@ private fun shareLog(context: Context, log: String) {
         .putExtra(Intent.EXTRA_SUBJECT, "Video Diary technical log, build ${context.appVersion().build}")
         .putExtra(Intent.EXTRA_TEXT, log.ifEmpty { "No events yet." })
     context.startActivity(Intent.createChooser(intent, "Share technical log"))
+}
+
+/** Frees space on the phone: removes the video files that the server also has. */
+@Composable
+private fun LocalCopiesButton(status: SyncStatus, actions: AccountActions) {
+    var ask by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val copies by produceState(LocalCopies(), status.lastSuccess, busy) { value = actions.localCopies() }
+    fun size(bytes: Long) = Formatter.formatShortFileSize(context, bytes)
+
+    TextButton(onClick = { ask = true }, enabled = status.online && !busy && copies.count > 0) {
+        Text("Delete local copies")
+    }
+    Text(
+        when {
+            busy -> "Deleting…"
+            copies.count > 0 -> "${copies.count} uploaded videos take ${size(copies.bytes)} on this phone."
+            else -> "No uploaded videos take space on this phone."
+        } + result?.let { "\n$it" }.orEmpty(),
+        style = MaterialTheme.typography.bodySmall,
+    )
+    if (ask) {
+        AlertDialog(
+            onDismissRequest = { ask = false },
+            title = { Text("Delete local copies?") },
+            text = {
+                Text(
+                    "${copies.count} video files (${size(copies.bytes)}) are removed from this phone. The videos stay " +
+                        "on the server with their tags and transcripts, and play from there when there is a network.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    ask = false
+                    busy = true
+                    scope.launch {
+                        val removed = actions.deleteLocalCopies()
+                        result = "Deleted ${removed.count}, freed ${size(removed.bytes)}."
+                        busy = false
+                    }
+                }) { Text("Delete copies") }
+            },
+            dismissButton = { TextButton(onClick = { ask = false }) { Text("Cancel") } },
+        )
+    }
 }
 
 @Composable
@@ -106,7 +159,8 @@ private fun DeleteAccountButton(onConfirm: () -> Unit) {
             text = {
                 Text(
                     "All videos, transcripts and tags on the server are deleted. This cannot be undone. " +
-                        "Videos recorded on this phone stay on it. Videos from your other devices disappear from this phone.",
+                        "Videos recorded on this phone stay on it. Videos from your other devices disappear from this phone, " +
+                        "as do videos whose local copy you have deleted.",
                 )
             },
             confirmButton = {

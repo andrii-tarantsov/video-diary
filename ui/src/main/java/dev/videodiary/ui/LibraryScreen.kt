@@ -567,8 +567,8 @@ private fun NoteCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val image by produceState(File(note.filePath).takeIf { note.hasLocalFile }, note.uuid) {
-        if (value == null) value = thumbnail(note)
+    val image by produceState(File(note.filePath).takeIf { note.hasLocalFile }, note.uuid, note.hasLocalFile) {
+        if (value == null || !note.hasLocalFile) value = thumbnail(note)
     }
     val label = formatShortDateTime(note.createdAt)
     val tags = note.tags.filterNot(Tags::isDefaultTag)

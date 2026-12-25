@@ -1,5 +1,6 @@
 package dev.videodiary.sync
 
+import dev.videodiary.domain.LocalCopies
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.Flow
 import java.util.Locale
@@ -142,6 +143,26 @@ class SyncController private constructor(
         settings.accountId = null
         settings.cursor = null
         signOut()
+    }
+
+    override suspend fun localCopies(): LocalCopies = withContext(Dispatchers.IO) {
+        val files = dao.withServerCopy().map { File(it.filePath) }
+        LocalCopies(files.size, files.sumOf { it.length() })
+    }
+
+    override suspend fun deleteLocalCopies(): LocalCopies = mutex.withLock {
+        var removed = LocalCopies()
+        for (note in dao.withServerCopy()) {
+            // The server confirms its copy now, and the preview is kept for the gallery.
+            if (orNull { api.playback(note.uuid) } == null || thumbnail(note.uuid) == null) continue
+            val file = File(note.filePath)
+            val size = file.length()
+            dao.forgetFile(note.id)
+            withContext(Dispatchers.IO) { file.delete() }
+            removed = LocalCopies(removed.count + 1, removed.bytes + size)
+        }
+        logEvent("local_copies", "deleted=${removed.count} bytes=${removed.bytes}")
+        removed
     }
 
     override fun syncNow() = request()
