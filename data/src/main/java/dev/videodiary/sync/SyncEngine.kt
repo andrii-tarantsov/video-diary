@@ -265,6 +265,7 @@ class SyncEngine(
                     transcriptStatus = video.transcript.status,
                     moodModel = video.mood.detected,
                     moodUser = video.mood.user,
+                    moodReason = video.mood.reason,
                     syncedMoodUser = video.mood.user,
                     lat = video.location?.lat,
                     lon = video.location?.lon,
@@ -290,6 +291,7 @@ class SyncEngine(
             expectedTags = note.tags,
             moodModel = video.mood.detected,
             remoteMoodUser = video.mood.user,
+            moodReason = video.mood.reason,
         )
     }
 

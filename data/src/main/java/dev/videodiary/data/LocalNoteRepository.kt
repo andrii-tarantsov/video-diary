@@ -81,6 +81,7 @@ class LocalNoteRepository(private val dao: VideoNoteDao) : NoteRepository {
         syncError = syncError,
         moodModel = moodModel,
         moodUser = moodUser,
+        moodReason = moodReason,
         location = if (lat != null && lon != null) GeoPoint(lat, lon, locationExact, placeName) else null,
     )
 }

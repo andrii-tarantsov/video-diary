@@ -46,9 +46,9 @@ val USER_MOODS = MOODS + listOf(
     "angry", "sick",
 )
 
-/** [user] is shown if present, otherwise [detected]. */
+/** [user] is shown if present, otherwise [detected]. [reason] is why the model suggested [detected]. */
 @Serializable
-data class Mood(val detected: String? = null, val user: String? = null)
+data class Mood(val detected: String? = null, val user: String? = null, val reason: String? = null)
 
 @Serializable
 data class VideoTag(val name: String, val source: String, val confidence: Float? = null)

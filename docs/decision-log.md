@@ -595,3 +595,17 @@ Decisions of the user; numbers chosen by the agent. All apply to every platform.
   they disappear as soon as Play is pressed, and after 2 seconds when shown during playback.
 - The developer information lies over the screen, half transparent, and reserves no space (changes D-061).
 - Android: the controls are moved by overriding `exo_player_control_view.xml` of Media3 1.11.1.
+
+## D-069: The model gives the reason for its mood (2026-12-25, requested by the user)
+- With the mood the text model returns `mood_reason`: one or two sentences in the language of the transcript that name
+  the words or statements on which the mood rests. The mood rests on the transcript only; face, voice and picture are
+  not analysed.
+- The app shows the reason under the tags in the developer mode only.
+- It is kept for later analysis: column `videos.mood_reason`, and an entry in `processing_log` for every way of making
+  tags (now also audio-first and phone recognition), while `KEEP_PROCESSING_LOG` is on. It is derived from diary
+  content, so it is not written to Cloud Logging or to the telemetry, and it is deleted together with the video.
+- Applies to every platform.
+
+## D-070: The mood face is the first item of the row of tags (2026-12-25, requested by the user)
+- The mood takes no row of its own. A tap on the face opens the faces to choose from under the row of tags; they close
+  after a choice. Changes the layout of D-065. Applies to every platform.

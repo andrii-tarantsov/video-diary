@@ -50,6 +50,7 @@ fun main() {
             processing, SearchRepository(database), VideoRepository(database),
             OpenAiTranscriber(openAi), OpenAiTagger(openAi), OpenAiAnswerer(openAi),
             mapOf("openai" to OpenAiEmbedder(openAi), "google" to VertexEmbedder(project, env("REGION"), credentials)),
+            keepLog = System.getenv("KEEP_PROCESSING_LOG") == "true",
         )
     }
     val services = Services(

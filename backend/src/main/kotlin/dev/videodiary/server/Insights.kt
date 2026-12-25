@@ -24,6 +24,7 @@ data class PhoneAnalysis(
     val model: String,
     val tags: List<SuggestedTag>? = null,
     val mood: String? = null,
+    @SerialName("mood_reason") val moodReason: String? = null,
 )
 
 @Serializable
@@ -204,6 +205,7 @@ class Insights(
     private val tagger: Tagger,
     private val answerer: Answerer,
     private val embedders: Map<String, Embedder>,
+    private val keepLog: Boolean = false,
 ) {
     val embeddingProviders: Set<String> get() = embedders.keys
 
@@ -222,7 +224,7 @@ class Insights(
             } else {
                 tagger.suggest(transcript.text, placeName, state.frequentTags(account))
             }
-            save(account, video, result.tags, result.mood)
+            save(account, video, result, millisSince(tagsStarted))
             return AnalysisTimes(transcriptionMs, millisSince(tagsStarted))
         } finally {
             Files.deleteIfExists(file)
@@ -235,11 +237,11 @@ class Insights(
         state.setStep(video, "stt", "done")
         val started = System.nanoTime()
         val result = when {
-            request.tags != null -> Analysis(request.tags, request.mood)
+            request.tags != null -> Analysis(request.tags, request.mood, request.moodReason?.take(500))
             text.isEmpty() -> Analysis(emptyList())
             else -> tagger.suggest(text, placeName, state.frequentTags(account))
         }
-        save(account, video, result.tags, result.mood)
+        save(account, video, result, millisSince(started))
         return AnalysisTimes(0, millisSince(started))
     }
 
@@ -247,9 +249,14 @@ class Insights(
         OpenAiTagger.MODEL, OpenAiTagger.INSTRUCTIONS, OpenAiTagger.SCHEMA, state.frequentTags(account),
     )
 
-    private fun save(account: UUID, video: UUID, tags: List<SuggestedTag>, mood: String?) {
-        state.saveAutoTags(account, video, tags)
-        state.saveMood(video, mood)
+    private fun save(account: UUID, video: UUID, result: Analysis, durationMs: Long) {
+        state.saveAutoTags(account, video, result.tags)
+        state.saveMood(video, result.mood, result.moodReason)
+        if (keepLog) {
+            val tags = result.tags.joinToString("\n") { "${it.name} (${it.confidence})" }
+            val output = moodLog(result) + "\n$tags"
+            state.log(video, LogEntry("tags", tagger.model, durationMs, null, output, null))
+        }
         state.setStep(video, "tags", "done")
         state.touch(video)
     }

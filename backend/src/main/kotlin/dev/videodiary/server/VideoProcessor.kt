@@ -85,9 +85,9 @@ class VideoProcessor(
                 val result =
                     if (text.isEmpty()) Analysis(emptyList()) else tagger.suggest(text, input.placeName, existing)
                 state.saveAutoTags(account, video, result.tags)
-                state.saveMood(video, result.mood)
+                state.saveMood(video, result.mood, result.moodReason)
                 val tags = result.tags.joinToString("\n") { "${it.name} (${it.confidence})" }
-                LogResult(tagger.model, "mood: ${result.mood ?: "unclear"}\n$tags")
+                LogResult(tagger.model, moodLog(result) + "\n$tags")
             }
             "done"
         }
@@ -131,3 +131,7 @@ class VideoProcessor(
         false
     }
 }
+
+/** The mood part of the processing log. */
+internal fun moodLog(result: Analysis): String =
+    "mood: ${result.mood ?: "unclear"}" + result.moodReason?.let { "\nmood reason: $it" }.orEmpty()

@@ -329,7 +329,7 @@ class VideoRepository(private val db: DataSource) {
                 Location(it, getDouble("lon"), getString("location_precision"), getString("place_name"))
             },
             transcript = TranscriptState(getString("transcript_status"), getString("transcript_language")),
-            mood = Mood(getString("mood_model"), getString("mood_user")),
+            mood = Mood(getString("mood_model"), getString("mood_user"), getString("mood_reason")),
             createdAt = instant("created_at").toString(),
             updatedAt = instant("updated_at").toString(),
         )

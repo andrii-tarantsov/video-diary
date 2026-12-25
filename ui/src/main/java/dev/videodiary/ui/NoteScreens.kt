@@ -133,6 +133,7 @@ fun NoteScreen(
     videoUri: suspend (VideoNote) -> Uri?,
     transcript: suspend (VideoNote) -> String?,
     justRecorded: Boolean,
+    developer: Boolean,
     suggestions: List<String>,
     onBack: () -> Unit,
     onTagsChange: (List<String>) -> Unit,
@@ -249,9 +250,15 @@ fun NoteScreen(
                         .navigationBarsPadding(),
                 ) {
                     // The panels pop up one after another.
-                    PopIn(delayMillis = 200) { Rounded { MoodPanel(note, onMoodChange, onMore = { allMoods = true }) } }
                     PopIn(delayMillis = 300) {
-                        Rounded(Modifier.animateContentSize()) { TagPanel(note, account, actions, onEditTags = { showTags = true }) }
+                        Rounded(Modifier.animateContentSize()) {
+                            TagPanel(
+                                note, account, actions, developer,
+                                onEditTags = { showTags = true },
+                                onMoodChange = onMoodChange,
+                                onMoreMoods = { allMoods = true },
+                            )
+                        }
                     }
                 }
             }

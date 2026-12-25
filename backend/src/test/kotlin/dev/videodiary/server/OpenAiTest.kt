@@ -50,10 +50,11 @@ class OpenAiTest {
     fun tagsAreCleanedAndLimited() {
         val tags = (listOf("Work", " work ", "") + (1..9).map { "t$it" })
             .joinToString(",") { """{\"name\":\"$it\",\"confidence\":0.5}""" }
-        answer = message("""{"type":"output_text","text":"{\"tags\":[$tags],\"mood\":\"good\"}"}""")
+        answer = message("""{"type":"output_text","text":"{\"tags\":[$tags],\"mood\":\"good\",\"mood_reason\":\"A pleasant day.\"}"}""")
         val result = OpenAiTagger(client).suggest("text", null, listOf("Work"))
         assertEquals(listOf("Work", "t1", "t2", "t3", "t4", "t5", "t6"), result.tags.map { it.name })
         assertEquals("good", result.mood)
+        assertEquals("A pleasant day.", result.moodReason)
         assertEquals("/responses", path)
         assertTrue("\"store\":false" in received && "\"strict\":true" in received)
     }

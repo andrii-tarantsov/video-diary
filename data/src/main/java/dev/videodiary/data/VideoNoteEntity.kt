@@ -49,6 +49,8 @@ data class VideoNoteEntity(
     /** The mood found by the model and the one chosen by the user; the user's one is shown. */
     val moodModel: String? = null,
     val moodUser: String? = null,
+    /** Why the model suggested [moodModel]. */
+    val moodReason: String? = null,
     /** The user's mood as the server knows it. A difference from [moodUser] is a local change to be sent. */
     val syncedMoodUser: String? = null,
     /** Where the note was recorded, see [dev.videodiary.domain.GeoPoint]. */
@@ -120,7 +122,7 @@ interface SyncDao {
         "UPDATE video_notes SET remoteId = uuid, remoteVersion = :version, remoteStatus = :status, " +
             "transcriptStatus = :transcriptStatus, tags = :tags, syncedTags = :syncedTags, syncError = NULL, " +
             // A mood that was changed here and not sent yet stays.
-            "moodModel = :moodModel, syncedMoodUser = :remoteMoodUser, moodUser = CASE " +
+            "moodModel = :moodModel, moodReason = :moodReason, syncedMoodUser = :remoteMoodUser, moodUser = CASE " +
             "WHEN IFNULL(moodUser, '') = IFNULL(syncedMoodUser, '') THEN :remoteMoodUser ELSE moodUser END " +
             "WHERE id = :id AND tags = :expectedTags",
     )
@@ -134,6 +136,7 @@ interface SyncDao {
         expectedTags: String,
         moodModel: String?,
         remoteMoodUser: String?,
+        moodReason: String?,
     ): Int
 
     /** Marks the location as sent, unless it has changed since it was read. */
@@ -215,7 +218,13 @@ private val MIGRATION_4_5 = object : Migration(4, 5) {
     }
 }
 
-@Database(entities = [VideoNoteEntity::class], version = 5, exportSchema = false)
+private val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE video_notes ADD COLUMN moodReason TEXT")
+    }
+}
+
+@Database(entities = [VideoNoteEntity::class], version = 6, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun videoNoteDao(): VideoNoteDao
@@ -224,7 +233,7 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "video_diary.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                 .build()
     }
 }

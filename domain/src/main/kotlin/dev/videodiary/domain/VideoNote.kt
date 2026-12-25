@@ -19,6 +19,8 @@ data class VideoNote(
     /** Why the server did not accept the note; null if there was no error. */
     val syncError: String?,
     val moodModel: String?,
+    /** Why the model suggested [moodModel]; shown in the developer mode. */
+    val moodReason: String? = null,
     val moodUser: String?,
     /** Null if the place was not known when the note was recorded. */
     val location: GeoPoint? = null,

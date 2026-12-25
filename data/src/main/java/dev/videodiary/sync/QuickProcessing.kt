@@ -111,7 +111,8 @@ internal class QuickProcessing(
                             )
                         }.filter { it.name.isNotEmpty() }.take(10)
                         val mood = json.getValue("mood").jsonPrimitive.content.takeIf { it != "unclear" }
-                        analysis = analysis.copy(tags = tags, mood = mood)
+                        val reason = json["mood_reason"]?.jsonPrimitive?.content?.trim()?.ifEmpty { null }
+                        analysis = analysis.copy(tags = tags, mood = mood, moodReason = reason)
                         steps += "ChatGPT $model"
                     }
                     step("sending the text to the server")

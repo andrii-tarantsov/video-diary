@@ -43,7 +43,7 @@ data class RemoteTag(val name: String, val source: String)
 data class RemoteTranscriptState(val status: String)
 
 @Serializable
-data class RemoteMood(val detected: String? = null, val user: String? = null)
+data class RemoteMood(val detected: String? = null, val user: String? = null, val reason: String? = null)
 
 @Serializable
 data class RemoteVideo(
@@ -95,6 +95,7 @@ data class RemoteAnalysis(
     val model: String,
     val tags: List<RemoteSuggestedTag>? = null,
     val mood: String? = null,
+    @SerialName("mood_reason") val moodReason: String? = null,
 )
 
 @Serializable

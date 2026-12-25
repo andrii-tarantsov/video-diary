@@ -50,7 +50,7 @@ fun main() {
         processing, FolderObjectStore(root) { root.resolve(it).toString() }, MediaTool(),
         openAi?.let(::OpenAiTranscriber)
             ?: Transcriber { TranscriptText("This is a fixed transcript of the dev server.", "en", "dev", "dev") },
-        openAi?.let(::OpenAiTagger) ?: Tagger { _, _, _ -> Analysis(listOf(SuggestedTag("auto tag", 0.9f)), "good") },
+        openAi?.let(::OpenAiTagger) ?: Tagger { _, _, _ -> Analysis(listOf(SuggestedTag("auto tag", 0.9f)), "good", "Fixed reason of the dev server.") },
         keepLog = true,
     )
     val insights = Insights(
@@ -60,7 +60,7 @@ fun main() {
         openAi?.let(::OpenAiTagger) ?: object : Tagger {
             override val model = "dev"
             override fun suggest(text: String, placeName: String?, existing: List<String>) =
-                Analysis(listOf(SuggestedTag("quick tag", 0.9f)), "good")
+                Analysis(listOf(SuggestedTag("quick tag", 0.9f)), "good", "Fixed reason of the dev server.")
         },
         openAi?.let(::OpenAiAnswerer) ?: Answerer { _, passages -> Answer(true, "Fixed answer: ${passages.first().text}", listOf(1)) },
         mapOf(
@@ -70,6 +70,7 @@ fun main() {
                 override fun query(text: String) = floatArrayOf(1f, 0f)
             }),
         ),
+        keepLog = true,
     )
     val worker = Executors.newSingleThreadExecutor()
     val maintenance = Maintenance(db, store)

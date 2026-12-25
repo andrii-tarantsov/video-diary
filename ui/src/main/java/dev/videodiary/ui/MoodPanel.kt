@@ -2,10 +2,7 @@ package dev.videodiary.ui
 
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Face
@@ -18,13 +15,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.spring
@@ -84,61 +80,55 @@ private val MORE_MOODS = listOf(
 private val ALL_MOODS = COMMON_MOODS + MORE_MOODS
 
 /**
- * One button over the video with the mood as its face, without words. A tap slides out the common faces and a button for all of them.
- * The highlighted face is the user's choice, or else the suggestion of the model; a tap on the own choice returns to
- * the suggestion.
+ * The mood as a face without words, the first item of the row of tags. A tap slides out [MoodChoices].
  */
 @Composable
-fun MoodPanel(note: VideoNote, onMoodChange: (String?) -> Unit, onMore: () -> Unit) {
-    var open by rememberSaveable(note.uuid) { mutableStateOf(false) }
-    val shown = note.moodUser ?: note.moodModel
-    val mood = ALL_MOODS.firstOrNull { it.value == shown }
-    Column(
+fun MoodButton(note: VideoNote, onClick: () -> Unit) {
+    val mood = ALL_MOODS.firstOrNull { it.value == (note.moodUser ?: note.moodModel) }
+    Box(
         modifier = Modifier
-            .background(Color.Black.copy(alpha = 0.6f))
-            .animateContentSize()
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .size(48.dp)
+            .clip(CircleShape)
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = "Choose mood" },
+        contentAlignment = Alignment.Center,
     ) {
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .clickable { open = !open }
-                .semantics { contentDescription = "Choose mood" },
-            contentAlignment = Alignment.Center,
-        ) {
-            if (mood == null) {
-                Icon(Icons.Filled.Face, contentDescription = null, tint = Color.White)
-            } else {
-                Text(mood.face, fontSize = 28.sp)
-            }
+        if (mood == null) {
+            Icon(Icons.Filled.Face, contentDescription = null, tint = Color.White)
+        } else {
+            Text(mood.face, fontSize = 28.sp)
         }
-        AnimatedVisibility(
-            visible = open,
-            enter = expandHorizontally() + fadeIn(),
-            exit = shrinkHorizontally() + fadeOut(),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                COMMON_MOODS.forEach { option ->
-                    Face(option, highlighted = option.value == shown) {
-                        onMoodChange(option.value.takeIf { it != note.moodUser })
-                        open = false
+    }
+}
+
+/**
+ * The common faces and a button for all of them. The highlighted face is the user's choice, or else the suggestion of
+ * the model; a tap on the own choice returns to the suggestion.
+ */
+@Composable
+fun MoodChoices(visible: Boolean, note: VideoNote, onMoodChange: (String?) -> Unit, onMore: () -> Unit, onDone: () -> Unit) {
+    val shown = note.moodUser ?: note.moodModel
+    AnimatedVisibility(visible = visible, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            COMMON_MOODS.forEach { option ->
+                Face(option, highlighted = option.value == shown) {
+                    onMoodChange(option.value.takeIf { it != note.moodUser })
+                    onDone()
+                }
+            }
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.15f))
+                    .clickable {
+                        onDone()
+                        onMore()
                     }
-                }
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.15f))
-                        .clickable {
-                            open = false
-                            onMore()
-                        }
-                        .semantics { contentDescription = "More moods" },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.Filled.MoreHoriz, contentDescription = null, tint = Color.White)
-                }
+                    .semantics { contentDescription = "More moods" },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.MoreHoriz, contentDescription = null, tint = Color.White)
             }
         }
     }

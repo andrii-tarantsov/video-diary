@@ -137,6 +137,8 @@ class SyncFlowTest {
             waitFor(By.desc("Stop recording")).click()
             waitFor(By.text("Saved"))
             waitFor(By.text("quick tag"), timeout = 90_000)
+            // The developer mode also shows why the model suggested this mood.
+            waitFor(By.textStartsWith("Model mood: good. Fixed reason"))
             screenshot("s8-audio-first")
             device.pressBack()
             tap(By.desc("Settings"))

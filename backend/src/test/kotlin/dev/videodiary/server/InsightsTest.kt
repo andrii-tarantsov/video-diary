@@ -27,10 +27,11 @@ class InsightsTest {
         object : Tagger {
             override val model = "test"
             override fun suggest(text: String, placeName: String?, existing: List<String>) =
-                Analysis(listOf(SuggestedTag("health", 0.9f)), "good")
+                Analysis(listOf(SuggestedTag("health", 0.9f)), "good", "A calm visit.")
         },
         { _, passages -> Answer(true, passages.first().text, listOf(1)) },
         mapOf("openai" to embedder),
+        keepLog = true,
     )
 
     @BeforeTest
@@ -53,6 +54,11 @@ class InsightsTest {
         val stored = videos.find(account, id)!!
         assertEquals(listOf("health"), stored.tags.map { it.name })
         assertEquals("good", stored.mood.detected)
+        assertEquals("A calm visit.", stored.mood.reason)
+        val output = db.connection.use { c ->
+            c.createStatement().executeQuery("SELECT output FROM processing_log").use { it.next(); it.getString(1) }
+        }
+        assertEquals("mood: good\nmood reason: A calm visit.\nhealth (0.9)", output)
         assertEquals("ready", stored.transcript.status)
         assertTrue(stored.version > 1)
     }

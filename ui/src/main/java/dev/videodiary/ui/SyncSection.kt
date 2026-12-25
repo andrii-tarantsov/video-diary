@@ -1,5 +1,7 @@
 package dev.videodiary.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.saveable.rememberSaveable
 import dev.videodiary.design.PopIn
 import android.content.Intent
 import android.content.Context
@@ -218,7 +220,16 @@ private const val TAG_DELAY_MILLIS = 120
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TagPanel(note: VideoNote, account: AccountState?, actions: AccountActions, onEditTags: () -> Unit) {
+fun TagPanel(
+    note: VideoNote,
+    account: AccountState?,
+    actions: AccountActions,
+    developer: Boolean,
+    onEditTags: () -> Unit,
+    onMoodChange: (String?) -> Unit,
+    onMoreMoods: () -> Unit,
+) {
+    var moodsOpen by rememberSaveable(note.uuid) { mutableStateOf(false) }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -229,18 +240,30 @@ fun TagPanel(note: VideoNote, account: AccountState?, actions: AccountActions, o
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.Center,
         ) {
+            Box(Modifier.align(Alignment.CenterVertically)) { MoodButton(note) { moodsOpen = !moodsOpen } }
             // Tags pop up one after another, also those that arrive from the server while the screen is open.
             note.tags.forEachIndexed { index, tag ->
                 key(tag) {
-                    PopIn(delayMillis = index * TAG_DELAY_MILLIS) {
-                        SuggestionChip(
-                            onClick = onEditTags,
-                            label = { Text(tag) },
-                            colors = SuggestionChipDefaults.suggestionChipColors(labelColor = Color.White),
-                        )
+                    Box(Modifier.align(Alignment.CenterVertically)) {
+                        PopIn(delayMillis = index * TAG_DELAY_MILLIS) {
+                            SuggestionChip(
+                                onClick = onEditTags,
+                                label = { Text(tag) },
+                                colors = SuggestionChipDefaults.suggestionChipColors(labelColor = Color.White),
+                            )
+                        }
                     }
                 }
             }
+        }
+        MoodChoices(moodsOpen, note, onMoodChange, onMore = onMoreMoods, onDone = { moodsOpen = false })
+        val reason = note.moodReason
+        if (developer && reason != null) {
+            Text(
+                "Model mood: ${note.moodModel?.replace('_', ' ') ?: "unclear"}. $reason",
+                color = Color.White.copy(alpha = 0.8f),
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
         if (account != null) ProcessingState(note, account, actions, onEditTags)
     }

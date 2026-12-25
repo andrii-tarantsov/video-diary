@@ -225,6 +225,7 @@ fun DiaryApp(
                     videoUri = notesModel::videoUri,
                     transcript = notesModel::transcript,
                     justRecorded = current.justRecorded,
+                    developer = developer != null,
                     suggestions = notes.flatMap { it.tags }
                         .distinct()
                         .filter { !Tags.isDefaultTag(it) && it !in note.tags },
