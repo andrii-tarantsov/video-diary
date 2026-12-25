@@ -9,3 +9,16 @@ captures/
 *.apk
 screenshots/
 smoke-result.txt
+
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# 4K originals of generated images
+docs/design/cockpit/backgrounds/originals/
+docs/design/cockpit/record-hud/originals/
+
+# Written by google-github-actions/auth
+gha-creds-*.json
+.cxx/

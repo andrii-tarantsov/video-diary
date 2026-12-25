@@ -201,25 +201,25 @@ def er():
             d.add(String(x + 4, y + h - 23 - i * 8.6, c, fontName="Courier", fontSize=6.3))
         return h
 
-    table_box(5, 205, 150, "users", ["id uuid PK (= auth uid)", "email", "plan", "ai_processing_enabled",
-                                     "location_precision", "language_hint", "created_at, deleted_at"])
-    table_box(185, 150, 165, "videos", ["id uuid PK (client-generated)", "user_id FK", "status, version",
+    table_box(5, 205, 150, "accounts", ["id uuid PK", "region, status", "ai_processing_enabled",
+                                        "ai_consent_at", "location_precision", "language_hint", "created_at"])
+    table_box(185, 150, 165, "videos", ["id uuid PK (client-generated)", "account_id FK", "status, version",
                                          "recorded_at, duration_ms", "size_bytes, content_type", "object_key, crc32c",
-                                         "lat, lon, precision, place_name", "title, note", "created_at, updated_at, deleted_at"])
+                                         "lat, lon, precision, place_name", "title, note, mood_*", "created_at, updated_at, deleted_at"])
     table_box(380, 255, 115, "video_tags", ["video_id FK", "tag_id FK", "source (user|auto)", "confidence"])
-    table_box(380, 190, 115, "tags", ["id PK", "user_id FK", "name (unique per user)", "color_index"])
+    table_box(380, 190, 115, "tags", ["id PK", "account_id FK", "name (unique/account)"])
     table_box(380, 60, 115, "transcripts", ["video_id PK FK", "language", "text", "tsv (full text index)",
                                             "provider, model"])
-    table_box(185, 30, 165, "processing_jobs", ["id PK", "video_id FK", "step (audio|thumb|stt|tags|index)",
+    table_box(185, 30, 165, "processing_jobs", ["video_id PK FK", "step PK (thumb|audio|stt|tags)",
                                                  "status, attempts", "error, updated_at"])
-    table_box(5, 70, 150, "usage_monthly", ["user_id FK", "month", "storage_bytes", "ai_seconds", "(PK user_id, month)"])
+    table_box(5, 70, 150, "identities", ["provider, subject PK", "account_id FK", "email"])
     arrow(d, [(80, 205), (80, 190), (185, 190)], "1..n", 120, 193)
     arrow(d, [(350, 235), (380, 265)], "1..n", 352, 262, size=6, anchor="start")
     arrow(d, [(437, 255), (437, 238)], None)
     d.add(String(441, 243, "n..1", fontName="Helvetica", fontSize=6))
     arrow(d, [(350, 185), (380, 120)], "1..1", 364, 158, size=6, anchor="start")
     arrow(d, [(268, 150), (268, 91)], "1..n", 272, 120, size=6, anchor="start")
-    arrow(d, [(30, 205), (30, 131)], "1..n", 34, 165, size=6, anchor="start", dash=True)
+    arrow(d, [(30, 205), (30, 114)], "1..n", 34, 165, size=6, anchor="start", dash=True)
     return d
 
 
@@ -236,7 +236,7 @@ GCS_STD_GIB_MONTH = 0.000027397 * 730    # page: $0.000027397 per GiB-hour, us-c
 GCS_NEARLINE_GIB_MONTH = 0.000013699 * 730
 GCS_EGRESS_GIB = 0.12                    # page: first 10 TiB, worldwide excl. Asia/Australia
 R2_GB_MONTH = 0.0185                     # page: new subscriptions
-AI_MONTHLY_PER_USER = 30 * (0.0045 + 0.0009)  # gpt-transcribe per minute + estimated tag extraction
+AI_MONTHLY_PER_USER = 30 * 0.0045        # gpt-transcribe; tags with gpt-6-luna are not estimated
 VIEW_GIB_MONTH = 2.0                     # ASSUMPTION: streamed per user per month
 stored_gb_12m = MB_PER_MIN * MIN_PER_VIDEO * VIDEOS_PER_MONTH * 12 / 1000.0
 stored_gib_12m = stored_gb_12m * 1e9 / GIB
@@ -247,7 +247,7 @@ def money(x):
 
 
 cost_rows = [["Users", "Stored after 12 months", "Storage GCS Standard", "Storage at 2.5 Mbit/s",
-              "Egress (2 GiB/user/month)", "AI (STT + tags)"]]
+              "Egress (2 GiB/user/month)", "Transcription"]]
 for users in (1000, 10000, 100000):
     st = users * stored_gib_12m * GCS_STD_GIB_MONTH
     st_low = st * 2.5 / 8.0
@@ -265,7 +265,7 @@ def footer(canv, doc):
     canv.saveState()
     canv.setFont("Helvetica", 7.5)
     canv.setFillColor(colors.HexColor("#666666"))
-    canv.drawString(18 * mm, 10 * mm, "Video Diary - backend design (draft, 2026-12-22)")
+    canv.drawString(18 * mm, 10 * mm, "Video Diary - backend design (draft, 2026-12-23)")
     canv.drawRightString(A4[0] - 18 * mm, 10 * mm, "Page %d" % doc.page)
     canv.restoreState()
 
@@ -280,7 +280,7 @@ S = []
 # ---- title
 S += [Spacer(1, 40 * mm), P("Video Diary", TITLE), P("Backend design: storage, processing, search and API", SUB),
       Spacer(1, 6 * mm),
-      P("Status: draft, updated 2026-12-22. Prices were read from the vendors' own pages on 2026-12-21 and can change; "
+      P("Status: draft, updated 2026-12-23. Text marked planned is designed and not implemented. Prices were read from the vendors' own pages on 2026-12-21 and can change; "
         "items that were not verified are listed in section 10.", BODY),
       Spacer(1, 10 * mm),
       table([["Decision", "Recommendation"],
@@ -290,16 +290,16 @@ S += [Spacer(1, 40 * mm), P("Video Diary", TITLE), P("Backend design: storage, p
              ["Database", "Cloud SQL for PostgreSQL (metadata, transcripts, full-text index)"],
              ["Auth", "Identity Platform (Google sign-in), backend verifies ID tokens"],
              ["Async processing", "Cloud Tasks pushing to the worker service"],
-             ["AI (STT, tags)", "Transcription: OpenAI gpt-transcribe. Tags: from the transcript by a text model (not chosen yet). Interfaces Transcriber and Tagger"],
+             ["AI (STT, tags)", "Transcription: OpenAI gpt-transcribe. Tags and mood: gpt-6-luna from the transcript. Interfaces Transcriber and Tagger"],
              ["API style", "REST/JSON, versioned under /v1, client-generated UUIDs, offline-first sync feed"]],
             [34, 140]), PageBreak()]
 
 # ---- 1 goals
 S += [P("1. Goals and scope", H1),
-      P("The Android app records short video notes, tags them, and today keeps everything on the phone. The backend adds "
+      P("The Android app records short video notes, tags them, and stores them on the phone first. The backend adds "
         "durable storage of the videos, a place for later processing (speech-to-text, automatic tags, search) and "
         "synchronisation between installations. This document defines the architecture, the data model, the processing "
-        "pipeline, the full REST API, security and a cost model."),
+        "pipeline, the REST API, security and a cost model."),
       P("Functional requirements", H2)]
 S += bullets([
     "Store each video, its metadata (recorded time, duration, location, tags, note) and derived data (thumbnail, extracted audio, transcript).",
@@ -308,11 +308,11 @@ S += bullets([
     "Search by tag, date range, place and, later, by what was said (transcript full-text search, then semantic search for questions to an assistant).",
     "Process every video asynchronously: thumbnail, audio extraction, transcript, automatic tags. Failures are retried and visible.",
     "Offline-first: the phone remains the source of truth for creation; the backend is a synchronisation target with a changes feed.",
-    "Per-user quotas so that a free tier can be offered and its cost bounded.",
+    "Per-user quotas so that a free tier can be offered and its cost bounded (planned).",
     "Account deletion removes every video, derived file and database row."])
 S += [P("Non-goals of the first version", H2)]
 S += bullets(["Sharing videos with other users, social features.", "Web client.", "Transcoding to multiple renditions (planned in phase 3).",
-              "Payments and billing (only quota fields are prepared)."])
+              "Payments and billing (section 12, planned)."])
 
 # ---- 2 architecture
 S += [P("2. Architecture", H1),
@@ -326,7 +326,7 @@ S += [P("2. Architecture", H1),
               "Separate service so that heavy CPU work and long timeouts do not affect API latency. Same codebase, different entry point."],
              ["Cloud Storage", "Originals, thumbnails, extracted audio. Private buckets, one object prefix per user.",
               "Resumable uploads are built in; the session URI is itself the credential (no signing needed for the PUTs). V4 signed URLs for playback (maximum 7 days)."],
-             ["Cloud SQL (PostgreSQL)", "All metadata, tags, transcripts, job state, usage counters. Full-text index on transcripts.",
+             ["Cloud SQL (PostgreSQL)", "All metadata, tags, transcripts, job state, plans. Full-text index on transcripts.",
               "Relational model fits tags + filters. One engine for metadata and search keeps the first version simple."],
              ["Identity Platform", "Sign-in (Google account), issues ID tokens (JWT).",
               "Tier 1 providers are free up to 50,000 monthly active users; $0.0055 per user for 50,000-100,000."],
@@ -344,17 +344,18 @@ S += bullets([
 
 # ---- 3 data model
 S += [PageBreak(), P("3. Data model", H1),
-      fig(er(), "Figure 2. Main tables (PostgreSQL). Timestamps are UTC. Client-generated UUIDs make creation idempotent."),
+      fig(er(), "Figure 2. Main tables (PostgreSQL). Also: mood_edits, processing_log, client_events and the plan tables (section 12). Timestamps are UTC. Client-generated UUIDs make creation idempotent."),
       P("Rules", H2)]
 S += bullets([
     "<b>videos.id</b> is generated by the phone (UUID v4). A repeated POST with the same id and the same payload returns the existing record (idempotent); a different payload returns 409.",
     "<b>videos.version</b> increases on every change. Updates use If-Match with the version (optimistic concurrency); mismatch returns 412.",
-    "<b>Soft delete</b>: deleted_at is set and the record appears in the changes feed as a tombstone. A purge job removes the objects and rows after the retention period (parameter, proposed 30 days).",
-    "<b>Object keys</b>: u/{user_id}/v/{video_id}/original.mp4, thumb.jpg, audio.m4a (later rendition-720p.mp4). The user_id prefix makes bulk deletion and per-user accounting a prefix operation.",
-    "<b>Location</b>: stored as latitude, longitude, a precision flag and a place name. Default precision is coarse: coordinates rounded to 2 decimal places (about 1.1 km). Exact coordinates only if the user opts in (users.location_precision).",
+    "<b>Soft delete</b>: deleted_at is set and the record appears in the changes feed as a tombstone. A purge job removes the objects and rows after the retention period (30 days).",
+    "<b>Object keys</b>: u/{account_id}/v/{video_id}/original.mp4, thumb.jpg, audio.m4a (later rendition-720p.mp4). The account prefix makes bulk deletion and per-user accounting a prefix operation.",
+    "<b>Mood</b>: mood_model is one of five values read from the transcript; mood_user is the user's choice (seventeen values) and is shown if present.",
+    "<b>Location</b>: stored as latitude, longitude, a precision flag and a place name. Default precision is coarse: coordinates rounded to 2 decimal places (about 1.1 km). Exact coordinates only if the user opts in (accounts.location_precision).",
     "<b>Tags</b> belong to a user (unique name, case-insensitive). video_tags.source is user or auto; automatic tags carry a confidence and never overwrite user tags.",
     "<b>Transcripts</b> hold the plain text, the detected language and a tsvector for full-text search. Timed segments are not stored in the first version, so search finds a video and not a moment in it.",
-    "<b>AI consent</b>: users.ai_processing_enabled defaults to false. Nothing is sent to an external AI provider until the user turns it on."])
+    "<b>AI consent</b>: accounts.ai_processing_enabled defaults to false. Nothing is sent to an external AI provider until the user turns it on."])
 
 # ---- 4 flows
 S += [PageBreak(), P("4. Flows", H1), P("4.1 Upload and processing", H2),
@@ -369,15 +370,15 @@ S += [PageBreak(), P("4. Flows", H1), P("4.1 Upload and processing", H2),
                     (1, 2, "read object metadata, compare size/checksum", False),
                     (1, 3, "enqueue process-video", False),
                     (3, 4, "OIDC push /internal/process-video", False),
-                    (4, 2, "download, extract thumb + audio, upload derived files", False),
-                    (4, 4, "STT, tags, index (if AI enabled); update DB", False)]),
+                    (4, 2, "read by signed URL, extract thumb + audio, upload them", False),
+                    (4, 4, "STT, tags, mood (if AI enabled); update DB", False)]),
           "Figure 3. Upload and processing. The app talks to Cloud Storage directly for the bytes; the API only creates the session and verifies the result."),
-      P("A resumable session URI expires after one week; a request on an expired URI returns 410 or 404. A reconciliation job therefore "
+      P("A resumable session URI expires after one week; a request on an expired URI returns 410 or 404. A daily maintenance job therefore "
         "moves videos that stay in <i>uploading</i> for 7 days to <i>upload_expired</i>; the app can ask for a new session. "
         "A resumable upload of one object counts as one Class A operation ($0.005 per 1,000 for Standard single-region)."),
       P("4.2 Video status", H2),
-      fig(state_machine(), "Figure 4. Video status. Each processing step is a row in processing_jobs with its own attempts and error; the video becomes ready when thumbnail and audio exist, "
-          "transcript and tags are filled in later and reported separately (transcript.status)."),
+      fig(state_machine(), "Figure 4. Video status. Each processing step is a row in processing_jobs with its own attempts and error; the video becomes ready after the run if thumbnail and audio steps succeeded; "
+          "a failed transcript or tag step leaves it ready and is reported in transcript.status."),
       P("4.3 Playback", H2),
       P("GET /v1/videos/{id}/playback returns a V4 signed URL for the original (default lifetime 15 minutes, maximum allowed by Cloud Storage is 7 days) "
         "and one for the thumbnail. Media3 plays the URL directly; Cloud Storage serves HTTP range requests, so seeking works without server code. "
@@ -388,8 +389,9 @@ S += [PageBreak(), P("4. Flows", H1), P("4.1 Upload and processing", H2),
         "updated_at can be missed by a single pass, so the client re-reads with an overlap window of 5 minutes and ignores items whose version it already has. "
         "Deletions are returned as tombstones."),
       P("4.5 Account deletion", H2),
-      P("DELETE /v1/me returns 202 and creates a deletion job: delete all objects under u/{user_id}/, delete rows, delete the Identity Platform user, "
-        "and write an audit line without personal data. The job is retried until it completes.")]
+      P("DELETE /v1/me returns 202 and marks the account deletion_pending, after which it cannot be used. The daily maintenance job "
+        "deletes all objects under u/{account_id}/ and then the account row with everything that references it. Planned: deleting "
+        "the Identity Platform user and writing an audit line.")]
 
 # ---- 5 API conventions
 S += [P("5. API reference", H1), P("5.1 Conventions", H2)]
@@ -398,160 +400,100 @@ S += bullets([
     "<b>Authentication</b>: Authorization: Bearer &lt;Identity Platform ID token&gt;. The backend verifies signature, issuer, audience and expiry and takes the user id from the token subject. A user can only ever see their own data; other users' ids return 404, not 403.",
     "<b>Errors</b>: application/problem+json (RFC 9457) with type, title, status, detail and a machine-readable code. 400 validation, 401 token missing or invalid, 403 quota or consent missing, 404 not found, 409 conflict, 412 version mismatch, 413 too large, 429 rate limit, 5xx server.",
     "<b>Pagination</b>: limit (default 50, maximum 200) and an opaque cursor; the response carries next_cursor or null.",
-    "<b>Idempotency</b>: creation is keyed by the client UUID. Other POST actions are safe to repeat (complete, reprocess).",
-    "<b>Concurrency</b>: ETag = version; PATCH and DELETE accept If-Match.",
-    "<b>Rate limit</b>: default 120 requests per minute per user (parameter); response headers RateLimit-Limit and Retry-After on 429.",
+    "<b>Idempotency</b>: creation is keyed by the client UUID. complete and reprocess are safe to repeat.",
+    "<b>Concurrency</b>: ETag = version; PATCH requires If-Match; DELETE accepts it.",
+    "<b>Rate limit</b> (planned): default 120 requests per minute per user (parameter); response headers RateLimit-Limit and Retry-After on 429.",
     "<b>Sizes</b>: maximum video 2 GiB and 10 minutes in the first version (parameters)."])
 
 ep = [["Method and path", "Purpose", "Success", "Notes"],
-      ["<b>Account</b>", "", "", ""],
-      ["GET /v1/me", "Profile, settings, plan", "200", ""],
-      ["PATCH /v1/me", "Change settings: ai_processing_enabled, location_precision, language_hint, auto_tag_limit", "200", "Turning AI on records consent time"],
-      ["GET /v1/me/usage", "Storage bytes, AI minutes this month, quotas", "200", "Used by the app to show limits"],
-      ["DELETE /v1/me", "Delete account and all data", "202", "Asynchronous, see 4.5"],
-      ["<b>Videos</b>", "", "", ""],
-      ["POST /v1/videos", "Create record (metadata) with client UUID", "201 / 200", "Idempotent by id; 409 on different payload"],
+      ["GET /v1/me", "Settings and features of the plan", "200", ""],
+      ["PATCH /v1/me", "ai_processing_enabled, location_precision, language_hint", "200", "Turning AI on records consent time"],
+      ["DELETE /v1/me", "Delete account and all data", "202", "See 4.5"],
+      ["POST /v1/videos", "Create record with client UUID", "201 / 200", "409 on different payload"],
+      ["GET /v1/videos", "List", "200", "Filters in 5.3"],
+      ["GET /v1/videos/{id}", "One video with tags, mood, transcript status", "200", ""],
+      ["PATCH /v1/videos/{id}", "title, note, tags, mood, location", "200", "If-Match required"],
+      ["DELETE /v1/videos/{id}", "Soft delete", "204", "Purged after 30 days"],
       ["POST /v1/videos/{id}/upload-session", "Start or restart the resumable upload", "200", "Returns upload_url, expires_at"],
-      ["POST /v1/videos/{id}/complete", "Declare the upload finished; server verifies size and checksum", "202", "Enqueues processing; 409 if object missing"],
-      ["GET /v1/videos", "List and filter", "200", "Filters in 5.3"],
-      ["GET /v1/videos/{id}", "One video with tags and transcript status", "200", ""],
-      ["PATCH /v1/videos/{id}", "Change title, note, tags, location", "200", "If-Match required"],
-      ["DELETE /v1/videos/{id}", "Soft delete", "204", "Purged after retention period"],
-      ["POST /v1/videos/{id}/restore", "Undo soft delete", "200", "Only before purge"],
-      ["GET /v1/videos/{id}/playback", "Signed URLs for video and thumbnail", "200", "Short-lived"],
-      ["POST /v1/videos/{id}/reprocess", "Run processing steps again", "202", "Counts against AI quota"],
-      ["<b>Transcript</b>", "", "", ""],
+      ["POST /v1/videos/{id}/complete", "Server verifies size and checksum", "202", "Enqueues processing"],
       ["GET /v1/videos/{id}/transcript", "Transcript text", "200", "status: none, pending, ready, failed, disabled"],
-      ["<b>Tags</b>", "", "", ""],
-      ["GET /v1/tags", "All tags of the user with counts and colour index", "200", "Powers the tag cloud"],
-      ["PATCH /v1/tags/{name}", "Rename a tag", "200", "Merges if the new name exists"],
-      ["POST /v1/tags/merge", "Merge several tags into one", "200", "Body: from[], to"],
-      ["DELETE /v1/tags/{name}", "Remove the tag from all videos", "204", ""],
-      ["<b>Search</b>", "", "", ""],
-      ["GET /v1/search", "Full-text over transcripts, title, note and tags", "200", "Returns text snippets"],
-      ["POST /v1/search/semantic", "Meaning-based search for assistant questions (phase 3)", "200", "Embeddings; not in first release"],
-      ["<b>Sync</b>", "", "", ""],
-      ["GET /v1/changes", "Changes feed since a cursor, including tombstones", "200", "See 4.4"],
-      ["<b>Operations</b>", "", "", ""],
-      ["GET /healthz", "Liveness and database check (no auth)", "200", ""],
-      ["POST /internal/process-video", "Cloud Tasks target (worker service only)", "204", "Accepts only the Cloud Tasks OIDC identity"]]
-t = table(ep, [52, 66, 16, 40])
-t.setStyle(TableStyle([("BACKGROUND", (0, r), (-1, r), colors.HexColor("#dde3f7")) for r in (1, 6, 17, 19, 24, 27, 29)]
-                      + [("SPAN", (0, r), (-1, r)) for r in (1, 6, 17, 19, 24, 27, 29)]))
-S += [P("5.2 Endpoint overview", H2), t, Spacer(1, 3)]
+      ["POST /v1/videos/{id}/reprocess", "Run unfinished processing steps", "202", ""],
+      ["GET /v1/videos/{id}/playback", "Signed URLs for video and thumbnail", "200", "15 minutes"],
+      ["POST /v1/search", "Full-text over transcripts, title, note, tags", "200", "Text in the body"],
+      ["GET /v1/changes", "Changes feed including tombstones", "200", "See 4.4"],
+      ["POST /v1/client-events", "Technical log of the app", "204", "Kept 30 days"],
+      ["GET /admin, /admin/api/...", "Own processing results and technical log", "200", "Addresses in ADMIN_EMAILS"],
+      ["GET /health", "Liveness (no auth)", "200", "API and worker"],
+      ["POST /internal/process-video", "Cloud Tasks target (worker)", "204", "Cloud Run admits only the task identity"],
+      ["POST /internal/maintenance", "Daily clean-up (worker)", "204", "Called by Cloud Scheduler"]]
+S += [P("5.2 Implemented endpoints", H2), table(ep, [52, 66, 16, 40]), Spacer(1, 3)]
+S += [P("Planned, not implemented", H2)]
+S += bullets([
+    "GET /v1/me/usage; POST /v1/videos/{id}/restore.",
+    "GET /v1/tags, PATCH and DELETE /v1/tags/{name}, POST /v1/tags/merge.",
+    "POST /v1/search/semantic (phase 3); date and tag filters and pagination of search."])
 
 S += [P("5.3 List filters (GET /v1/videos)", H2),
       table([["Parameter", "Meaning"],
-             ["tag (repeatable)", "Video must have all given tags (AND), matching the app's behaviour"],
-             ["from, to", "recorded_at range, inclusive, dates or timestamps"],
-             ["near=lat,lon&amp;radius_km=", "Within a radius (uses stored coarse coordinates)"],
-             ["q", "Same as /v1/search but returns videos only"],
-             ["status", "created, uploading, uploaded, processing, ready, failed, upload_expired"],
-             ["include_deleted", "true returns tombstones (used by sync)"],
-             ["sort", "recorded_at_desc (default), recorded_at_asc"],
-             ["limit, cursor", "Pagination"]], [50, 124])]
+             ["tag (repeatable)", "Video must have all given tags (the app filters its local copy and needs only one of them)"],
+             ["from, to", "recorded_at range, inclusive, RFC 3339 timestamps"],
+             ["limit, cursor", "Pagination, newest first"]], [50, 124])]
 
-S += [P("5.4 Representative payloads", H2), P("Create a video (the app already has the file and its metadata):", SMALL),
+S += [P("5.4 Representative payloads", H2),
       code("""
 POST /v1/videos
-{
-  "id": "0b9f6c0e-8f5a-4c1e-9a52-6d1f0c5b7a11",
-  "recorded_at": "2026-12-21T08:15:30Z",
-  "duration_ms": 61250,
-  "size_bytes": 58213004,
-  "content_type": "video/mp4",
+{ "id": "0b9f6c0e-8f5a-4c1e-9a52-6d1f0c5b7a11", "recorded_at": "2026-12-21T08:15:30Z",
+  "duration_ms": 61250, "size_bytes": 58213004, "content_type": "video/mp4",
   "location": {"lat": 38.72, "lon": -9.14, "precision": "coarse", "place_name": "Lisbon, Portugal"},
-  "tags": ["work"]
-}
-201 Created
-ETag: "1"
-{ "id": "0b9f6c0e-...", "status": "created", "version": 1, ... }
-"""), Spacer(1, 3), P("Start the upload and finish it:", SMALL),
-      code("""
-POST /v1/videos/0b9f6c0e-.../upload-session
-200 { "upload_url": "https://storage.googleapis.com/upload/storage/v1/b/<bucket>/o?uploadType=resumable&...",
-      "method": "PUT", "expires_at": "2026-12-28T08:16:00Z" }
+  "tags": ["work"] }
 
-   (the app PUTs the file to upload_url in chunks; after a failure it queries the persisted offset and resumes)
-
-POST /v1/videos/0b9f6c0e-.../complete
+POST /v1/videos/{id}/complete
 { "size_bytes": 58213004, "crc32c": "AAAAAA==" }
-202 { "id": "0b9f6c0e-...", "status": "uploaded", "version": 2 }
-"""), Spacer(1, 3), P("A processed video:", SMALL),
-      code("""
-GET /v1/videos/0b9f6c0e-...
-{
-  "id": "0b9f6c0e-8f5a-4c1e-9a52-6d1f0c5b7a11",
-  "status": "ready", "version": 4,
-  "recorded_at": "2026-12-21T08:15:30Z", "duration_ms": 61250, "size_bytes": 58213004,
-  "title": null, "note": null,
-  "location": {"lat": 38.72, "lon": -9.14, "precision": "coarse", "place_name": "Lisbon, Portugal"},
-  "tags": [ {"name": "work", "source": "user"},
-            {"name": "project planning", "source": "auto", "confidence": 0.82} ],
-  "transcript": {"status": "ready", "language": "en"},
-  "created_at": "2026-12-21T08:16:02Z", "updated_at": "2026-12-21T08:19:40Z"
-}
-"""), Spacer(1, 3), P("Playback, transcript, search, changes, error:", SMALL),
-      code("""
-GET /v1/videos/{id}/playback
-{ "video_url": "https://storage.googleapis.com/<bucket>/u/.../original.mp4?X-Goog-Signature=...",
-  "thumbnail_url": "https://storage.googleapis.com/<bucket>/u/.../thumb.jpg?X-Goog-Signature=...",
-  "expires_at": "2026-12-21T08:35:00Z" }
 
-GET /v1/videos/{id}/transcript
-{ "status": "ready", "language": "en", "text": "..."
-  }
-
-GET /v1/search?q=budget+meeting&from=2026-01-01&tag=work&limit=20
-{ "items": [ { "video_id": "0b9f6c0e-...", "score": 0.71,
-               "snippets": [ {"text": "... the <b>budget</b> meeting moved ..."} ] } ],
-  "next_cursor": null }
+POST /v1/search?limit=20
+{ "q": "budget meeting" }
+200 { "items": [ { "video_id": "0b9f6c0e-...", "score": 0.71,
+                   "snippet": "... the <b>budget</b> meeting moved ..." } ] }
 
 GET /v1/changes?since=2026-12-21T08:00:00Z,0b9f6c0e-...&limit=100
-{ "items": [ {"type": "video", "id": "0b9f6c0e-...", "op": "upsert", "version": 4},
-             {"type": "video", "id": "7c11e1aa-...", "op": "delete", "version": 9} ],
-  "next_cursor": "2026-12-21T08:19:40Z,0b9f6c0e-..." }
-
-HTTP/1.1 412 Precondition Failed  (Content-Type: application/problem+json)
-{ "type": "https://api.videodiary.example/errors/version-mismatch", "title": "Version mismatch",
-  "status": 412, "code": "version_mismatch", "detail": "Current version is 5, request had 4." }
+200 { "items": [ {"type": "video", "id": "0b9f6c0e-...", "op": "upsert", "version": 4} ],
+      "next_cursor": "2026-12-21T08:19:40Z,0b9f6c0e-..." }
 """)]
 
 # ---- 6 processing
 S += [P("6. Processing pipeline", H1),
       table([["Step", "What it does", "Runs when", "Output"],
-             ["audio", "ffmpeg: extract mono audio track (compact, e.g. 16 kHz), measure duration", "always after upload", "audio.m4a, duration"],
-             ["thumb", "ffmpeg: one frame (e.g. at 1 s) as JPEG", "always", "thumb.jpg"],
-             ["stt", "Transcriber.transcribe(audio) -> text + detected language (gpt-transcribe)", "ai_processing_enabled and quota left", "transcripts row"],
-             ["tags", "Tagger.extract(text, location, existing_tags) -> 3 to 7 tags in the language of the recording, with confidence", "after stt", "video_tags (source=auto)"],
-             ["index", "Update full-text index (and, in phase 3, embeddings)", "after stt", "tsv, embeddings"]],
+             ["thumb", "ffmpeg: one frame at 1 s or the middle of a shorter video", "always", "thumb.jpg"],
+             ["audio", "ffmpeg: mono, 16 kHz, 32 kbit/s", "the video has sound", "audio.m4a"],
+             ["stt", "gpt-transcribe: text and detected language", "consent and plan feature ai_processing", "transcripts row"],
+             ["tags", "gpt-6-luna: 3 to 7 tags in the language of the recording, fewer for little content; mood", "after stt", "video_tags (auto), mood_model"]],
             [14, 88, 40, 32]), Spacer(1, 4)]
 S += bullets([
-    "Each step is idempotent and recorded in processing_jobs; the worker skips steps that are done. Cloud Tasks retries with backoff; after the maximum attempts the step is marked failed and the video stays usable.",
-    "The audio track is extracted on the server so that only audio (not the video) is sent to a speech provider; the video never leaves the user's storage prefix.",
-    "<b>Transcriber</b> is implemented with OpenAI gpt-transcribe (input file up to 25 MB; the language is detected, a hint is optional). The <b>Tagger</b> model is chosen by price and language support. Both sit behind interfaces and can be replaced.",
-    "Full-text search starts with PostgreSQL tsvector. Support for Ukrainian in a built-in text search configuration was not verified (section 10); the fallback is the language-neutral configuration plus trigram matching.",
-    "Semantic search for questions such as 'what did I think about X' needs embeddings of transcript chunks (phase 3). The table and endpoint are reserved, pgvector support on Cloud SQL must be verified first."])
+    "Each step is recorded in processing_jobs; finished steps are skipped. Cloud Tasks makes up to 5 attempts.",
+    "Only the audio track and, for tags, the transcript, place name and existing tags are sent to OpenAI. Requests for tags use store: false.",
+    "Both AI steps sit behind interfaces (Transcriber, Tagger).",
+    "Full-text search uses the PostgreSQL 'simple' configuration: no language-specific stemming. Planned: trigram matching.",
+    "Planned (phase 3): semantic search with embeddings of transcript chunks; pgvector support must be verified first."])
 
 # ---- 7 security
 S += [P("7. Security and privacy", H1)]
 S += bullets([
     "Buckets are private (uniform bucket-level access, public access prevented). Only the API and worker service accounts can read or write; users reach objects only through short-lived URLs created after an ownership check.",
-    "Service accounts follow least privilege: API (object create, read metadata, sign), worker (object read and write under the data bucket, no deletion), purge job (delete only).",
+    "The API and worker service accounts both have the role storage.objectUser on the bucket. Planned: narrower roles.",
     "The upload session URI is a bearer credential and is returned only to the owner over HTTPS; sessions are bound to the object key chosen by the server.",
-    "Tokens are verified on every request. The internal endpoint requires the Cloud Tasks OIDC identity and is not reachable with a user token.",
-    "Personal data in logs is avoided: logs contain ids and statuses, not transcripts, titles, notes or coordinates.",
-    "Diary content is sensitive. Defaults: AI processing off, coarse location, no analytics on content. Users can export (phase 4) and delete everything.",
+    "Tokens are verified on every request. The worker service is not public: Cloud Run admits only the task identity.",
+    "Personal data in logs is avoided: logs contain ids and statuses, not transcripts, titles, notes or coordinates. The database table processing_log holds diary content while keep_processing_log is on (D-026).",
+    "Diary content is sensitive. Defaults: AI processing off, coarse location, no analytics on content. Users can delete everything; export is planned (phase 4).",
     "Data at rest is encrypted by the platform by default; customer-managed keys are not planned. Legal review (GDPR, data location, minors) was not performed and is required before a public launch."])
 
 # ---- 8 operations
 S += [P("8. Operations", H1)]
 S += bullets([
-    "Infrastructure as code (Terraform) for projects, buckets, service accounts, Cloud SQL, queues; one environment for development and one for production.",
-    "CI: the existing GitHub Actions pipeline gains backend build, unit and integration tests (Postgres in a container), then deploy to Cloud Run on merge to main. Same pull request and pre-release rules as the app.",
-    "Observability: structured logs with request id; alerts on 5xx rate, queue age and failed jobs; a dashboard for storage growth and AI minutes.",
-    "Backups: Cloud SQL automated backups with point-in-time recovery; object versioning off (soft delete in the database is the user-facing undo), bucket-level soft delete optional.",
-    "Reconciliation jobs (Cloud Scheduler): expire stale uploads (7 days), purge soft-deleted items after retention, recompute usage."])
+    "Infrastructure as code (Terraform, infra/): bucket, service accounts, Cloud SQL, queue, Cloud Run, scheduler, alerts. One environment; the state is in Cloud Storage.",
+    "A push to main deploys the server from GitHub Actions after its tests (Workload Identity Federation, main branch only). Terraform is run by hand. Planned: a second environment.",
+    "Alerts by email: OpenAI errors, 5xx answers, unreachable API. Planned: queue age, failed jobs, a dashboard.",
+    "Backups: Cloud SQL automated backups with point-in-time recovery. The restore procedure is not written yet.",
+    "Daily maintenance (Cloud Scheduler): delete accounts marked for deletion, purge deleted videos after 30 days, expire stale uploads, delete old technical events and unused tags."])
 
 # ---- 9 costs
 S += [P("9. Cost model", H1),
@@ -574,31 +516,31 @@ S += bullets([
     "After 12 months a user holds %.1f GB (%.1f GiB). Per-user storage cost at that point: GCS Standard $%.2f per month, R2 $%.2f per month."
     % (stored_gb_12m, stored_gib_12m, per_user_storage, per_user_r2),
     "Each user streams 2 GiB per month (about 35 minutes of original video); egress then costs $0.24 per user per month on GCS and $0 on R2.",
-    "AI cost $%.2f per user per month: gpt-transcribe $0.0045 per minute plus $0.0009 per video for tags (estimate for Gemini 3.5 Flash-Lite; the tag model is not chosen)." % AI_MONTHLY_PER_USER])
+    "Transcription costs $%.3f per user per month (gpt-transcribe, $0.0045 per minute). The cost of tags and mood (gpt-6-luna, $0.10 input and $0.50 output per 1M tokens) is not included: tokens per video were not measured." % AI_MONTHLY_PER_USER])
 S += [P("Result at the end of the first year (steady state of the assumptions)", H2), table(cost_rows, [18, 28, 32, 32, 36, 28]), Spacer(1, 3)]
 S += bullets([
-    "<b>Video storage is the largest cost</b> after a year: about 2.5 times speech and tag extraction. It also grows every month, while the AI cost per month stays flat.",
+    "<b>Video storage is the largest cost</b> after a year: about 3 times transcription. It also grows every month, while the transcription cost per month stays flat.",
     "Levers, in order of effect: (1) record at a lower bitrate in the app (2.5 Mbit/s is 31% of the 8 Mbit/s size); (2) transcode on the server and keep one rendition (phase 3); (3) move videos older than 30 days to Nearline (half the storage price, but a 30-day minimum and $0.01 per GiB retrieval); (4) a free-tier cap on stored GB.",
     "Egress is the second lever. At 2 GiB per user per month it is comparable to storage after a year on GCS; on R2 or behind a CDN with cheaper egress it disappears. Cloud CDN prices were not checked.",
     "Fixed infrastructure at the start: the database ($7.67 to $25.55 per month for the two smallest instances, derived) and nothing else; everything else sits inside free tiers until traffic grows. Database sizing above about 10,000 users was not estimated.",
-    "Free tier proposal (parameters, not decided): cap stored data per free user (for example 5 GB, about $0.10 per month on GCS Standard) and AI minutes per month; paid plans raise the caps. The quota fields and /v1/me/usage are in the API from the start so that the limits can be tuned without a client change."])
+    "Free tier proposal (parameters, not decided): cap stored data per free user (for example 5 GB, about $0.10 per month on GCS Standard) and AI minutes per month; paid plans raise the caps. Limits and /v1/me/usage are planned."])
 
 # ---- 10 open items
 S += [P("10. Open decisions and unverified items", H1),
       table([["Item", "Status", "Needed from"],
-             ["Region (data location, latency)", "USA decided (2026-12-22), us-central1 proposed; Cloud Run Tier 1 pricing applies to us-central1 and europe-west1; the europe-west1 Cloud Storage price was not confirmed on the page", "Confirm the region"],
+             ["Region (data location, latency)", "USA decided (2026-12-22), deployed in us-central1; Cloud Run Tier 1 pricing applies to us-central1 and europe-west1; the europe-west1 Cloud Storage price was not confirmed on the page", "Confirm the region"],
              ["Original video bitrate", "Assumed 8 Mbit/s", "Measure CameraX output in the app"],
              ["Cloudflare R2 compatibility", "S3 multipart and presigned URL support not verified; AWS S3 prices not obtained (page did not render)", "Verify if egress cost becomes decisive"],
              ["Cloud CDN price and effect on egress", "Not checked", "Verify"],
              ["pgvector on Cloud SQL; Ukrainian text-search configuration", "Not verified", "Verify before phase 2 and 3"],
-             ["GCS resumable chunk size rule (multiples of 256 KiB)", "Not read on the docs in this session", "Verify before writing the Android uploader"],
-             ["Tag model; transcription quality on real recordings", "gpt-transcribe chosen; its supported languages are not listed in the guide", "Test on recordings"],
+             ["Quality of transcripts and tags on real recordings", "gpt-transcribe and gpt-6-luna in use; its supported languages are not listed in the guide", "Test on recordings"],
              ["Cloud SQL above db-f1-micro and db-g1-small", "Not priced; shared-core instances have no SLA", "Size when load is known"],
              ["Legal (GDPR, retention, data processing agreements)", "Not assessed", "Before public launch"]],
             [52, 76, 46]),
       P("11. Implementation phases", H1),
+      P("Phases 0 to 2 are implemented except quotas. Phases 3 and 4 are planned, except account deletion."),
       table([["Phase", "Content", "Done when"],
-             ["0 Foundation", "GCP projects, Terraform, CI deploy, Cloud SQL, buckets, service accounts, auth verification, /healthz", "Authenticated GET /v1/me works in production"],
+             ["0 Foundation", "GCP projects, Terraform, CI deploy, Cloud SQL, buckets, service accounts, auth verification, /health", "Authenticated GET /v1/me works in production"],
              ["1 Core", "Videos CRUD, upload session and complete, playback URLs, tags, changes feed; app uploads in the background and syncs", "A video recorded on the phone appears on a second phone"],
              ["2 Processing", "Task queue, worker, thumbnail and audio, Transcriber and Tagger, transcript endpoint, full-text search, consent switch and quotas", "A new video gets a transcript and auto tags; search finds spoken words"],
              ["3 Scale and intelligence", "Server rendition and bitrate policy, tier to Nearline, embeddings and semantic search endpoint, assistant access", "Question 'what did I think about X' returns relevant moments"],
@@ -610,7 +552,9 @@ S += [PageBreak(), P("12. Accounts, plans and subscriptions (first version of ou
       P("Decision of 2026-12-22: user management and subscriptions are our own module, built behind adapters so that a "
         "third-party service can replace parts of it with limited change. Sales channels are the Google Play marketplace "
         "and, later, the Apple marketplace. A web funnel is still an open question. The first region is in the USA "
-        "(us-central1 proposed). An iPhone app follows the Android app."),
+        "(us-central1). An iPhone app follows the Android app."),
+      P("Implemented: accounts, identities, the plan tables with one free plan, and the switches cloud_sync and ai_processing "
+        "(D-033). Everything else in this section is planned."),
       P("12.1 Boundaries", H2),
       table([["Adapter", "Responsibility", "First implementation", "Possible replacement"],
              ["IdentityProvider", "Verify a sign-in token; return provider, subject, email. Delete the provider account.",
@@ -656,7 +600,7 @@ S += bullets([
     "<b>Limits</b> are consumed atomically in the database before the work starts and returned if the work fails.",
     "A published plan version is never edited; a change creates a new version, so existing subscribers keep their terms.",
     "Deleting an account removes identities and personal data. It does not cancel a marketplace subscription: the app must tell the user to cancel it in the marketplace."])
-S += [P("12.5 API additions", H2),
+S += [P("12.5 API additions (planned)", H2),
       table([["Method and path", "Purpose"],
              ["GET /v1/plans", "Published plans, features and product ids"],
              ["GET /v1/me/entitlements", "Effective features, limits, usage and period"],
@@ -671,50 +615,6 @@ S += bullets([
     "Whether sign-in itself should also be our own (assumed: no).",
     "Database with a standby, and with it Google Cloud or AWS (decision log D-012).",
     "Admin interface: API only at first, or a web page."])
-
-# ---- appendices: status and decision log, taken from the Markdown files
-def markdown(name):
-    import re
-    text = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", name), encoding="utf-8").read()
-    fmt = lambda t: re.sub(r"`([^`]*)`", r'<font face="Courier">\1</font>', esc(t))
-    out, para, rows = [], [], []
-
-    def flush():
-        if para:
-            first = para[0]
-            joined = " ".join(x.strip() for x in para)
-            out.append(Paragraph(fmt(joined[2:] if first.startswith("- ") else joined), BUL if first.startswith("- ") else BODY,
-                                 bulletText="-" if first.startswith("- ") else None))
-            para.clear()
-        if rows:
-            n = len(rows[0])
-            widths = [8, 62, 104] if n == 3 else [174 / n] * n
-            out.append(table([[fmt(c) for c in r] for r in rows], widths))
-            rows.clear()
-
-    for line in text.split("\n"):
-        if line.startswith("|"):
-            if para:
-                flush()
-            if not set(line) <= set("|-: "):
-                rows.append([c.strip() for c in line.strip("|").split("|")])
-        elif line.startswith("#"):
-            flush()
-            out.append(P(fmt(line.lstrip("# ")), H1 if line.startswith("# ") else H2))
-        elif not line.strip():
-            flush()
-        elif line.startswith("- ") or line[:2].rstrip(".").isdigit():
-            flush()
-            para.append(line)
-        else:
-            if rows:
-                flush()
-            para.append(line)
-    flush()
-    return out
-
-
-S += [PageBreak()] + markdown("status-and-next-steps.md") + [PageBreak()] + markdown("decision-log.md")
 
 doc.build(S)
 print("wrote", os.path.abspath(OUT))

@@ -2,6 +2,8 @@
 # Runs inside the CI emulator: installs the app and the test, runs it, collects screenshots.
 set -euo pipefail
 
+# Data of an earlier run (notes of another test account) would change what the tests see.
+adb uninstall dev.videodiary >/dev/null 2>&1 || true
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 

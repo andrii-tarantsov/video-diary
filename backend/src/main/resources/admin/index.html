@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Video Diary admin</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 1200px; padding: 24px; }
+  header { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0 auto 0 0; }
+  article { border: 1px solid #8884; border-radius: 10px; padding: 16px; margin-top: 16px;
+            display: grid; grid-template-columns: 320px 1fr; gap: 20px; }
+  @media (max-width: 720px) { article { grid-template-columns: 1fr; } }
+  video { width: 100%; max-height: 420px; background: #000; border-radius: 6px; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  .meta, .note { opacity: .7; font-size: 14px; }
+  .transcript { white-space: pre-wrap; font-size: 18px; margin: 12px 0; }
+  .tag { display: inline-block; border: 1px solid #8886; border-radius: 999px; padding: 2px 10px; margin: 0 6px 6px 0; }
+  .error { color: #c62828; }
+  pre { white-space: pre-wrap; font-size: 13px; background: #8881; padding: 8px; border-radius: 6px; }
+  button, input { font: inherit; padding: 6px 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Video Diary: processing results</h1>
+  <span id="who" class="meta"></span>
+  <button id="refresh" hidden>Refresh</button>
+  <button id="signin" hidden>Sign in with Google</button>
+  <button id="signout" hidden>Sign out</button>
+  <form id="dev" hidden><input id="devtoken" placeholder="user-emulator"> <button>Open</button></form>
+</header>
+<p id="message" class="note"></p>
+<details id="log"><summary>App log</summary><pre id="events"></pre></details>
+<main id="videos"></main>
+<script type="module" src="/admin/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Only what backend/Dockerfile needs is uploaded to Cloud Build.
+*
+!gradlew
+!gradle
+!gradle/**
+!backend
+!backend/**
+backend/build
+backend/.gradle
