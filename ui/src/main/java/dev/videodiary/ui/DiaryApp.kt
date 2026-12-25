@@ -31,6 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -92,7 +93,7 @@ fun DiaryApp(
         account.failures.collect { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
     }
 
-    var view by rememberSaveable { mutableStateOf(LibraryView.TAGS) }
+    var view by rememberSaveable { mutableStateOf(LibraryView.CALENDAR) }
     LaunchedEffect(view) { onEvent("library_view", view.name) }
     var showCalendar by remember { mutableStateOf(false) }
     // The scroll position survives opening a note.
@@ -104,18 +105,13 @@ fun DiaryApp(
         screen = Screen.Library
     }
     // From the other views it returns to the first one.
-    BackHandler(enabled = screen == Screen.Library && view != LibraryView.TAGS) {
-        view = LibraryView.TAGS
+    BackHandler(enabled = screen == Screen.Library && view != LibraryView.CALENDAR) {
+        view = LibraryView.CALENDAR
     }
 
     val developer = processing?.takeIf { it.developer }
-    Column(Modifier.fillMaxSize()) {
-    // The strip of the developer mode takes its own place below the screen, so that it covers nothing.
-    Box(
-        Modifier
-            .weight(1f)
-            .then(if (developer != null) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier),
-    ) {
+    // The information of the developer mode lies over the screen and takes no space of its own.
+    Box(Modifier.fillMaxSize()) {
     // Every screen grows into place while the previous one fades away.
     AnimatedContent(
         targetState = screen,
@@ -244,7 +240,6 @@ fun DiaryApp(
         }
     }
     }
-    }
-    if (developer != null) DeveloperStrip(developer)
+    if (developer != null) DeveloperStrip(developer, Modifier.align(Alignment.BottomCenter))
     }
 }

@@ -1,16 +1,20 @@
 # Status and next steps
 
 Written 2026-12-22, updated 2026-12-23 at the close of a session. A new session starts here, then reads
-`decision-log.md` (D-001 to D-054). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md`
+`decision-log.md` (D-001 to D-068). Global rules (language, no trial and error, formats) are in `~/.claude/CLAUDE.md`
 and the memory notes.
 
 ## Where to start
 **Goal: an MVP the user tests on the phone (D-020).** It is deployed (D-024) and on the branch `feature/backend-mvp`
 (pull request 6, not merged). The user installs pre-release builds and reports what to change.
 
-- Latest build reported to the user: **45**
-  (https://github.com/andrii-tarantsov/video-diary/releases/download/pr-6-build-45/video-diary.apk). The user has not
-  commented on builds 43 to 45 except: the way out of full screen was not obvious (changed in 45, not confirmed).
+- Latest builds (2026-12-24 and 25): processing ways A to E with telemetry and developer mode (D-060 to D-062), the town
+  as a tag (D-063, confirmed on the phone), noise reduction switch (D-064, not yet compared by the user), then the
+  interface requests D-065 to D-068. The APK link is on pull request 6's latest pre-release.
+- Open: in way D a silent recording gives NO_SPEECH_DETECTED; D is not yet measured on the phone with speech. In ways
+  C, D, E the server repeats the processing and replaces the phone's tags (fix offered, not approved). The status
+  lines under the tags are still text (replacing them with icons offered). On the emulator the right edge of the
+  full-screen button is clipped by the video frame.
 - Server: image `5db23bb` deployed on 2026-12-23 (API and worker), with migration V6 (more moods).
 - Merge only after the user approves the build.
 

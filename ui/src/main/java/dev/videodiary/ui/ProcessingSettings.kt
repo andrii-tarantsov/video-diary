@@ -141,11 +141,12 @@ internal fun ProcessingSection(settings: ProcessingSettings) {
 
 /** The strip of the developer mode: the chosen way and what happens or happened to the newest recording. */
 @Composable
-internal fun DeveloperStrip(settings: ProcessingSettings) {
+internal fun DeveloperStrip(settings: ProcessingSettings, modifier: Modifier = Modifier) {
+    // No clicks of its own: a tap goes through to what is under it.
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .background(Color.Black)
+            .background(Color.Black.copy(alpha = 0.55f))
             .navigationBarsPadding()
             .semantics(mergeDescendants = true) { contentDescription = "Developer strip" }
             .padding(horizontal = 12.dp, vertical = 4.dp),

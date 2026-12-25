@@ -584,3 +584,14 @@ implemented now.
 - Details (the agent): deleting is the trash icon in the top bar; the tag editor opens with the tag icon or a tap on
   a tag ("Edit tags" is gone). Icons keep spoken labels for screen readers. The top bar still says "Saved" right
   after a recording. Applies to every platform. The status lines about upload and transcripts are not changed yet.
+
+## D-068: Small window, order of views, player controls, developer information (2026-12-25)
+Decisions of the user; numbers chosen by the agent. All apply to every platform.
+- The small window starts in the lower right corner of the picture, with the same distance to the right and bottom
+  edges (4 % of the picture width). Dragged, it moves in steps of a grid (about 10 % of the picture width).
+- A double tap on it swaps the cameras (changes D-066, which said a tap).
+- Order of the views: Calendar, By tag, Tags. The app opens on the calendar, and Back returns to it.
+- Player: no previous and next buttons; the playback buttons are at the bottom, not over the middle of the video;
+  they disappear as soon as Play is pressed, and after 2 seconds when shown during playback.
+- The developer information lies over the screen, half transparent, and reserves no space (changes D-061).
+- Android: the controls are moved by overriding `exo_player_control_view.xml` of Media3 1.11.1.

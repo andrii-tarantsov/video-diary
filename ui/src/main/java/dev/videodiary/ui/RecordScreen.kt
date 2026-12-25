@@ -28,7 +28,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -93,6 +92,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.gestures.detectTapGestures
 
 private val PERMISSIONS = arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
 
@@ -466,7 +467,7 @@ private fun CameraView(
 }
 
 /**
- * Lets the finger move the small window, and swap the two pictures with a tap. The window itself is part of the camera picture, which is shown whole in
+ * Lets the finger move the small window, and swap the two pictures with a double tap. The window itself is part of the camera picture, which is shown whole in
  * the middle of the screen; this is an invisible area exactly over it.
  */
 @Composable
@@ -481,22 +482,31 @@ private fun SmallWindowHandle(setting: TwoCameraSetting, onMove: (Float, Float) 
         val frameLeft = (width - frameWidth) / 2
         val frameTop = (height - frameHeight) / 2
         val window = Size(frameWidth * WINDOW_SCALE, frameHeight * WINDOW_SCALE)
-        val margin = with(LocalDensity.current) { 12.dp.toPx() }
+        // The same distance from the edges of the picture, and the steps in which the window moves between them.
+        val margin = frameWidth * WINDOW_MARGIN
+        val step = frameWidth * WINDOW_STEP
 
-        fun inside(centre: Offset) = Offset(
-            centre.x.coerceIn(frameLeft + window.width / 2, frameLeft + frameWidth - window.width / 2),
-            centre.y.coerceIn(frameTop + window.height / 2, frameTop + frameHeight - window.height / 2),
+        fun snap(value: Float, from: Float, to: Float): Float {
+            val steps = ((to - from) / step).roundToInt().coerceAtLeast(1)
+            val size = (to - from) / steps
+            return from + ((value.coerceIn(from, to) - from) / size).roundToInt() * size
+        }
+
+        /** The place of the grid nearest to [centre]. */
+        fun onGrid(centre: Offset) = Offset(
+            snap(centre.x, frameLeft + margin + window.width / 2, frameLeft + frameWidth - margin - window.width / 2),
+            snap(centre.y, frameTop + margin + window.height / 2, frameTop + frameHeight - margin - window.height / 2),
         )
 
         var centre by remember(width, height) {
             val saved = setting.position()
             mutableStateOf(
-                inside(
+                onGrid(
                     if (saved != null) {
                         Offset(saved.first * width, saved.second * height)
                     } else {
-                        // The lower right corner, above the buttons.
-                        Offset(frameLeft + frameWidth - window.width / 2 - margin, height * 0.78f - window.height / 2)
+                        // The lower right corner.
+                        Offset(frameLeft + frameWidth, frameTop + frameHeight)
                     },
                 ),
             )
@@ -507,24 +517,32 @@ private fun SmallWindowHandle(setting: TwoCameraSetting, onMove: (Float, Float) 
                 1 - (centre.y - frameTop) / frameHeight * 2,
             )
         }
+        val swap by rememberUpdatedState(onTap)
         val (windowWidth, windowHeight) = with(LocalDensity.current) { window.width.toDp() to window.height.toDp() }
         Box(
             Modifier
                 .offset { IntOffset((centre.x - window.width / 2).roundToInt(), (centre.y - window.height / 2).roundToInt()) }
                 .size(windowWidth, windowHeight)
                 .semantics { contentDescription = "Small picture" }
-                .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onTap)
+                .pointerInput(Unit) { detectTapGestures(onDoubleTap = { swap() }) }
                 .pointerInput(width, height) {
+                    // Where the finger has brought the window, before it is put on the grid.
+                    var finger = centre
                     detectDragGestures(
+                        onDragStart = { finger = centre },
                         onDragEnd = { setting.onMoved(centre.x / width to centre.y / height) },
                     ) { change, drag ->
                         change.consume()
-                        centre = inside(centre + drag)
+                        finger += drag
+                        centre = onGrid(finger)
                     }
                 },
         )
     }
 }
+
+private const val WINDOW_MARGIN = 0.04f
+private const val WINDOW_STEP = 0.1f
 
 /** The switch of the two-camera mode in the upper bar. */
 @Composable

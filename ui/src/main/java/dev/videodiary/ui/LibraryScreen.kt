@@ -125,9 +125,9 @@ import java.io.File
 
 /** The three ways to look at the diary. */
 enum class LibraryView(val label: String, val icon: ImageVector) {
-    TAGS("Tags", Icons.AutoMirrored.Outlined.Label),
     CALENDAR("Calendar", Icons.Outlined.CalendarViewMonth),
     BY_TAG("By tag", Icons.Outlined.Collections),
+    TAGS("Tags", Icons.AutoMirrored.Outlined.Label),
 }
 
 @Composable

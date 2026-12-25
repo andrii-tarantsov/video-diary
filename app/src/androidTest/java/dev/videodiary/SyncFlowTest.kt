@@ -181,6 +181,12 @@ class SyncFlowTest {
             waitFor(By.desc("Synchronised"))
             screenshot("s3b-gallery-marks")
 
+            // The information of the developer mode lies over the screens; from here on the test reads what is under it.
+            tap(By.desc("Settings"))
+            tap(By.desc("How tags are made"))
+            tap(By.text("Developer mode"))
+            waitFor(By.desc("Back")).click()
+
             // A video recorded without a network is uploaded when the network returns.
             network(false)
             try {

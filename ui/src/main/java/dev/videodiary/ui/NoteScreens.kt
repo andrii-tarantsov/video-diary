@@ -77,6 +77,8 @@ import dev.videodiary.domain.Tags
 import java.util.Locale
 import java.io.File
 
+private const val CONTROLS_TIMEOUT_MS = 2_000
+
 /** Video player with built-in controls. Pauses when the app goes to the background. */
 @Composable
 fun VideoPlayer(uri: Uri, modifier: Modifier = Modifier) {
@@ -91,6 +93,10 @@ fun VideoPlayer(uri: Uri, modifier: Modifier = Modifier) {
         (LayoutInflater.from(context).inflate(R.layout.player, null) as PlayerView).apply {
             this.player = player
             useController = true
+            // One video is open, so there is no previous or next one.
+            setShowPreviousButton(false)
+            setShowNextButton(false)
+            controllerShowTimeoutMs = CONTROLS_TIMEOUT_MS
         }
     }
 
@@ -101,6 +107,11 @@ fun VideoPlayer(uri: Uri, modifier: Modifier = Modifier) {
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 playerView.keepScreenOn = isPlaying
+            }
+
+            // Pressing Play clears the picture at once.
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                if (playWhenReady) playerView.hideController()
             }
         }
         player.addListener(listener)

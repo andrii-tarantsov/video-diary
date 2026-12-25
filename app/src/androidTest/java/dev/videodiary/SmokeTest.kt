@@ -2,6 +2,9 @@ package dev.videodiary
 
 import android.os.Build
 import android.content.Intent
+import android.graphics.Point
+import android.view.InputDevice
+import android.view.MotionEvent
 import android.Manifest
 import android.os.SystemClock
 import androidx.test.core.app.ActivityScenario
@@ -91,7 +94,8 @@ class SmokeTest {
             }
 
             waitFor(By.desc("Back")).click()
-            // The first view is the ball of tags.
+            // The calendar is the first view; the ball of tags is the last.
+            waitFor(By.desc("Tags view")).click()
             waitFor(By.text("Search tags"))
             waitFor(By.text("smoke"))
             screenshot("6-tags-home")
@@ -246,11 +250,11 @@ class SmokeTest {
             SystemClock.sleep(2_000)
             screenshot("10b-two-cameras")
             // A tap on the small window swaps the two pictures; the recording goes on.
-            waitFor(By.desc("Small picture")).click()
+            doubleTap(waitFor(By.desc("Small picture")).visibleCenter)
             SystemClock.sleep(2_000)
             waitFor(By.desc("Stop recording"))
             screenshot("10b2-swapped")
-            waitFor(By.desc("Small picture")).click()
+            doubleTap(waitFor(By.desc("Small picture")).visibleCenter)
             SystemClock.sleep(1_000)
             val window = waitFor(By.desc("Small picture")).visibleCenter
             device.swipe(window.x, window.y, device.displayWidth / 4, device.displayHeight / 3, 40)
@@ -337,6 +341,25 @@ class SmokeTest {
         if (found == null) screenshot("failure")
         assertNotNull("Not found on screen: $selector", found)
         return found!!
+    }
+
+    /** Two taps with the timing of a finger; separate clicks of UiAutomator may be too far apart. */
+    private fun doubleTap(point: Point) {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        fun send(action: Int, downTime: Long) {
+            val event = MotionEvent.obtain(
+                downTime, SystemClock.uptimeMillis(), action, point.x.toFloat(), point.y.toFloat(), 0,
+            )
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            automation.injectInputEvent(event, true)
+            event.recycle()
+        }
+        repeat(2) {
+            val down = SystemClock.uptimeMillis()
+            send(MotionEvent.ACTION_DOWN, down)
+            send(MotionEvent.ACTION_UP, down)
+            SystemClock.sleep(100)
+        }
     }
 
     private fun swipeUp() {
