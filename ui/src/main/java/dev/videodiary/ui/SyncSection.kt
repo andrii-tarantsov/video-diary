@@ -225,7 +225,6 @@ fun TagPanel(note: VideoNote, account: AccountState?, actions: AccountActions, o
             .background(Color.Black.copy(alpha = 0.6f))
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
-        Text("Tags", color = Color.White, style = MaterialTheme.typography.titleSmall)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.Center,
@@ -242,7 +241,6 @@ fun TagPanel(note: VideoNote, account: AccountState?, actions: AccountActions, o
                     }
                 }
             }
-            TextButton(onClick = onEditTags) { Text("Edit tags") }
         }
         if (account != null) ProcessingState(note, account, actions, onEditTags)
     }

@@ -577,3 +577,10 @@ implemented now.
 - Details (the agent): the tap is on the small window; dragging it still moves it. The window keeps its place and
   size. Each time the camera opens, the back camera is the big one again. Android: only the CameraX composition
   settings (layer order, size, position) change; nothing is bound anew.
+
+## D-067: Visual cues instead of instructions on the screens (2026-12-25)
+- Decision (the user): screens are not filled with explanatory words; what an element is or does is shown by icons
+  and shapes. On the video screen the "Your recording is saved ... delete it" block and the "Tags" heading are gone.
+- Details (the agent): deleting is the trash icon in the top bar; the tag editor opens with the tag icon or a tap on
+  a tag ("Edit tags" is gone). Icons keep spoken labels for screen readers. The top bar still says "Saved" right
+  after a recording. Applies to every platform. The status lines about upload and transcripts are not changed yet.

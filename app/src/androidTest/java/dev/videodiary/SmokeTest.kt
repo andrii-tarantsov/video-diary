@@ -74,8 +74,7 @@ class SmokeTest {
             screenshot("3c-other-camera")
             waitFor(By.desc("Stop recording")).click()
             waitFor(By.text("Saved"))
-            waitFor(By.text("Your recording is saved"))
-            waitFor(By.text("Delete this recording"))
+            waitFor(By.desc("Delete"))
             screenshot("4-saved")
 
             waitFor(By.desc("Tags")).click()

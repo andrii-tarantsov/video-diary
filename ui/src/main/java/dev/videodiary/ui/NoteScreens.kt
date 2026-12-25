@@ -238,9 +238,6 @@ fun NoteScreen(
                         .navigationBarsPadding(),
                 ) {
                     // The panels pop up one after another.
-                    if (justRecorded) {
-                        PopIn(delayMillis = 100) { Rounded { SavedBanner(onDelete = { confirmDelete = true }) } }
-                    }
                     PopIn(delayMillis = 200) { Rounded { MoodPanel(note, onMoodChange, onMore = { allMoods = true }) } }
                     PopIn(delayMillis = 300) {
                         Rounded(Modifier.animateContentSize()) { TagPanel(note, account, actions, onEditTags = { showTags = true }) }
@@ -305,31 +302,6 @@ private fun Rounded(modifier: Modifier = Modifier, content: @Composable () -> Un
     }
 }
 
-/** Tells the user that a new recording is already saved and what can be done with it. */
-@Composable
-private fun SavedBanner(onDelete: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Color.Black.copy(alpha = 0.6f))
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-    ) {
-        Text(
-            text = "Your recording is saved",
-            color = Color.White,
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Text(
-            text = "Press Play to watch it now. If you do not like it, delete it.",
-            color = Color.White,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        TextButton(onClick = onDelete) {
-            Text("Delete this recording", color = MaterialTheme.colorScheme.error)
-        }
-    }
-}
-
 /** Tags of a note (the cross removes one), a field for a new tag and previously used tags. */
 @Composable
 private fun TagEditor(
@@ -349,8 +321,6 @@ private fun TagEditor(
             .padding(start = 16.dp, end = 16.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Tags", style = MaterialTheme.typography.titleMedium)
-
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             tags.forEach { tag ->
                 InputChip(
