@@ -30,7 +30,7 @@ private val helpSections = listOf(
         "button to start. In Settings you can make the recording start by itself. " +
         "The button on the left pauses the recording, the one on the right changes between the front and the back " +
         "camera; both work while recording. \"2 CAM\" at the top shows both cameras at once: the back " +
-        "one fills the picture and your face is in a small window that you can drag. It works during a recording " +
+        "one fills the picture and your face is in a small window that you can drag; a tap on it swaps the two pictures. It works during a recording " +
         "too, on phones that support it.",
     "Saving" to "A recording is saved as soon as it stops, and the saved video opens. " +
         "Press Play to watch it, or delete it. If you leave the app " +

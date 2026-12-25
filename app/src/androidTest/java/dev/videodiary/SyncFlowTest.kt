@@ -75,7 +75,7 @@ class SyncFlowTest {
             // The follow-up run brings the result of the processing to the panel over the video.
             waitFor(By.text("auto tag"), timeout = 90_000)
             // The suggestion of the model is shown until the user chooses another mood.
-            waitFor(By.text("Mood: good (suggested)"))
+            waitFor(By.text("\uD83D\uDE42"))
             screenshot("s2-panel")
             // The technical log of the upload has reached the server.
             val events = URL("${BuildConfig.SERVER_URL}/admin/api/events").openConnection() as HttpURLConnection
@@ -86,10 +86,10 @@ class SyncFlowTest {
             assertTrue("A panel covers Play", waitFor(By.text("Read transcript")).visibleBounds.top >= play.bottom)
             waitFor(By.desc("Choose mood")).click()
             waitFor(By.desc("Mood: very bad")).click()
-            waitFor(By.text("Mood: very bad (your choice)"))
+            waitFor(By.text("\uD83D\uDE22"))
             waitFor(By.desc("Choose mood")).click()
             waitFor(By.desc("Mood: very bad")).click()
-            waitFor(By.text("Mood: good (suggested)"))
+            waitFor(By.text("\uD83D\uDE42"))
             waitFor(By.text("Read transcript")).click()
             waitFor(By.text("This is a fixed transcript of the dev server."))
             screenshot("s2-transcript")

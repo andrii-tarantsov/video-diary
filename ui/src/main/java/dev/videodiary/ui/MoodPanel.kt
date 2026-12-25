@@ -8,7 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -84,7 +84,7 @@ private val MORE_MOODS = listOf(
 private val ALL_MOODS = COMMON_MOODS + MORE_MOODS
 
 /**
- * One button over the video that says what it is for. A tap slides out the common faces and a button for all of them.
+ * One button over the video with the mood as its face, without words. A tap slides out the common faces and a button for all of them.
  * The highlighted face is the user's choice, or else the suggestion of the model; a tap on the own choice returns to
  * the suggestion.
  */
@@ -93,32 +93,25 @@ fun MoodPanel(note: VideoNote, onMoodChange: (String?) -> Unit, onMore: () -> Un
     var open by rememberSaveable(note.uuid) { mutableStateOf(false) }
     val shown = note.moodUser ?: note.moodModel
     val mood = ALL_MOODS.firstOrNull { it.value == shown }
-    val source = if (note.moodUser != null) "your choice" else "suggested"
     Column(
         modifier = Modifier
             .background(Color.Black.copy(alpha = 0.6f))
             .animateContentSize()
             .padding(horizontal = 8.dp, vertical = 4.dp),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(50))
+                .size(48.dp)
+                .clip(CircleShape)
                 .clickable { open = !open }
-                .semantics { contentDescription = "Choose mood" }
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+                .semantics { contentDescription = "Choose mood" },
+            contentAlignment = Alignment.Center,
         ) {
             if (mood == null) {
-                Icon(Icons.Filled.Add, contentDescription = null, tint = Color.White)
+                Icon(Icons.Filled.Face, contentDescription = null, tint = Color.White)
             } else {
-                Text(mood.face, fontSize = 24.sp)
+                Text(mood.face, fontSize = 28.sp)
             }
-            Text(
-                text = if (mood == null) "Add mood" else "Mood: ${mood.label} ($source)",
-                color = Color.White,
-                style = MaterialTheme.typography.titleSmall,
-            )
         }
         AnimatedVisibility(
             visible = open,

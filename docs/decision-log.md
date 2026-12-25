@@ -551,6 +551,11 @@ implemented now.
 - Details (the agent): the geocoder's locality, else sub-admin area (district), else admin area (province). The tag
   is added once and can be removed; recordings made earlier are not changed. The shade is 25 % black instead of
   60 %; it is there so that the white buttons stay visible on a light picture.
+- Rule for every platform: show and tag the town, never the province when something narrower is known. Order:
+  town, district, province; the country is added to the shown place, the tag is the first part only. Android fields:
+  `locality`, `subAdminArea`, `adminArea`. On iOS the corresponding `CLPlacemark` fields are `locality`,
+  `subAdministrativeArea`, `administrativeArea` (to be checked on a device).
+- Result (the user, 2026-12-25): the town (Alanya) is shown correctly on the Pixel 10a.
 
 ## D-064: Noise reduction with RNNoise, switchable (2026-12-24)
 - Decision (the user): add a noise reduction library and compare recordings with and without it.
@@ -558,3 +563,17 @@ implemented now.
   4.4.5, as a CameraX `AudioProcessor` before the encoder; the recorder records at 48 kHz, which RNNoise requires.
   "Reduce noise" in Settings, off by default. The speech recognizer of the phone gets the cleaned sound.
 - Reason: the CameraX recorder has no setting for the audio source or for noise suppression.
+
+## D-065: The mood button is only the face (2026-12-25)
+- Decision (the user): no words about the mood on the video screen ("add mood", "suggested", "your choice"), only
+  the mood icon, and the icon is tappable.
+- Details (the agent): the button shows the face of the shown mood, or a neutral face outline icon when there is
+  none; a tap slides out the faces as before (D-043). Which mood is shown is unchanged (D-027). Screen readers get
+  "Choose mood".
+
+## D-066: A tap on the small window swaps the two cameras (2026-12-25)
+- Decision (the user): with two cameras, the inner and the outer camera can be swapped with a tap, also during a
+  recording, into the same file.
+- Details (the agent): the tap is on the small window; dragging it still moves it. The window keeps its place and
+  size. Each time the camera opens, the back camera is the big one again. Android: only the CameraX composition
+  settings (layer order, size, position) change; nothing is bound anew.

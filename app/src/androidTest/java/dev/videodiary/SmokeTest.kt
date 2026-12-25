@@ -164,7 +164,7 @@ class SmokeTest {
             waitFor(By.desc("Mood: grateful"))
             screenshot("7d-all-moods")
             waitFor(By.desc("Mood: grateful")).click()
-            waitFor(By.text("Mood: grateful (your choice)"))
+            waitFor(By.text("\uD83D\uDE4F"))
             waitFor(By.desc("Back")).click()
 
             // Leaving the app in the middle of a recording must not lose it.
@@ -246,6 +246,13 @@ class SmokeTest {
             assertFalse(device.hasObject(By.desc("Switch camera")))
             SystemClock.sleep(2_000)
             screenshot("10b-two-cameras")
+            // A tap on the small window swaps the two pictures; the recording goes on.
+            waitFor(By.desc("Small picture")).click()
+            SystemClock.sleep(2_000)
+            waitFor(By.desc("Stop recording"))
+            screenshot("10b2-swapped")
+            waitFor(By.desc("Small picture")).click()
+            SystemClock.sleep(1_000)
             val window = waitFor(By.desc("Small picture")).visibleCenter
             device.swipe(window.x, window.y, device.displayWidth / 4, device.displayHeight / 3, 40)
             SystemClock.sleep(2_000)

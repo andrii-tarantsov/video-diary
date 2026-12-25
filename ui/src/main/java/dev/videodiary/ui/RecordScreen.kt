@@ -28,6 +28,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -317,7 +318,7 @@ private fun CameraView(
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
         // Under the buttons, so that they stay usable where the window covers them.
-        if (state.dual) SmallWindowHandle(twoCameras, controller::moveWindow)
+        if (state.dual) SmallWindowHandle(twoCameras, controller::moveWindow, controller::swapPictures)
         val cockpit = LocalSkin.current == Skin.Cockpit
         if (cockpit) {
             Instruments(
@@ -465,11 +466,11 @@ private fun CameraView(
 }
 
 /**
- * Lets the finger move the small window. The window itself is part of the camera picture, which is shown whole in
+ * Lets the finger move the small window, and swap the two pictures with a tap. The window itself is part of the camera picture, which is shown whole in
  * the middle of the screen; this is an invisible area exactly over it.
  */
 @Composable
-private fun SmallWindowHandle(setting: TwoCameraSetting, onMove: (Float, Float) -> Unit) {
+private fun SmallWindowHandle(setting: TwoCameraSetting, onMove: (Float, Float) -> Unit, onTap: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val width = constraints.maxWidth.toFloat()
         val height = constraints.maxHeight.toFloat()
@@ -512,6 +513,7 @@ private fun SmallWindowHandle(setting: TwoCameraSetting, onMove: (Float, Float) 
                 .offset { IntOffset((centre.x - window.width / 2).roundToInt(), (centre.y - window.height / 2).roundToInt()) }
                 .size(windowWidth, windowHeight)
                 .semantics { contentDescription = "Small picture" }
+                .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onTap)
                 .pointerInput(width, height) {
                     detectDragGestures(
                         onDragEnd = { setting.onMoved(centre.x / width to centre.y / height) },

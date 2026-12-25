@@ -51,6 +51,8 @@ data class CaptureState(
     val dualSupported: Boolean = false,
     /** The back camera fills the picture and the front one is in a small window inside it. */
     val dual: Boolean = false,
+    /** With both cameras shown: the front one fills the picture and the back one is in the small window. */
+    val swapped: Boolean = false,
     /** Both cameras were asked for and could not be opened together; only one is in use. */
     val dualFailed: Boolean = false,
     /** Current loudness of the microphone while recording, from 0 to 1. */
@@ -125,6 +127,7 @@ class CameraController(
                     frontCamera = !shown && selector == CameraSelector.DEFAULT_FRONT_CAMERA,
                     dualSupported = pair != null,
                     dual = shown,
+                    swapped = false,
                     dualFailed = pair != null && concurrent == null,
                 )
             }
@@ -144,6 +147,14 @@ class CameraController(
         compose()
     }
 
+    /** Changes which camera fills the picture and which one is in the small window, also while recording. */
+    fun swapPictures() {
+        if (concurrent == null || !mutableState.value.dual) return
+        mutableState.update { it.copy(swapped = !it.swapped) }
+        onEvent("camera", "swap swapped=${mutableState.value.swapped} recording=${recording != null}")
+        compose()
+    }
+
     /** Moves the small window: the position of its centre from -1 to 1, y upwards. */
     fun moveWindow(x: Float, y: Float) {
         windowX = x.coerceIn(-1f, 1f)
@@ -157,6 +168,8 @@ class CameraController(
         val front = selector == CameraSelector.DEFAULT_FRONT_CAMERA
         cameras.setCompositionSettings(
             when {
+                mutableState.value.dual && mutableState.value.swapped ->
+                    listOf(full(visible = true, zOrder = 0), smallWindow())
                 mutableState.value.dual -> listOf(smallWindow(), full(visible = true, zOrder = 0))
                 else -> listOf(full(front, if (front) 1 else 0), full(!front, if (front) 0 else 1))
             },
